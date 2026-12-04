@@ -1,0 +1,102 @@
+# AI Atlas
+
+AI Atlas 是一个 AI 技术文档站点，把内容按**体裁**和**领域**两个维度组织。
+
+- 体裁分三类：**理解**（explain）、**操作**（operate）、**决策**（decide）。
+- 领域是体裁之下的目录，例如 `ai-basics`、`infra`、`tooling`。
+
+线上地址：<https://ai-atlas.kitsnail87.workers.dev>
+
+## 技术栈
+
+- [Astro](https://astro.build) 7.2.10
+- [Starlight](https://starlight.astro.build) 0.43.2（文档主题，内置 Tailwind 样式）
+- [Pagefind](https://pagefind.app)（Starlight 构建时生成的全文搜索索引）
+- Cloudflare Workers 静态资源（产物目录为 `dist/`）
+
+## 本地开发
+
+依赖：Node.js 22.12 或更高版本（见 `.nvmrc`），pnpm 10.28.2（见 `package.json` 的 `packageManager`）。
+
+```bash
+pnpm install        # 安装依赖
+pnpm dev            # 启动开发服务器（astro dev）
+pnpm build          # 构建静态站点到 dist/，构建前会先运行 check:content
+pnpm preview        # 预览 dist/ 中的构建产物（astro preview）
+pnpm dev:worker     # 用 wrangler 在本地模拟 Workers 运行环境
+```
+
+## 内容结构
+
+文档位于 `src/content/docs/<体裁>/<领域>/<slug>.md`，例如：
+
+```text
+src/content/docs/explain/ai-basics/what-is-a-token.md
+src/content/docs/operate/infra/local-build-and-preview.md
+src/content/docs/decide/tooling/static-site-generator.md
+```
+
+- **体裁（kind）由一级目录决定**：只能是 `explain`、`operate`、`decide` 之一。
+- **领域是二级目录**，同一体裁下可以有多个领域。
+- 每个目录下的 `index.md` 是该体裁或领域的索引页，不参与 frontmatter 校验。
+
+## frontmatter 规范
+
+| 适用范围 | 字段 | 要求 |
+| --- | --- | --- |
+| 全部 | `title` | 必填，非空字符串 |
+| 全部 | `description` | 填写时不超过 160 字符 |
+| 全部 | `stage` | 取值 `seedling` / `budding` / `evergreen`，缺省为 `seedling` |
+| operate | `appliesTo` | 必填，适用的环境或版本说明 |
+| operate | `verifiedAt` | 必填，格式 `YYYY-MM-DD` |
+| operate | `risk` | 必填，取值 `low` / `medium` / `high` |
+| operate | `minutes` | 必填，正整数 |
+| decide | `status` | 必填，取值 `evaluating` / `decided` / `superseded` |
+| decide | `verdict` | 必填，决定或结论的简短描述 |
+| decide | `decidedAt` | 必填，格式 `YYYY-MM-DD` |
+
+`pnpm check:content`（由 `scripts/check-content.mjs` 实现）在每次构建前强制校验上表中的 `title`、`description` 长度、operate 与 decide 的必填字段及取值。任何一项缺失或不合法都会使校验失败，构建随之中止。注意：校验器不检查 `stage` 的取值，该字段由 schema 的默认值兜底。
+
+## 时效规则
+
+operate 文档的 `verifiedAt` 距今超过 90 天时，页面标题下方会显示过期提示，内容为该文档最后验证日期与已过去的天数。维护者应在复核操作步骤后更新 `verifiedAt`。
+
+## 发布流程
+
+1. 本地执行 `pnpm build`。该命令会先运行 `check:content`，校验失败则停止。
+2. 提交全部变更，包括 `dist/`：
+
+   ```bash
+   git add -A && git commit
+   ```
+
+3. 推送到主分支：
+
+   ```bash
+   git push origin main
+   ```
+
+4. 如果 Cloudflare Workers Builds 已连接本仓库，推送到 `main` 后会自动部署。
+
+**提交的 `dist/` 必须与源码构建一致。** CI 会在干净环境中重新构建，并用 `git diff --exit-code -- dist` 检查提交的产物是否与之相同；不一致则 CI 失败。修改源码后请务必重新 `pnpm build` 并把新产物一起提交。
+
+CI 定义见 `.github/workflows/ci.yml`，在对 `main` 的 push 和 pull request 上运行：安装依赖、`check:content`、`build`、dist 一致性检查。
+
+## Cloudflare 一次性配置
+
+以下步骤由仓库维护者在 Cloudflare 控制台完成，只需配置一次：
+
+1. 进入 **Workers & Pages → Create → Connect to Git**，选择本仓库。
+2. 构建配置：
+   - Build command：留空（或填 `true`）
+   - Deploy command：`npx wrangler deploy`
+3. 生产域名为 `ai-atlas.kitsnail87.workers.dev`。
+
+## 目录说明
+
+- `src/content/docs/`：全部文档内容，按体裁和领域组织。
+- `src/components/`、`src/styles/custom.css`：站点组件与样式。
+- `scripts/check-content.mjs`：frontmatter 校验器，由 `pnpm check:content` 调用，构建前自动执行。
+- `wrangler.jsonc`：Workers 配置，静态资源目录为 `./dist`，未匹配路径返回 404 页面。
+- `.github/workflows/ci.yml`：持续集成配置。
+- `dist/`：构建产物，已纳入版本控制。

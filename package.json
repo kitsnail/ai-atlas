@@ -1,6 +1,7 @@
 {
   "name": "ai-atlas",
   "type": "module",
+  "packageManager": "pnpm@10.28.2",
   "private": true,
   "engines": {
     "node": ">=22.12.0"
