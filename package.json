@@ -11,13 +11,16 @@
     "preview": "astro preview",
     "check": "astro check",
     "check:content": "node scripts/check-content.mjs",
-    "prebuild": "pnpm check:content"
+    "prebuild": "pnpm check:content",
+    "deploy": "wrangler deploy",
+    "dev:worker": "wrangler dev"
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.2",
     "astro": "7.2.10"
   },
   "devDependencies": {
+    "wrangler": "^4.171.0",
     "yaml": "^2.9.1"
   }
 }
