@@ -1,0 +1,14 @@
+:root {
+  --sl-font: "Geist", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --sl-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+}
+:root[data-theme='light'] {
+  --sl-color-bg: #f8f5f0;
+  --sl-color-bg-nav: #f8f5f0;
+  --sl-color-bg-sidebar: #f8f5f0;
+}
+:root[data-theme='dark'] {
+  --sl-color-bg: #161514;
+  --sl-color-bg-nav: #161514;
+  --sl-color-bg-sidebar: #161514;
+}
