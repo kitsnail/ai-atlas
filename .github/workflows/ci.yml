@@ -23,5 +23,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:content
       - run: pnpm build
-      - name: Verify committed dist matches source
-        run: git diff --exit-code -- dist
+      - name: Verify committed dist matches source (excluding Pagefind index)
+        run: git diff --exit-code -- dist ':(exclude)dist/pagefind'

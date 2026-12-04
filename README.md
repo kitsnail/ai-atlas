@@ -78,7 +78,7 @@ operate 文档的 `verifiedAt` 距今超过 90 天时，页面标题下方会显
 
 4. 如果 Cloudflare Workers Builds 已连接本仓库，推送到 `main` 后会自动部署。
 
-**提交的 `dist/` 必须与源码构建一致。** CI 会在干净环境中重新构建，并用 `git diff --exit-code -- dist` 检查提交的产物是否与之相同；不一致则 CI 失败。修改源码后请务必重新 `pnpm build` 并把新产物一起提交。
+**提交的 `dist/` 必须与源码构建一致。** CI 会在干净环境中重新构建，并用 `git diff --exit-code -- dist ':(exclude)dist/pagefind'` 检查除 `dist/pagefind` 之外的构建产物是否与提交的版本相同；不一致则 CI 失败。Pagefind 生成的搜索索引在不同机器上不是字节一致的，因此被排除在校验之外。修改源码后请务必重新 `pnpm build` 并把新产物一起提交。
 
 CI 定义见 `.github/workflows/ci.yml`，在对 `main` 的 push 和 pull request 上运行：安装依赖、`check:content`、`build`、dist 一致性检查。
 
