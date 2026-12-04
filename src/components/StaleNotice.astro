@@ -1,0 +1,22 @@
+---
+interface Props { verifiedAt: Date | string; }
+const { verifiedAt } = Astro.props;
+const date = new Date(verifiedAt);
+const days = Math.floor((Date.now() - date.valueOf()) / 86_400_000);
+---
+{days > 90 && (
+  <p class="stale-notice">
+    本文档最后验证于 {date.toISOString().slice(0, 10)}，已过去 {days} 天，内容可能已经过期。
+  </p>
+)}
+<style>
+  .stale-notice {
+    margin: 0.75rem 0 0;
+    padding: 0.75em 1em;
+    border: 1px solid var(--sl-color-orange);
+    background: var(--sl-color-orange-low);
+    color: var(--sl-color-orange-high);
+    border-radius: 0.4rem;
+    font-size: var(--sl-text-body-sm);
+  }
+</style>

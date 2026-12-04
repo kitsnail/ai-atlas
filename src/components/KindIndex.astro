@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+interface Props { kind: string }
+const { kind } = Astro.props;
+const docs = (await getCollection('docs'))
+  .filter((d) => d.id.startsWith(`${kind}/`) && !d.id.endsWith('/index'))
+  .sort((a, b) => a.data.title.localeCompare(b.data.title, 'zh-CN'));
+---
+{docs.length === 0 ? (
+  <p>还没有条目。</p>
+) : (
+  <ul class="kind-list">
+    {docs.map((d) => (
+      <li>
+        <a href={`/${d.id}/`}>{d.data.title}</a>
+        {d.data.description && <span>{d.data.description}</span>}
+      </li>
+    ))}
+  </ul>
+)}
+<style>
+  .kind-list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+  .kind-list li { border: 1px solid var(--sl-color-gray-6); border-radius: 0.5rem; padding: 0.9rem 1rem; }
+  .kind-list a { font-weight: 600; text-decoration: none; }
+  .kind-list span { display: block; color: var(--sl-color-gray-2); font-size: 0.9rem; margin-top: 0.2rem; }
+</style>

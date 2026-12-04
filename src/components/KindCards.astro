@@ -1,0 +1,50 @@
+---
+import { getCollection } from 'astro:content';
+
+const kinds = [
+  { key: 'explain', label: '理解', desc: '这是什么，为什么这样' },
+  { key: 'operate', label: '操作', desc: '照着做，怎么不出错' },
+  { key: 'decide', label: '决策', desc: '选哪个，为什么' },
+];
+const docs = await getCollection('docs');
+const counts = Object.fromEntries(
+  kinds.map((k) => [
+    k.key,
+    docs.filter((d) => d.id.startsWith(`${k.key}/`) && !d.id.endsWith('/index')).length,
+  ]),
+);
+---
+<div class="kind-grid">
+  {kinds.map((k) => (
+    <a class="kind-card" href={`/${k.key}/`}>
+      <strong>{k.label}</strong>
+      <span>{k.desc}</span>
+      <em>{counts[k.key]} 篇</em>
+    </a>
+  ))}
+</div>
+<style>
+  .kind-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    margin: 2rem auto;
+    max-width: 60rem;
+    padding: 0 1rem;
+  }
+  .kind-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.6rem;
+    text-decoration: none;
+    color: inherit;
+    background: var(--sl-color-bg-nav);
+  }
+  .kind-card:hover { border-color: var(--sl-color-accent); }
+  .kind-card strong { font-size: 1.1rem; }
+  .kind-card span { color: var(--sl-color-gray-2); font-size: 0.9rem; }
+  .kind-card em { font-style: normal; font-size: 0.8rem; color: var(--sl-color-gray-3); }
+</style>

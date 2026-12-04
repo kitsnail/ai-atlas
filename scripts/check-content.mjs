@@ -16,7 +16,9 @@ function walk(dir) {
 }
 
 const files = walk(ROOT).filter(
-  (f) => /\.mdx?$/.test(f) && !f.split('/').pop().startsWith('_'),
+  (f) => /\.mdx?$/.test(f)
+    && !f.split('/').pop().startsWith('_')
+    && !/^index\./i.test(f.split('/').pop()),
 );
 
 for (const file of files) {

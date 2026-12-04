@@ -10,6 +10,7 @@ export default defineConfig({
       defaultLocale: 'root',
       locales: { root: { label: '简体中文', lang: 'zh-CN' } },
       customCss: ['./src/styles/custom.css'],
+      components: { PageTitle: './src/components/PageTitle.astro' },
       lastUpdated: true,
       editLink: { baseUrl: 'https://github.com/kitsnail/ai-atlas/edit/main/' },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/kitsnail/ai-atlas' }],
