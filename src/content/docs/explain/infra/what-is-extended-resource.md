@@ -12,7 +12,7 @@ stage: seedling
 
 第三站是分配。调度通过后，kubelet 在创建容器前调用插件的 Allocate。它交出去的不是网口，而是让容器拿到设备的修改项：环境变量、设备节点和挂载，由 kubelet 写进容器的启动配置。SR-IOV 设备插件用 `PCIDEVICE_<PREFIX>_<RESOURCE>` 给出 PCI（Peripheral Component Interconnect）地址，变量名由资源名变形而来——点换成下划线、全部大写，值形如 `0000:03:02.1`。到这一站结束，Pod 手里只有一串总线地址。
 
-第四站是接线。SR-IOV 的 operator（监听 SriovNetwork 这类自定义资源、替人写配置的控制器）生成网络附加定义（NetworkAttachmentDefinition，NAD）时，把资源名写进 `k8s.v1.cni.cncf.io/resourceName` 注解；Pod 的 `k8s.v1.cni.cncf.io/networks` 注解指向这个 NAD。Multus（自己不碰网卡、只负责调用别的 CNI 插件的元插件）读 NAD 上的资源名，向 kubelet 的 PodResources 接口（`/var/lib/kubelet/pod-resources/kubelet.sock`）查这个 Pod 已分配的设备，把地址填进交给 SR-IOV CNI 插件的配置，字段名就是 `deviceID`。插件读不到这个字段，就报 `LoadConf(): VF pci addr is required`。
+第四站是接线。SR-IOV 的 operator（监听 SriovNetwork 这类自定义资源、替人写配置的控制器）生成[网络附加定义](/explain/infra/multus-and-network-attachment-definition/)（NetworkAttachmentDefinition，NAD）时，把资源名写进 `k8s.v1.cni.cncf.io/resourceName` 注解；Pod 的 `k8s.v1.cni.cncf.io/networks` 注解指向这个 NAD。Multus（自己不碰网卡、只负责调用别的 CNI 插件的元插件）读 NAD 上的资源名，向 kubelet 的 PodResources 接口（`/var/lib/kubelet/pod-resources/kubelet.sock`）查这个 Pod 已分配的设备，把地址填进交给 SR-IOV CNI 插件的配置，字段名就是 `deviceID`。插件读不到这个字段，就报 `LoadConf(): VF pci addr is required`。
 
 四站里最容易错的是名字。`SriovNetworkNodePolicy` 里的 `resourceName` 是裸名，另外两处写它的全名：NAD 注解和 Pod requests 的键都是 `<前缀>/<resourceName>`。前缀对不上或裸名拼错，Pod 都会卡在 ContainerCreating。两条只读命令先确认前两站——第一条输出形如 `map[openshift.io/intelnics:8 cpu:…]`（示例值），看里面有没有你的资源名；第二条看设备插件 Pod 是否 Running，命名空间和标签按你的部署改。
 
