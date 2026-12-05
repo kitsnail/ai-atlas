@@ -16,7 +16,7 @@ minutes: 60
 
 **变量**：`<节点名>` 为目标节点；`<PF名>` 为 PF 网卡名（如 `ens1f0`）；`<BDF>` 为 PF 的 PCI 地址（如 `0000:18:00.0`）；`<resourceName>` 本文取 `intelnics`，不能含连字符。
 
-**要求**：Kubernetes 1.30+；Multus 已部署；裸金属节点；网卡在 operator 支持列表内（Intel E810 系列 `8086:1591`，依据 operator `doc/supported-hardware.md`）；BIOS 开启 SR-IOV 与 VT-d（菜单项名称 [待核实]，见步骤下方只读检查第 5 项的反推方法）；内核开启 IOMMU（如 `intel_iommu=on iommu=pt`）。
+**要求**：Kubernetes 1.30+；Multus 已部署；裸金属节点；网卡在 operator 支持列表内（Intel E810 系列 `8086:1591`，依据 operator `doc/supported-hardware.md`）；BIOS 开启 SR-IOV 与 VT-d（菜单项名称 [待核实]，见步骤下方只读检查第 5 项的反推方法）；内核 IOMMU：netdevice 模式不要求启用；若走 vfio 绑定则需要，常用 `intel_iommu=on iommu=pt`（只开 `intel_iommu=on` 时 DMA 仍经翻译，`iommu=pt` 才跳过翻译，边界与整组隔离见 [IOMMU 与 VFIO](/explain/infra/iommu-and-vfio/)）。
 
 **选节点方式**（二选一，步骤 3 使用）：用 NFD 标签选择一类节点（需先部署 NFD，见下），或用 `kubernetes.io/hostname` 指定单个节点（无需 NFD，适合首次试验）。
 
@@ -64,7 +64,7 @@ Pod（注解 + 扩展资源）─▶ 调度 ─▶ kubelet 分配 VF ─▶ Mult
 kubectl apply -f https://raw.githubusercontent.com/k8snetworkplumbingwg/multus-cni/v4.3.2/deployments/multus-daemonset-thick.yml
 ```
 
-预期：每节点一个 multus Pod `Running`，可用 `kubectl get pods -n kube-system -l app=multus -o wide` 查看（namespace 与 label 取自上游 `multus-daemonset.yml`；thick 变体 [待核实]；DaemonSet 名 `kube-multus-ds` [待核实]）。
+预期：每节点一个 multus Pod `Running`，可用 `kubectl get pods -n kube-system -l app=multus -o wide` 查看（thick 变体；DaemonSet 名 `kube-multus-ds`，namespace `kube-system`，label `app=multus`，见 `multus-daemonset-thick.yml` v4.3.2 第 138–142 行）。
 失败先查：`kubectl describe pod -n kube-system <multus Pod 名>`。
 
 ### 2. 安装 operator（Helm）
@@ -134,7 +134,7 @@ kubectl apply -f policy-1.yaml
 目的：确认配置已应用。
 
 ```bash
-kubectl get sriovnetworknodestates -n sriov-network-operator       # 列出，确认对象名（通常等于节点名 [待核实]）
+kubectl get sriovnetworknodestates -n sriov-network-operator       # 列出，对象名等于节点名
 kubectl get sriovnetworknodestate -n sriov-network-operator <节点名> -o yaml
 kubectl get sriovnetworknodestate -n sriov-network-operator <节点名> -w   # 观察状态变化，Ctrl+C 退出
 ```
@@ -153,7 +153,7 @@ kubectl get sriovnetworknodestate -n sriov-network-operator <节点名> -w   # �
 目的：确认 scheduler 能看到 VF。
 
 ```bash
-kubectl get node <节点名> -o json    # 查 .status.allocatable
+kubectl get node <节点名> -o jsonpath='{.status.allocatable}'
 ```
 
 预期：`<resourcePrefix>/intelnics`（默认前缀 `openshift.io`，V2）数量等于 `numVfs`。
@@ -174,7 +174,7 @@ apiVersion: sriovnetwork.openshift.io/v1
 kind: SriovNetwork
 metadata:
   name: sriov-net
-  namespace: sriov-network-operator   # SriovNetwork 固定放在 operator 所在 ns
+  namespace: sriov-network-operator   # 放 operator 命名空间；networkNamespace 指向其他 ns 时必须如此
 spec:
   resourceName: intelnics             # 与 policy 一致
   networkNamespace: sriov-test        # NAD 生成到此 ns；省略则生成到 sriov-network-operator
@@ -264,7 +264,7 @@ echo 0 > /sys/class/net/<PF名>/device/sriov_numvfs
 1. Pod Running 且挂多网卡：
    `kubectl get pods -n sriov-test -o wide`，期望 `sample-pod-a`、`sample-pod-b` 为 `Running`，`NODE` 列为目标节点；`kubectl get pod sample-pod-a -n sriov-test -o jsonpath='{.metadata.annotations}'`，期望含 `k8s.v1.cni.cncf.io/networks`。
 2. Pod 内接口：`kubectl exec -n sriov-test -it sample-pod-a -- ip addr show`，期望除 `lo`、`eth0` 外出现一块新网卡（上游示例为 `net1`），带 IPAM 网段内地址。
-3. 节点 allocatable：`kubectl describe node <节点名> | grep -A 10 "Allocatable:"`，期望出现 `openshift.io/intelnics: 2`（前缀以实际输出为准）。
+3. 节点 allocatable：`kubectl get node <节点名> -o jsonpath='{.status.allocatable}'`，期望输出里出现 `openshift.io/intelnics: 2`（前缀以实际输出为准）。
 4. NAD 存在：`kubectl get networkattachmentdefinition -n sriov-test`，期望出现 `sriov-net`。
 5. NodeState Succeeded：`kubectl get sriovnetworknodestate <节点名> -n sriov-network-operator -o jsonpath='{.status.syncStatus}'`，期望输出 `Succeeded`。
 
@@ -295,12 +295,12 @@ echo 0 > /sys/class/net/<PF名>/device/sriov_numvfs
 ### 现象 → 原因 → 检查 → 处理
 
 - **`cannot find a network-attachment-definition (%s) in namespace (%s)`**，事件 `NoNetworkFound`。原因：注解引用的 NAD 名或 namespace 不对。检查：`kubectl get networkattachmentdefinition -A`。处理：跨 namespace 用 `<namespace>/<name>`。（Multus `pkg/k8sclient/k8sclient.go` 第 302 行，逐字一致。）
-- **`LoadConf(): VF pci addr is required`**。原因：sriov CNI 未拿到 deviceID，通常是 NAD 的 `k8s.v1.cni.cncf.io/resourceName` 注解缺失或与资源名不一致。检查：对比注解、Pod 请求、allocatable 名称。处理：三者改为完全相同。（sriov-cni `pkg/config/config.go` 第 53 行。）
+- **`LoadConf(): VF pci addr is required`**。原因：sriov CNI 未拿到 deviceID，通常是 NAD 的 `k8s.v1.cni.cncf.io/resourceName` 注解缺失或与资源名不一致。检查：对比注解、Pod 请求、allocatable 名称。处理：三者改为完全相同。（sriov-cni `pkg/config/config.go` 第 49 行。）
 - **`cannot config SRIOV device: NumVfs (%d) is larger than TotalVfs (%d)`**。原因：`numVfs` 超过 `sriov_totalvfs`。检查：第 1 层命令。处理：降低 `numVfs`。（operator `sriov.go` 第 490 行。）
 - **`reached maximum number of allowed reboots (%d) while trying to configure node`**，事件 `RebootLimitReached`。原因：同一 generation 内重启超过上限（`MaxRebootsPerGeneration` 为 5）。检查：`kubectl get events -n sriov-network-operator --sort-by='.lastTimestamp'`。处理：不反复 apply；先找反复重启的根因，修复后应用新 generation 重置计数；具体恢复步骤 [待核实]。（operator `daemon.go` 第 437 行。）
 - **`cannot bind driver %s to device %s, make sure IOMMU is enabled in BIOS`**。原因：读取 `iommu_group` 失败。检查：第 2 层命令。处理：检查内核 IOMMU 参数；BIOS 设置见前置条件，[待核实]。（operator `kernel.go` 第 129 行。）
-- **`non-zero vlan id must be configured to set vlan QoS to a non-zero value`**。原因：设置了 `vlanQoS` 却 `vlan` 为 0。检查：SriovNetwork 的 `vlan` 与 `vlanQoS`。处理：vlan 为 0 时不设置 `vlanQoS`。（sriov-cni `config.go` 第 129 行。）
-- **`Insufficient <资源名>`**（Pod Pending）。原因：allocatable 不足，或 requests 与 limits 不等。检查：第 3 项验证命令。处理：核对资源名与数量。
+- **`non-zero vlan id must be configured to set vlan QoS to a non-zero value`**。原因：设置了 `vlanQoS` 却 `vlan` 为 0。检查：SriovNetwork 的 `vlan` 与 `vlanQoS`。处理：vlan 为 0 时不设置 `vlanQoS`。（sriov-cni `config.go` 第 125 行。）
+- **`Insufficient <资源名>`**（Pod Pending）。原因：allocatable 不足。requests 与 limits 不等不会进 Pending——API server 在创建阶段直接拒收。检查：第 3 项验证命令。处理：核对资源名与数量；Pod 根本没建出来时，先查 requests 与 limits 是否相等。
 - **drain 超时（`syncStatus: InProgress`）**：先按步骤 4 查阻塞排水的 Pod（PDB、长终止）并解除阻塞；仍不变则保留 config daemon 日志，转 [issue #306](https://github.com/k8snetworkplumbingwg/sriov-network-operator/issues/306)（个案，本文不给通用修复）。
 - **eSwitch 切换失败**：保留 config daemon 日志中 `can't set eSwitch mode` 原文与设备 PCI 地址，转 [issue #1015](https://github.com/k8snetworkplumbingwg/sriov-network-operator/issues/1015)（个案，本文不给修复；switchdev 不在本文范围）。
 - **VF 配置后 Pod 无流量**：个案，见 [issue #1124](https://github.com/k8snetworkplumbingwg/sriov-network-operator/issues/1124)；先确认 NodeState 为 `Succeeded` 且 allocatable 正确，本文不给修复。
