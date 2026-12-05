@@ -16,7 +16,7 @@ minutes: 60
 
 **变量**：`<节点名>` 为目标节点；`<PF名>` 为 PF 网卡名（如 `ens1f0`）；`<BDF>` 为 PF 的 PCI 地址（如 `0000:18:00.0`）；`<resourceName>` 本文取 `intelnics`，不能含连字符。
 
-**要求**：Kubernetes 1.30+；Multus 已部署；裸金属节点；网卡在 operator 支持列表内（Intel E810 系列 `8086:1591`，依据 operator `doc/supported-hardware.md`）；BIOS 开启 SR-IOV 与 VT-d（菜单项名称 [待核实]，见步骤下方只读检查第 5 项的反推方法）；内核开启 IOMMU（如 `intel_iommu=on iommu=pt`）。
+**要求**：Kubernetes 1.30+；Multus 已部署；裸金属节点；网卡在 operator 支持列表内（Intel E810 系列 `8086:1591`，依据 operator `doc/supported-hardware.md`）；BIOS 开启 SR-IOV 与 VT-d（菜单项名称 [待核实]，见步骤下方只读检查第 5 项的反推方法）；内核 IOMMU：netdevice 模式不要求启用；若走 vfio 绑定则需要，常用 `intel_iommu=on iommu=pt`（只开 `intel_iommu=on` 时 DMA 仍经翻译，`iommu=pt` 才跳过翻译，边界与整组隔离见 [IOMMU 与 VFIO](/explain/infra/iommu-and-vfio/)）。
 
 **选节点方式**（二选一，步骤 3 使用）：用 NFD 标签选择一类节点（需先部署 NFD，见下），或用 `kubernetes.io/hostname` 指定单个节点（无需 NFD，适合首次试验）。
 
