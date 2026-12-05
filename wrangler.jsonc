@@ -2,8 +2,15 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ai-atlas",
   "compatibility_date": "2025-12-01",
+  // `wrangler deploy` 和 `wrangler preview` 都会先执行这里的构建命令，
+  // 因此预览构建不需要依赖控制台的 Build command。
+  "build": {
+    "command": "pnpm build:deploy"
+  },
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
-  }
+  },
+  // `wrangler preview` 要求存在 previews 块，静态站点留空即可。
+  "previews": {}
 }

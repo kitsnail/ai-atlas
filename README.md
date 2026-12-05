@@ -68,10 +68,9 @@ operate 文档的 `verifiedAt` 距今超过 90 天时，页面标题下方会显
 
 1. 本地只提交源码：`git add -A && git commit`（`dist/` 已被 `.gitignore` 忽略）。
 2. 推送到主分支：`git push origin main`。
-3. Workers Builds 检测到 `main` 的新提交后，依次执行：
-   - Build command：`pnpm build:deploy`（先补全浅克隆的 Git 历史，再执行 `pnpm build`；`prebuild` 会运行 `check:content`，校验失败则构建中止）
-   - Deploy command：`npx wrangler deploy`（读取 `wrangler.jsonc`，发布 `dist/` 中的静态资源）
-4. 构建失败时不会部署，线上仍是上一版。
+3. Workers Builds 检测到 `main` 的新提交后执行 Deploy command `npx wrangler deploy`。它会先运行 `wrangler.jsonc` 里的 `build.command`（`pnpm build:deploy`：补全浅克隆历史 → `pnpm build`，`prebuild` 会运行 `check:content`），再发布 `dist/` 中的静态资源。
+4. 非 `main` 分支触发的 Preview 构建执行 `npx wrangler preview`，同样会先运行 `build.command`。`wrangler.jsonc` 中的空 `previews` 块是 `wrangler preview` 的必需项。
+5. 构建失败时不会部署，线上仍是上一版。
 
 Workers Builds 检出的是浅克隆，只有最新一次提交。浅克隆会让 Starlight 的“最近更新”把每一页都算成构建当天，因此 `build:deploy` 会先用 `git fetch --unshallow origin` 补全历史；补不全就中止构建，而不是带着错误日期上线。
 
@@ -83,13 +82,14 @@ CI 定义见 `.github/workflows/ci.yml`，在对 `main` 的 push 和 pull reques
 
 1. 进入 **Workers & Pages → Create → Connect to Git**，选择本仓库。
 2. 构建配置（**Settings → Build**）：
-   - Build command：`pnpm build:deploy`
+   - Build command：留空（或填 `true`）
    - Deploy command：`npx wrangler deploy`
+   - Preview command：保持默认 `npx wrangler preview`
    - 不需要设置 Root directory，仓库根目录即项目根目录。
 3. 版本由仓库内文件决定，无需额外变量：Node 版本取自 `.nvmrc`（22.12.0），pnpm 版本取自 `package.json` 的 `packageManager`（10.28.2）。
 4. 生产域名为 `ai-atlas.kitsnail87.workers.dev`。
 
-注意：Workers Builds 的构建命令只能在该控制台页面配置，`wrangler.jsonc` 不保存这一项。若控制台里仍保留旧的空 Build command，需要改成 `pnpm build:deploy`，否则部署的将是仓库里不存在的 `dist/`。
+构建命令写在 `wrangler.jsonc` 的 `build.command` 里，`wrangler deploy` 和 `wrangler preview` 都会触发它，所以控制台不用再配一份；两边都配会让构建执行两次。`previews` 块也必须在 `wrangler.jsonc` 中，否则预览构建会报 `missing a previews block`。
 
 ## 目录说明
 
@@ -97,6 +97,6 @@ CI 定义见 `.github/workflows/ci.yml`，在对 `main` 的 push 和 pull reques
 - `src/components/`、`src/styles/custom.css`：站点组件与样式。
 - `scripts/check-content.mjs`：frontmatter 校验器，由 `pnpm check:content` 调用，构建前自动执行。
 - `scripts/prepare-deploy-history.mjs`：部署前补全浅克隆的 Git 历史，由 `pnpm build:deploy` 调用。
-- `wrangler.jsonc`：Workers 配置，静态资源目录为 `./dist`，未匹配路径返回 404 页面。
+- `wrangler.jsonc`：Workers 配置，静态资源目录为 `./dist`，未匹配路径返回 404 页面；`build.command` 供 deploy/preview 触发构建，`previews` 为空块以满足 `wrangler preview`。
 - `.github/workflows/ci.yml`：持续集成配置。
 - `dist/`：`pnpm build` 生成的构建产物，本地保留、不纳入版本控制，由 Cloudflare 在构建时生成。
