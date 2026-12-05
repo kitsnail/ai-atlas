@@ -11,8 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           version: 10.28.2
@@ -21,7 +19,5 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check:content
-      - run: pnpm build
-      - name: Verify committed dist matches source (excluding Pagefind index)
-        run: git diff --exit-code -- dist ':(exclude)dist/pagefind'
+      # 与 Cloudflare Workers Builds 使用同一条命令，包含补全浅克隆历史和 prebuild 的内容校验。
+      - run: pnpm build:deploy
