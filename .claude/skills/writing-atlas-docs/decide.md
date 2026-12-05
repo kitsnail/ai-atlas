@@ -1,6 +1,6 @@
 # decide：选哪个，为什么
 
-样例：`src/content/docs/decide/tooling/static-site-generator.md`。动手前先读它。
+样例：`src/content/docs/decide/infra/cni-calico-vs-cilium.md`。动手前先读它。
 
 ## 必问输入（只能由用户提供，子任务不得编造或补充）
 

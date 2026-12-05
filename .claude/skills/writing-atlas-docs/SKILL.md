@@ -37,9 +37,9 @@ description: Use when asked to write, add, or draft a page for the AI Atlas site
 
 ## 仓库硬约束
 
-- 路径：`src/content/docs/<kind>/<领域>/<slug>.md`，slug 用英文 kebab-case。领域目录先看已有的（如 `infra`、`ai-basics`、`tooling`），新建要说明理由。
+- 路径：`src/content/docs/<kind>/<领域>/<slug>.md`，slug 用英文 kebab-case。领域目录先看已有的（目前为 `infra`），新建要说明理由。
 - frontmatter 只写本体裁的字段，不混入其他体裁的字段。`description` ≤160 字符。
-- **不运行 `pnpm build`**：`dist/` 已入库，CI 校验它与源码一致，构建属于发布步骤，由用户决定。用 `pnpm check:content` 校验。
+- **校验以 `pnpm check:content` 为准**；需要确认整页能构建时再运行 `pnpm build`。`dist/` 已不再入库，本地构建不会污染提交。
 - 不 commit、不 push；不读、不改工作区里别人的未跟踪文件。
 
 ## 格式约束（所有体裁）
@@ -67,7 +67,7 @@ description: Use when asked to write, add, or draft a page for the AI Atlas site
 | 「样例太简单，我加几节更完整」 | 结构是站点约定，读者靠它找东西。照样例。 |
 | 「`verifiedAt` 必填，先填今天」 | 只有实机执行过才填。见 operate.md。 |
 | 「用户倾向 A，结论先写倾向 A」 | 倾向是输入，不是证据。见 decide.md。 |
-| 「最后 build 一下确认能用」 | 会改动入库的 `dist/`。只跑 `check:content`。 |
+| 「最后 build 一下确认能用」 | 可以，`dist/` 不再入库；但 `check:content` 是最快的内容校验。 |
 | 「合并证据、填个日期这种小事我自己来」 | 编排模式下编排者不写文件。派子任务。 |
 | 「概念讲清楚就够了，命令是 operate 的事」 | 一线读者要能自己敲、自己看。explain 的核心论断也配只读命令。 |
 | 「预期输出紧挨着命令写，读者好对照」 | 塞进命令块会被当成注释。输出单独写。 |
