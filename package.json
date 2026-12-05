@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:deploy": "node scripts/prepare-deploy-history.mjs && pnpm build",
     "preview": "astro preview",
     "check": "astro check",
     "check:content": "node scripts/check-content.mjs",

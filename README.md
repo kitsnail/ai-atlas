@@ -22,6 +22,7 @@ AI Atlas 是一个 AI 技术文档站点，把内容按**体裁**和**领域**�
 pnpm install        # 安装依赖
 pnpm dev            # 启动开发服务器（astro dev）
 pnpm build          # 构建静态站点到 dist/，构建前会先运行 check:content
+pnpm build:deploy   # 与线上一致：补全 Git 历史后再构建（完整仓库会跳过拉取）
 pnpm preview        # 预览 dist/ 中的构建产物（astro preview）
 pnpm dev:worker     # 用 wrangler 在本地模拟 Workers 运行环境
 ```
@@ -63,40 +64,39 @@ operate 文档的 `verifiedAt` 距今超过 90 天时，页面标题下方会显
 
 ## 发布流程
 
-1. 本地执行 `pnpm build`。该命令会先运行 `check:content`，校验失败则停止。
-2. 提交全部变更，包括 `dist/`：
+`dist/` 不再纳入版本控制，构建和部署都在 Cloudflare Workers Builds 中完成。
 
-   ```bash
-   git add -A && git commit
-   ```
+1. 本地只提交源码：`git add -A && git commit`（`dist/` 已被 `.gitignore` 忽略）。
+2. 推送到主分支：`git push origin main`。
+3. Workers Builds 检测到 `main` 的新提交后，依次执行：
+   - Build command：`pnpm build:deploy`（先补全浅克隆的 Git 历史，再执行 `pnpm build`；`prebuild` 会运行 `check:content`，校验失败则构建中止）
+   - Deploy command：`npx wrangler deploy`（读取 `wrangler.jsonc`，发布 `dist/` 中的静态资源）
+4. 构建失败时不会部署，线上仍是上一版。
 
-3. 推送到主分支：
+Workers Builds 检出的是浅克隆，只有最新一次提交。浅克隆会让 Starlight 的“最近更新”把每一页都算成构建当天，因此 `build:deploy` 会先用 `git fetch --unshallow origin` 补全历史；补不全就中止构建，而不是带着错误日期上线。
 
-   ```bash
-   git push origin main
-   ```
-
-4. 如果 Cloudflare Workers Builds 已连接本仓库，推送到 `main` 后会自动部署。
-
-**提交的 `dist/` 必须与源码构建一致。** CI 会在干净环境中重新构建，并用 `git diff --exit-code -- dist ':(exclude)dist/pagefind'` 检查除 `dist/pagefind` 之外的构建产物是否与提交的版本相同；不一致则 CI 失败。Pagefind 生成的搜索索引在不同机器上不是字节一致的，因此被排除在校验之外。修改源码后请务必重新 `pnpm build` 并把新产物一起提交。
-
-CI 定义见 `.github/workflows/ci.yml`，在对 `main` 的 push 和 pull request 上运行：安装依赖、`check:content`、`build`、dist 一致性检查。
+CI 定义见 `.github/workflows/ci.yml`，在对 `main` 的 push 和 pull request 上运行安装依赖和 `pnpm build:deploy`，与 Cloudflare 使用同一条构建命令，用于在合并前发现问题。
 
 ## Cloudflare 一次性配置
 
 以下步骤由仓库维护者在 Cloudflare 控制台完成，只需配置一次：
 
 1. 进入 **Workers & Pages → Create → Connect to Git**，选择本仓库。
-2. 构建配置：
-   - Build command：留空（或填 `true`）
+2. 构建配置（**Settings → Build**）：
+   - Build command：`pnpm build:deploy`
    - Deploy command：`npx wrangler deploy`
-3. 生产域名为 `ai-atlas.kitsnail87.workers.dev`。
+   - 不需要设置 Root directory，仓库根目录即项目根目录。
+3. 版本由仓库内文件决定，无需额外变量：Node 版本取自 `.nvmrc`（22.12.0），pnpm 版本取自 `package.json` 的 `packageManager`（10.28.2）。
+4. 生产域名为 `ai-atlas.kitsnail87.workers.dev`。
+
+注意：Workers Builds 的构建命令只能在该控制台页面配置，`wrangler.jsonc` 不保存这一项。若控制台里仍保留旧的空 Build command，需要改成 `pnpm build:deploy`，否则部署的将是仓库里不存在的 `dist/`。
 
 ## 目录说明
 
 - `src/content/docs/`：全部文档内容，按体裁和领域组织。
 - `src/components/`、`src/styles/custom.css`：站点组件与样式。
 - `scripts/check-content.mjs`：frontmatter 校验器，由 `pnpm check:content` 调用，构建前自动执行。
+- `scripts/prepare-deploy-history.mjs`：部署前补全浅克隆的 Git 历史，由 `pnpm build:deploy` 调用。
 - `wrangler.jsonc`：Workers 配置，静态资源目录为 `./dist`，未匹配路径返回 404 页面。
 - `.github/workflows/ci.yml`：持续集成配置。
-- `dist/`：构建产物，已纳入版本控制。
+- `dist/`：`pnpm build` 生成的构建产物，本地保留、不纳入版本控制，由 Cloudflare 在构建时生成。
