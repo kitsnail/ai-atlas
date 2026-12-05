@@ -1,6 +1,6 @@
 # operate：照着做，怎么不出错
 
-样例：`src/content/docs/operate/infra/local-build-and-preview.md`。动手前先读它。
+样例：`src/content/docs/operate/infra/sriov-on-kubernetes.md`。动手前先读它。
 
 ## 必问输入
 

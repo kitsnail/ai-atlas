@@ -32,9 +32,9 @@ pnpm dev:worker     # 用 wrangler 在本地模拟 Workers 运行环境
 文档位于 `src/content/docs/<体裁>/<领域>/<slug>.md`，例如：
 
 ```text
-src/content/docs/explain/ai-basics/what-is-a-token.md
-src/content/docs/operate/infra/local-build-and-preview.md
-src/content/docs/decide/tooling/static-site-generator.md
+src/content/docs/explain/infra/sriov-concepts.md
+src/content/docs/operate/infra/sriov-on-kubernetes.md
+src/content/docs/decide/infra/cni-calico-vs-cilium.md
 ```
 
 - **体裁（kind）由一级目录决定**：只能是 `explain`、`operate`、`decide` 之一。
