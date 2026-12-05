@@ -153,7 +153,7 @@ kubectl get sriovnetworknodestate -n sriov-network-operator <节点名> -w   # �
 目的：确认 scheduler 能看到 VF。
 
 ```bash
-kubectl get node <节点名> -o json    # 查 .status.allocatable
+kubectl get node <节点名> -o jsonpath='{.status.allocatable}'
 ```
 
 预期：`<resourcePrefix>/intelnics`（默认前缀 `openshift.io`，V2）数量等于 `numVfs`。
@@ -264,7 +264,7 @@ echo 0 > /sys/class/net/<PF名>/device/sriov_numvfs
 1. Pod Running 且挂多网卡：
    `kubectl get pods -n sriov-test -o wide`，期望 `sample-pod-a`、`sample-pod-b` 为 `Running`，`NODE` 列为目标节点；`kubectl get pod sample-pod-a -n sriov-test -o jsonpath='{.metadata.annotations}'`，期望含 `k8s.v1.cni.cncf.io/networks`。
 2. Pod 内接口：`kubectl exec -n sriov-test -it sample-pod-a -- ip addr show`，期望除 `lo`、`eth0` 外出现一块新网卡（上游示例为 `net1`），带 IPAM 网段内地址。
-3. 节点 allocatable：`kubectl describe node <节点名> | grep -A 10 "Allocatable:"`，期望出现 `openshift.io/intelnics: 2`（前缀以实际输出为准）。
+3. 节点 allocatable：`kubectl get node <节点名> -o jsonpath='{.status.allocatable}'`，期望输出里出现 `openshift.io/intelnics: 2`（前缀以实际输出为准）。
 4. NAD 存在：`kubectl get networkattachmentdefinition -n sriov-test`，期望出现 `sriov-net`。
 5. NodeState Succeeded：`kubectl get sriovnetworknodestate <节点名> -n sriov-network-operator -o jsonpath='{.status.syncStatus}'`，期望输出 `Succeeded`。
 
