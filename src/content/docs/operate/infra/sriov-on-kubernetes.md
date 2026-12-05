@@ -64,7 +64,7 @@ Pod（注解 + 扩展资源）─▶ 调度 ─▶ kubelet 分配 VF ─▶ Mult
 kubectl apply -f https://raw.githubusercontent.com/k8snetworkplumbingwg/multus-cni/v4.3.2/deployments/multus-daemonset-thick.yml
 ```
 
-预期：每节点一个 multus Pod `Running`，可用 `kubectl get pods -n kube-system -l app=multus -o wide` 查看（namespace 与 label 取自上游 `multus-daemonset.yml`；thick 变体 [待核实]；DaemonSet 名 `kube-multus-ds` [待核实]）。
+预期：每节点一个 multus Pod `Running`，可用 `kubectl get pods -n kube-system -l app=multus -o wide` 查看（thick 变体；DaemonSet 名 `kube-multus-ds`，namespace `kube-system`，label `app=multus`，见 `multus-daemonset-thick.yml` v4.3.2 第 138–142 行）。
 失败先查：`kubectl describe pod -n kube-system <multus Pod 名>`。
 
 ### 2. 安装 operator（Helm）
@@ -295,12 +295,12 @@ echo 0 > /sys/class/net/<PF名>/device/sriov_numvfs
 ### 现象 → 原因 → 检查 → 处理
 
 - **`cannot find a network-attachment-definition (%s) in namespace (%s)`**，事件 `NoNetworkFound`。原因：注解引用的 NAD 名或 namespace 不对。检查：`kubectl get networkattachmentdefinition -A`。处理：跨 namespace 用 `<namespace>/<name>`。（Multus `pkg/k8sclient/k8sclient.go` 第 302 行，逐字一致。）
-- **`LoadConf(): VF pci addr is required`**。原因：sriov CNI 未拿到 deviceID，通常是 NAD 的 `k8s.v1.cni.cncf.io/resourceName` 注解缺失或与资源名不一致。检查：对比注解、Pod 请求、allocatable 名称。处理：三者改为完全相同。（sriov-cni `pkg/config/config.go` 第 53 行。）
+- **`LoadConf(): VF pci addr is required`**。原因：sriov CNI 未拿到 deviceID，通常是 NAD 的 `k8s.v1.cni.cncf.io/resourceName` 注解缺失或与资源名不一致。检查：对比注解、Pod 请求、allocatable 名称。处理：三者改为完全相同。（sriov-cni `pkg/config/config.go` 第 49 行。）
 - **`cannot config SRIOV device: NumVfs (%d) is larger than TotalVfs (%d)`**。原因：`numVfs` 超过 `sriov_totalvfs`。检查：第 1 层命令。处理：降低 `numVfs`。（operator `sriov.go` 第 490 行。）
 - **`reached maximum number of allowed reboots (%d) while trying to configure node`**，事件 `RebootLimitReached`。原因：同一 generation 内重启超过上限（`MaxRebootsPerGeneration` 为 5）。检查：`kubectl get events -n sriov-network-operator --sort-by='.lastTimestamp'`。处理：不反复 apply；先找反复重启的根因，修复后应用新 generation 重置计数；具体恢复步骤 [待核实]。（operator `daemon.go` 第 437 行。）
 - **`cannot bind driver %s to device %s, make sure IOMMU is enabled in BIOS`**。原因：读取 `iommu_group` 失败。检查：第 2 层命令。处理：检查内核 IOMMU 参数；BIOS 设置见前置条件，[待核实]。（operator `kernel.go` 第 129 行。）
-- **`non-zero vlan id must be configured to set vlan QoS to a non-zero value`**。原因：设置了 `vlanQoS` 却 `vlan` 为 0。检查：SriovNetwork 的 `vlan` 与 `vlanQoS`。处理：vlan 为 0 时不设置 `vlanQoS`。（sriov-cni `config.go` 第 129 行。）
-- **`Insufficient <资源名>`**（Pod Pending）。原因：allocatable 不足，或 requests 与 limits 不等。检查：第 3 项验证命令。处理：核对资源名与数量。
+- **`non-zero vlan id must be configured to set vlan QoS to a non-zero value`**。原因：设置了 `vlanQoS` 却 `vlan` 为 0。检查：SriovNetwork 的 `vlan` 与 `vlanQoS`。处理：vlan 为 0 时不设置 `vlanQoS`。（sriov-cni `config.go` 第 125 行。）
+- **`Insufficient <资源名>`**（Pod Pending）。原因：allocatable 不足。requests 与 limits 不等不会进 Pending——API server 在创建阶段直接拒收。检查：第 3 项验证命令。处理：核对资源名与数量；Pod 根本没建出来时，先查 requests 与 limits 是否相等。
 - **drain 超时（`syncStatus: InProgress`）**：先按步骤 4 查阻塞排水的 Pod（PDB、长终止）并解除阻塞；仍不变则保留 config daemon 日志，转 [issue #306](https://github.com/k8snetworkplumbingwg/sriov-network-operator/issues/306)（个案，本文不给通用修复）。
 - **eSwitch 切换失败**：保留 config daemon 日志中 `can't set eSwitch mode` 原文与设备 PCI 地址，转 [issue #1015](https://github.com/k8snetworkplumbingwg/sriov-network-operator/issues/1015)（个案，本文不给修复；switchdev 不在本文范围）。
 - **VF 配置后 Pod 无流量**：个案，见 [issue #1124](https://github.com/k8snetworkplumbingwg/sriov-network-operator/issues/1124)；先确认 NodeState 为 `Succeeded` 且 allocatable 正确，本文不给修复。
