@@ -134,7 +134,7 @@ kubectl apply -f policy-1.yaml
 目的：确认配置已应用。
 
 ```bash
-kubectl get sriovnetworknodestates -n sriov-network-operator       # 列出，确认对象名（通常等于节点名 [待核实]）
+kubectl get sriovnetworknodestates -n sriov-network-operator       # 列出，对象名等于节点名
 kubectl get sriovnetworknodestate -n sriov-network-operator <节点名> -o yaml
 kubectl get sriovnetworknodestate -n sriov-network-operator <节点名> -w   # 观察状态变化，Ctrl+C 退出
 ```
@@ -174,7 +174,7 @@ apiVersion: sriovnetwork.openshift.io/v1
 kind: SriovNetwork
 metadata:
   name: sriov-net
-  namespace: sriov-network-operator   # SriovNetwork 固定放在 operator 所在 ns
+  namespace: sriov-network-operator   # 放 operator 命名空间；networkNamespace 指向其他 ns 时必须如此
 spec:
   resourceName: intelnics             # 与 policy 一致
   networkNamespace: sriov-test        # NAD 生成到此 ns；省略则生成到 sriov-network-operator
