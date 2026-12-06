@@ -99,4 +99,5 @@ CI 定义见 `.github/workflows/ci.yml`，在对 `main` 的 push 和 pull reques
 - `scripts/prepare-deploy-history.mjs`：部署前补全浅克隆的 Git 历史，由 `pnpm build:deploy` 调用。
 - `wrangler.jsonc`：Workers 配置，静态资源目录为 `./dist`，未匹配路径返回 404 页面；`build.command` 供 deploy/preview 触发构建，`previews` 为空块以满足 `wrangler preview`。
 - `.github/workflows/ci.yml`：持续集成配置。
+- `.claude/skills/writing-atlas-docs/`：Claude Code 项目技能，约束 AI 撰写 explain / operate / decide 页面；[README.md](.claude/skills/writing-atlas-docs/README.md) 是给人读的使用说明与案例。不参与站点构建。
 - `dist/`：`pnpm build` 生成的构建产物，本地保留、不纳入版本控制，由 Cloudflare 在构建时生成。
