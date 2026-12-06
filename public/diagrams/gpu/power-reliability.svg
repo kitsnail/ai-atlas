@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1040" role="img" aria-labelledby="power-reliability-title power-reliability-desc">
+  <title id="power-reliability-title">GPU 功耗与可靠性：频率折算、ECC 演化与 XID 处置</title>
+  <desc id="power-reliability-desc">上半部分展示功耗墙或温度墙让 SM 频率下降时，算力按频率比例缩水，并区分 H100 SXM 700 W 配置上限和 PDU 或电源遥测的实测功耗。中部展示可纠正 ECC 计数上涨、退休页或行重映射、不可纠正错误和 XID 的演化。下半部分把 XID 分为应用侧重启进程、可恢复错误重置 GPU、硬件侧换卡。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill:#263238; font-size:24px; font-weight:700; }
+    .subtitle { fill:#66727a; font-size:13px; }
+    .panel-title { fill:#263238; font-size:17px; font-weight:700; }
+    .label { fill:#35434a; font-size:13px; }
+    .small { fill:#66727a; font-size:12px; }
+    .strong { fill:#263238; font-size:13px; font-weight:700; }
+    .axis { stroke:#89969d; stroke-width:1.2; }
+    .grid { stroke:#c7d0d4; stroke-width:1; stroke-dasharray:4 5; opacity:.55; }
+    .panel { fill:#fff; stroke:#c8d0d4; stroke-width:1.5; }
+    .compute { stroke:#2878b5; fill:#edf6fc; }
+    .boundary { stroke:#bd4b4b; fill:#fff2f2; }
+    .memory { stroke:#c47a16; fill:#fff7e8; }
+    .reliable { stroke:#7b55a5; fill:#f6f0fb; }
+    .muted { stroke:#89969d; fill:#f5f7f8; }
+    .arrow { fill:none; stroke:#68777e; stroke-width:1.5; marker-end:url(#arrow); }
+    .arrow-blue { fill:none; stroke:#2878b5; stroke-width:2; marker-end:url(#arrow-blue); }
+    .arrow-red { fill:none; stroke:#bd4b4b; stroke-width:2; marker-end:url(#arrow-red); }
+    .arrow-purple { fill:none; stroke:#7b55a5; stroke-width:2; marker-end:url(#arrow-purple); }
+    .dot-blue { fill:#2878b5; stroke:#fff; stroke-width:1.5; }
+    .dot-red { fill:#bd4b4b; stroke:#fff; stroke-width:1.5; }
+    .dot-purple { fill:#7b55a5; stroke:#fff; stroke-width:1.5; }
+    .dot-orange { fill:#c47a16; stroke:#fff; stroke-width:1.5; }
+    @media (prefers-color-scheme: dark) {
+      .title,.panel-title,.strong,.label { fill:#eef2f3; }
+      .subtitle,.small { fill:#b4c0c5; }
+      .panel { fill:#202526; stroke:#536168; }
+      .compute { fill:#182d3b; stroke:#4c9bd0; }
+      .boundary { fill:#3b2427; stroke:#d87878; }
+      .memory { fill:#3b2c16; stroke:#e1a449; }
+      .reliable { fill:#30243c; stroke:#a77bd0; }
+      .muted { fill:#2b3032; stroke:#68777e; }
+      .grid { stroke:#65747b; opacity:.42; }
+      .axis { stroke:#9ba9ae; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#68777e"/></marker>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#2878b5"/></marker>
+    <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#bd4b4b"/></marker>
+    <marker id="arrow-purple" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#7b55a5"/></marker>
+  </defs>
+
+  <text x="620" y="34" class="title" text-anchor="middle">功耗与可靠性：先折算性能，再决定处置</text>
+  <text x="620" y="58" class="subtitle" text-anchor="middle">读图顺序：频率—性能—功耗 → ECC 计数与重映射 → XID 动作</text>
+
+  <!-- Frequency / performance / power -->
+  <rect x="40" y="82" width="1160" height="292" rx="16" class="panel"/>
+  <text x="68" y="113" class="panel-title">1　功耗墙与温度墙：算力按频率比例缩水</text>
+  <text x="68" y="137" class="small">同一 kernel、同一占用率：SM 频率降一成，算力预算就降一成。</text>
+
+  <line x1="90" y1="312" x2="585" y2="312" class="axis"/>
+  <line x1="90" y1="165" x2="90" y2="312" class="axis"/>
+  <line x1="90" y1="238" x2="585" y2="238" class="grid"/>
+  <line x1="90" y1="275" x2="585" y2="275" class="grid"/>
+  <text x="90" y="331" class="small">0%</text>
+  <text x="314" y="331" class="small" text-anchor="middle">频率 / 性能相对值</text>
+  <text x="585" y="331" class="small" text-anchor="end">100%</text>
+  <text x="78" y="170" class="small" text-anchor="end">100%</text>
+  <text x="78" y="316" class="small" text-anchor="end">0%</text>
+  <path d="M90 312 L585 165" class="arrow-blue"/>
+  <circle cx="585" cy="165" r="5" class="dot-blue"/>
+  <circle cx="486" cy="194" r="5" class="dot-orange"/>
+  <text x="575" y="155" class="strong" text-anchor="end">上限：100% 频率 → 100% 预算</text>
+  <text x="476" y="218" class="label" text-anchor="end">示例：90% 频率 → 约 90% 算力</text>
+  <path d="M705 204 C655 204 625 204 594 188" class="arrow-red"/>
+  <rect x="705" y="154" width="220" height="63" rx="10" class="boundary"/>
+  <text x="720" y="178" class="strong">SW Power Cap</text>
+  <text x="720" y="197" class="small">软件封顶，压低 SM 频率</text>
+  <rect x="945" y="154" width="220" height="63" rx="10" class="boundary"/>
+  <text x="960" y="178" class="strong">HW Thermal Slowdown</text>
+  <text x="960" y="197" class="small">温度墙触发硬件降频</text>
+  <path d="M945 228 C875 246 765 246 594 201" class="arrow-red"/>
+
+  <rect x="705" y="246" width="220" height="86" rx="10" class="compute"/>
+  <text x="720" y="270" class="strong">TDP 配置上限</text>
+  <text x="720" y="290" class="label">H100 SXM：700 W</text>
+  <text x="720" y="310" class="small">铭牌预算，不是常态功耗</text>
+  <rect x="945" y="246" width="220" height="86" rx="10" class="memory"/>
+  <text x="960" y="270" class="strong">实测功耗</text>
+  <text x="960" y="290" class="label">读 PDU / 电源遥测</text>
+  <text x="960" y="310" class="small">用于电费、能效与现场判断</text>
+  <path d="M925 289 L945 289" class="arrow"/>
+  <text x="620" y="357" class="small" text-anchor="middle">把铭牌值用于配电，把遥测值用于运行判断；两者口径不能互换。</text>
+
+  <!-- ECC evolution -->
+  <rect x="40" y="396" width="1160" height="242" rx="16" class="panel"/>
+  <text x="68" y="427" class="panel-title">2　ECC 错误演化：看增速，追到重映射与 XID</text>
+  <text x="68" y="451" class="small">单比特可纠正；双比特只能检测。Aggregate 看终身累计，Volatile 会随 Linux 驱动卸载清零。</text>
+  <rect x="70" y="482" width="218" height="112" rx="12" class="compute"/>
+  <circle cx="94" cy="507" r="13" class="dot-blue"/>
+  <text x="94" y="511" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">1</text>
+  <text x="118" y="511" class="strong">可纠正错误</text>
+  <text x="88" y="537" class="label">单比特自动纠正</text>
+  <text x="88" y="558" class="small">计数持续上涨＝前兆</text>
+  <text x="88" y="579" class="small">按小时取 Aggregate 差值</text>
+  <path d="M288 538 L328 538" class="arrow-blue"/>
+
+  <rect x="328" y="482" width="218" height="112" rx="12" class="reliable"/>
+  <circle cx="352" cy="507" r="13" class="dot-purple"/>
+  <text x="352" y="511" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">2</text>
+  <text x="376" y="511" class="strong">退休页 / 行重映射</text>
+  <text x="346" y="537" class="label">页或行被隔离</text>
+  <text x="346" y="558" class="small">Pending 要重置后生效</text>
+  <text x="346" y="579" class="small">可用容量会少一点</text>
+  <path d="M546 538 L586 538" class="arrow-purple"/>
+
+  <rect x="586" y="482" width="218" height="112" rx="12" class="boundary"/>
+  <circle cx="610" cy="507" r="13" class="dot-red"/>
+  <text x="610" y="511" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">3</text>
+  <text x="634" y="511" class="strong">不可纠正错误</text>
+  <text x="604" y="537" class="label">双比特：只能检测</text>
+  <text x="604" y="558" class="small">进程失败或数据不可用</text>
+  <text x="604" y="579" class="small">继续查 XID 与处置表</text>
+  <path d="M804 538 L844 538" class="arrow-red"/>
+
+  <rect x="844" y="482" width="316" height="112" rx="12" class="muted"/>
+  <text x="864" y="511" class="strong">计数器判读</text>
+  <text x="864" y="537" class="label">Volatile：本次驱动加载以来</text>
+  <text x="864" y="558" class="label">Aggregate：终身累计</text>
+  <text x="864" y="579" class="small">Volatile=0 不是健康证明</text>
+
+  <!-- XID decision tree -->
+  <rect x="40" y="660" width="1160" height="340" rx="16" class="panel"/>
+  <text x="68" y="691" class="panel-title">3　XID 决策树：先按成因分流，再执行动作</text>
+  <text x="68" y="715" class="small">编号与成因以 NVIDIA XID 官方表为准；不要见 XID 就重复重启。</text>
+  <rect x="493" y="744" width="254" height="60" rx="12" class="muted"/>
+  <text x="620" y="770" class="strong" text-anchor="middle">XID 出现</text>
+  <text x="620" y="790" class="small" text-anchor="middle">进程退出、掉卡或节点异常</text>
+  <path d="M620 804 L620 837" class="arrow"/>
+  <line x1="192" y1="837" x2="1048" y2="837" class="axis"/>
+  <path d="M620 837 L250 875" class="arrow"/>
+  <path d="M620 837 L620 875" class="arrow"/>
+  <path d="M620 837 L990 875" class="arrow"/>
+
+  <rect x="90" y="875" width="320" height="92" rx="12" class="compute"/>
+  <text x="112" y="901" class="strong">应用侧：进程非法访问</text>
+  <text x="112" y="923" class="label">动作：重启进程</text>
+  <text x="112" y="945" class="small">卡与硬件仍可继续使用</text>
+
+  <rect x="460" y="875" width="320" height="92" rx="12" class="reliable"/>
+  <text x="482" y="901" class="strong">可恢复错误：GPU 状态损坏</text>
+  <text x="482" y="923" class="label">动作：重置这张 GPU</text>
+  <text x="482" y="945" class="small">重置后再恢复作业</text>
+
+  <rect x="830" y="875" width="320" height="92" rx="12" class="boundary"/>
+  <text x="852" y="901" class="strong">硬件侧：反复或不可恢复</text>
+  <text x="852" y="923" class="label">动作：换卡</text>
+  <text x="852" y="945" class="small">保留日志，回看 ECC 与 XID</text>
+</svg>

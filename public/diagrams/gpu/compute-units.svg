@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="compute-title compute-desc">
+  <title id="compute-title">H100 Tensor Core tile 形状与峰值算力阶梯</title>
+  <desc id="compute-desc">左侧比较 m16n8k16、m16n8k32、m16n8k64 三种 Tensor Core tile：m、n 固定，位宽减半时 k 翻倍，每条指令的乘加数从 2048 增到 4096 再到 8192。右侧用 H100 的 TF32、FP16/BF16、FP8 与 FP4 阶梯展示稠密峰值的倍增，并将 2:4 稀疏作为单独的加倍层，避免把稠密和稀疏口径混在一起。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 23px; font-weight: 700; }
+    .subtitle { fill: #66727a; font-size: 13px; }
+    .panel-title { fill: #263238; font-size: 17px; font-weight: 700; }
+    .label { fill: #263238; font-size: 13px; }
+    .small { fill: #66727a; font-size: 12px; }
+    .tiny { fill: #66727a; font-size: 11px; }
+    .panel { fill: #fff; stroke: #c8d0d4; stroke-width: 1.4; }
+    .tile { fill: #e6f2fa; stroke: #2878b5; stroke-width: 1.4; }
+    .tile-cell { fill: #2878b5; opacity: .2; stroke: #2878b5; stroke-width: 1; }
+    .tile-cell-strong { fill: #2878b5; opacity: .42; stroke: #2878b5; stroke-width: 1; }
+    .bracket { stroke: #8b989f; stroke-width: 1.3; fill: none; }
+    .step { fill: #eaf6f1; stroke: #0d9488; stroke-width: 1.4; }
+    .step-hi { fill: #fff4df; stroke: #c47a16; stroke-width: 1.4; }
+    .sparse { fill: #f2eafb; stroke: #7b55a5; stroke-width: 1.4; }
+    .unknown { fill: none; stroke: #7b55a5; stroke-width: 1.4; stroke-dasharray: 6 4; }
+    .guide { stroke: #8b989f; stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .arrow { stroke: #8b989f; stroke-width: 1.4; fill: none; marker-end: url(#arrow); }
+    @media (prefers-color-scheme: dark) {
+      .title, .panel-title, .label { fill: #eef2f3; }
+      .subtitle, .small, .tiny { fill: #b4c0c5; }
+      .panel { fill: #202526; stroke: #536168; }
+      .tile { fill: #17354a; }
+      .step { fill: #173d36; }
+      .step-hi { fill: #4c3820; }
+      .sparse { fill: #382c4d; }
+      .unknown { stroke: #b49bd8; }
+      .guide, .bracket, .arrow { stroke: #91a0a7; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+  </defs>
+
+  <text x="600" y="31" text-anchor="middle" class="title">同一块 Tensor Core，为什么格式越窄峰值越高</text>
+  <text x="600" y="53" text-anchor="middle" class="subtitle">先看一条 mma 指令做多少乘加，再看 H100 白皮书的稠密 / 2:4 稀疏口径</text>
+
+  <!-- tile comparison -->
+  <rect x="30" y="75" width="555" height="650" rx="16" class="panel"/>
+  <text x="55" y="105" class="panel-title">① Tensor Core tile：m、n 固定，k 随位宽翻倍</text>
+  <text x="55" y="128" class="small">m16n8kX 表示 16×8 输出块，沿 k 累加 X 个元素；乘加数 = 16×8×k</text>
+
+  <!-- FP16 tile -->
+  <text x="60" y="173" class="label">FP16 / BF16 · m16n8k16</text>
+  <rect x="60" y="188" width="224" height="104" rx="8" class="tile"/>
+  <g>
+    <rect x="72" y="200" width="45" height="20" class="tile-cell-strong"/><rect x="121" y="200" width="45" height="20" class="tile-cell"/><rect x="170" y="200" width="45" height="20" class="tile-cell"/><rect x="219" y="200" width="45" height="20" class="tile-cell"/>
+    <rect x="72" y="224" width="45" height="20" class="tile-cell"/><rect x="121" y="224" width="45" height="20" class="tile-cell"/><rect x="170" y="224" width="45" height="20" class="tile-cell"/><rect x="219" y="224" width="45" height="20" class="tile-cell"/>
+    <rect x="72" y="248" width="45" height="20" class="tile-cell"/><rect x="121" y="248" width="45" height="20" class="tile-cell"/><rect x="170" y="248" width="45" height="20" class="tile-cell"/><rect x="219" y="248" width="45" height="20" class="tile-cell"/>
+  </g>
+  <text x="172" y="312" text-anchor="middle" class="small">2048 次乘加/指令</text>
+  <text x="172" y="331" text-anchor="middle" class="tiny">16-bit 输入：k = 16</text>
+  <path d="M295 240 L350 240" class="arrow"/><text x="323" y="228" text-anchor="middle" class="tiny">位宽减半</text>
+
+  <!-- FP8 tile -->
+  <text x="365" y="173" class="label">FP8 · m16n8k32</text>
+  <rect x="365" y="188" width="190" height="104" rx="8" class="tile"/>
+  <g>
+    <rect x="375" y="200" width="37" height="20" class="tile-cell-strong"/><rect x="416" y="200" width="37" height="20" class="tile-cell"/><rect x="457" y="200" width="37" height="20" class="tile-cell"/><rect x="498" y="200" width="37" height="20" class="tile-cell"/>
+    <rect x="375" y="224" width="37" height="20" class="tile-cell"/><rect x="416" y="224" width="37" height="20" class="tile-cell"/><rect x="457" y="224" width="37" height="20" class="tile-cell"/><rect x="498" y="224" width="37" height="20" class="tile-cell"/>
+    <rect x="375" y="248" width="37" height="20" class="tile-cell"/><rect x="416" y="248" width="37" height="20" class="tile-cell"/><rect x="457" y="248" width="37" height="20" class="tile-cell"/><rect x="498" y="248" width="37" height="20" class="tile-cell"/>
+  </g>
+  <text x="460" y="312" text-anchor="middle" class="small">4096 次乘加/指令</text>
+  <text x="460" y="331" text-anchor="middle" class="tiny">8-bit 输入：k = 32</text>
+  <path d="M295 240 L350 240" class="arrow"/>
+
+  <!-- FP4 tile -->
+  <text x="60" y="380" class="label">FP4 · m16n8k64</text>
+  <rect x="60" y="395" width="224" height="104" rx="8" class="tile"/>
+  <g>
+    <rect x="72" y="407" width="45" height="20" class="tile-cell-strong"/><rect x="121" y="407" width="45" height="20" class="tile-cell"/><rect x="170" y="407" width="45" height="20" class="tile-cell"/><rect x="219" y="407" width="45" height="20" class="tile-cell"/>
+    <rect x="72" y="431" width="45" height="20" class="tile-cell"/><rect x="121" y="431" width="45" height="20" class="tile-cell"/><rect x="170" y="431" width="45" height="20" class="tile-cell"/><rect x="219" y="431" width="45" height="20" class="tile-cell"/>
+    <rect x="72" y="455" width="45" height="20" class="tile-cell"/><rect x="121" y="455" width="45" height="20" class="tile-cell"/><rect x="170" y="455" width="45" height="20" class="tile-cell"/><rect x="219" y="455" width="45" height="20" class="tile-cell"/>
+  </g>
+  <text x="172" y="519" text-anchor="middle" class="small">8192 次乘加/指令</text>
+  <text x="172" y="538" text-anchor="middle" class="tiny">4-bit 输入：k = 64</text>
+  <path d="M295 447 L350 447" class="arrow"/><text x="323" y="435" text-anchor="middle" class="tiny">位宽再减半</text>
+
+  <rect x="365" y="395" width="190" height="104" rx="8" class="tile"/>
+  <text x="460" y="425" text-anchor="middle" class="label">固定输出形状</text>
+  <text x="460" y="450" text-anchor="middle" class="small">m = 16，n = 8</text>
+  <text x="460" y="472" text-anchor="middle" class="small">每窄一半，k ×2</text>
+  <text x="460" y="538" text-anchor="middle" class="tiny">同样的乘加器，一次塞进更多元素</text>
+
+  <path d="M70 580 L545 580" class="guide"/>
+  <text x="70" y="607" class="label">读图提示：</text>
+  <text x="145" y="607" class="small">乘加按 2 次 FLOP 计；形状不对齐时可能回落到普通指令，实测不会自动达到峰值。</text>
+  <text x="292" y="672" text-anchor="middle" class="subtitle">528 个 Tensor Core（132 SM × 4）把单指令工作量乘上频率</text>
+
+  <!-- peak ladder -->
+  <rect x="610" y="75" width="560" height="650" rx="16" class="panel"/>
+  <text x="635" y="105" class="panel-title">② H100 峰值算力阶梯（TFLOPS）</text>
+  <text x="635" y="128" class="small">稠密主线先比较格式；2:4 稀疏单独画成加倍，避免把两种口径混写</text>
+  <line x1="680" y1="660" x2="1115" y2="660" class="guide"/>
+  <text x="665" y="664" text-anchor="end" class="small">0</text>
+  <g class="tiny" text-anchor="middle"><text x="710" y="681">0</text><text x="825" y="681">500</text><text x="940" y="681">1000</text><text x="1055" y="681">1500</text><text x="1115" y="681">2000</text></g>
+  <text x="900" y="707" text-anchor="middle" class="small">稠密峰值 TFLOPS（H100 SXM）</text>
+
+  <!-- ladder bars, scale 0.22px/TFLOP -->
+  <text x="635" y="180" class="label">TF32</text>
+  <rect x="710" y="158" width="114" height="38" rx="7" class="step"/>
+  <text x="837" y="183" class="small">494.7</text>
+  <text x="710" y="214" class="tiny">基准</text>
+
+  <text x="635" y="270" class="label">FP16 / BF16</text>
+  <rect x="710" y="248" width="228" height="38" rx="7" class="step"/>
+  <text x="951" y="273" class="small">989.4</text>
+  <path d="M824 178 L824 236" class="arrow"/><text x="842" y="226" class="tiny">×2</text>
+
+  <text x="635" y="360" class="label">FP8</text>
+  <rect x="710" y="338" width="435" height="38" rx="7" class="step-hi"/>
+  <text x="1060" y="363" class="small">1978.9</text>
+  <path d="M938 268 L938 326" class="arrow"/><text x="956" y="316" class="tiny">×2</text>
+
+  <text x="635" y="450" class="label">FP4</text>
+  <rect x="710" y="428" width="435" height="38" rx="7" class="unknown"/>
+  <text x="927" y="453" text-anchor="middle" class="small">正文未给 H100 FP4 峰值，故不按比例填柱</text>
+  <text x="710" y="489" class="tiny">tile 形状可翻倍工作量；峰值数字以白皮书口径为准</text>
+
+  <text x="635" y="553" class="label">2:4 稀疏加成</text>
+  <rect x="710" y="531" width="435" height="38" rx="7" class="sparse"/>
+  <text x="875" y="556" text-anchor="middle" class="small">FP8 稠密基线 1978.9</text>
+  <rect x="1010" y="537" width="115" height="26" rx="13" class="sparse"/>
+  <text x="1067" y="555" text-anchor="middle" class="tiny">×2 → 3957.8</text>
+  <text x="710" y="594" class="tiny">FP8 稠密 1978.9 → FP8 + 稀疏 3957.8；稀疏不是默认免费加速</text>
+
+  <path d="M635 620 L1145 620" class="guide"/>
+  <text x="635" y="645" class="small">口径：</text>
+  <text x="685" y="645" class="tiny">989.4 是 FP16/BF16 稠密；1978.9 是 FP8 稠密；3957.8 是 FP8 + 2:4 稀疏。</text>
+</svg>

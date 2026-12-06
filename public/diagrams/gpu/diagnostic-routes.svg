@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 820" role="img" aria-labelledby="diagnostic-routes-title diagnostic-routes-desc">
+  <title id="diagnostic-routes-title">GPU 附录三条诊断路线与跳站</title>
+  <desc id="diagnostic-routes-desc">图中三条独立路线标出要经过的站号和跳过的站：路线 A 单卡吞吐低依次检查第 1、2、3、6 站，跳过第 4、5 站；路线 B 加卡不加速或多租户共享检查第 4、3、5 站，跳过第 1、2 站；路线 C 线上变慢、ECC 或掉卡检查第 6、3、1、5 站，跳过第 2、4 站。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill:#263238; font-size:24px; font-weight:700; }
+    .subtitle { fill:#66727a; font-size:13px; }
+    .route-title { fill:#263238; font-size:17px; font-weight:700; }
+    .label { fill:#35434a; font-size:13px; }
+    .small { fill:#66727a; font-size:12px; }
+    .strong { fill:#263238; font-size:13px; font-weight:700; }
+    .panel { fill:#fff; stroke:#c8d0d4; stroke-width:1.5; }
+    .station { fill:#fff; stroke-width:2; }
+    .s1,.s2 { stroke:#2878b5; }
+    .s3,.s4 { stroke:#c47a16; }
+    .s5 { stroke:#7b55a5; }
+    .s6 { stroke:#bd4b4b; }
+    .n1,.n2 { fill:#2878b5; }
+    .n3,.n4 { fill:#c47a16; }
+    .n5 { fill:#7b55a5; }
+    .n6 { fill:#bd4b4b; }
+    .skip { fill:#f5f7f8; stroke:#aeb9be; stroke-width:1.2; stroke-dasharray:4 4; }
+    .skip-text { fill:#7a878d; font-size:11px; }
+    .arrow-a { stroke:#2878b5; }
+    .arrow-b { stroke:#c47a16; }
+    .arrow-c { stroke:#bd4b4b; }
+    .route-arrow { fill:none; stroke-width:2.2; marker-end:url(#arrow); }
+    .num { fill:#fff; font-size:14px; font-weight:700; text-anchor:middle; dominant-baseline:central; }
+    @media (prefers-color-scheme: dark) {
+      .title,.route-title,.strong,.label { fill:#eef2f3; }
+      .subtitle,.small,.skip-text { fill:#b4c0c5; }
+      .panel { fill:#202526; stroke:#536168; }
+      .station { fill:#202526; }
+      .skip { fill:#2b3032; stroke:#68777e; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#68777e"/></marker>
+  </defs>
+
+  <text x="620" y="36" class="title" text-anchor="middle">附录：三条诊断路线，各走需要的站</text>
+  <text x="620" y="60" class="subtitle" text-anchor="middle">先定位少掉的数，再决定是否跳站；彩色圆点是经过，灰色虚框是跳过</text>
+
+  <!-- Route A -->
+  <rect x="40" y="86" width="1160" height="205" rx="16" class="panel"/>
+  <text x="68" y="117" class="route-title">路线 A　单卡吞吐低</text>
+  <text x="68" y="140" class="small">问题：白皮书 989 TFLOPS，kernel 连零头都不到。产出：少掉的是哪一站的数。</text>
+  <g transform="translate(68 163)">
+    <rect x="0" y="0" width="156" height="70" rx="10" class="station s1"/><circle cx="25" cy="25" r="15" class="n1"/><text x="25" y="25" class="num">1</text><text x="50" y="28" class="strong">执行模型</text><text x="16" y="53" class="small">活跃 warp / SM 上限</text>
+    <path d="M156 35 L190 35" class="route-arrow arrow-a"/>
+    <rect x="190" y="0" width="156" height="70" rx="10" class="station s2"/><circle cx="215" cy="25" r="15" class="n2"/><text x="215" y="25" class="num">2</text><text x="240" y="28" class="strong">算力单元</text><text x="206" y="53" class="small">格式 / mma 口径</text>
+    <path d="M346 35 L380 35" class="route-arrow arrow-a"/>
+    <rect x="380" y="0" width="156" height="70" rx="10" class="station s3"/><circle cx="405" cy="25" r="15" class="n3"/><text x="405" y="25" class="num">3</text><text x="430" y="28" class="strong">内存层次</text><text x="396" y="53" class="small">FLOP/byte 与 295</text>
+    <path d="M536 35 L570 35" class="route-arrow arrow-a"/>
+    <rect x="570" y="0" width="156" height="70" rx="10" class="station s6"/><circle cx="595" cy="25" r="15" class="n6"/><text x="595" y="25" class="num">6</text><text x="620" y="28" class="strong">功耗可靠性</text><text x="586" y="53" class="small">Power Cap / 频率折算</text>
+    <rect x="764" y="0" width="156" height="70" rx="10" class="skip"/><text x="842" y="28" class="skip-text" text-anchor="middle">跳过 第 4 站</text><text x="842" y="50" class="skip-text" text-anchor="middle">互联</text>
+    <rect x="940" y="0" width="156" height="70" rx="10" class="skip"/><text x="1018" y="28" class="skip-text" text-anchor="middle">跳过 第 5 站</text><text x="1018" y="50" class="skip-text" text-anchor="middle">切分</text>
+  </g>
+
+  <!-- Route B -->
+  <rect x="40" y="313" width="1160" height="205" rx="16" class="panel"/>
+  <text x="68" y="344" class="route-title">路线 B　加卡不加速 / 多租户共享</text>
+  <text x="68" y="367" class="small">问题：两张卡反而更慢，或一台机器要分给几组人。产出：组内拓扑与切分方案。</text>
+  <g transform="translate(68 390)">
+    <rect x="0" y="0" width="156" height="70" rx="10" class="station s4"/><circle cx="25" cy="25" r="15" class="n4"/><text x="25" y="25" class="num">4</text><text x="50" y="28" class="strong">互联</text><text x="16" y="53" class="small">NVLink / PCIe / SYS</text>
+    <path d="M156 35 L190 35" class="route-arrow arrow-b"/>
+    <rect x="190" y="0" width="156" height="70" rx="10" class="station s3"/><circle cx="215" cy="25" r="15" class="n3"/><text x="215" y="25" class="num">3</text><text x="240" y="28" class="strong">内存层次</text><text x="206" y="53" class="small">容量还是带宽瓶颈</text>
+    <path d="M346 35 L380 35" class="route-arrow arrow-b"/>
+    <rect x="380" y="0" width="156" height="70" rx="10" class="station s5"/><circle cx="405" cy="25" r="15" class="n5"/><text x="405" y="25" class="num">5</text><text x="430" y="28" class="strong">切分</text><text x="396" y="53" class="small">MIG / MPS / 分片</text>
+    <rect x="586" y="0" width="156" height="70" rx="10" class="skip"/><text x="664" y="28" class="skip-text" text-anchor="middle">跳过 第 1 站</text><text x="664" y="50" class="skip-text" text-anchor="middle">执行模型</text>
+    <rect x="762" y="0" width="156" height="70" rx="10" class="skip"/><text x="840" y="28" class="skip-text" text-anchor="middle">跳过 第 2 站</text><text x="840" y="50" class="skip-text" text-anchor="middle">算力单元</text>
+  </g>
+
+  <!-- Route C -->
+  <rect x="40" y="540" width="1160" height="205" rx="16" class="panel"/>
+  <text x="68" y="571" class="route-title">路线 C　线上变慢 / ECC / 掉卡</text>
+  <text x="68" y="594" class="small">问题：同一批任务变慢、进程退出或卡从总线消失。产出：先定卡还能不能用，再定位慢在哪侧。</text>
+  <g transform="translate(68 617)">
+    <rect x="0" y="0" width="156" height="70" rx="10" class="station s6"/><circle cx="25" cy="25" r="15" class="n6"/><text x="25" y="25" class="num">6</text><text x="50" y="28" class="strong">功耗可靠性</text><text x="16" y="53" class="small">XID / ECC / 降频</text>
+    <path d="M156 35 L190 35" class="route-arrow arrow-c"/>
+    <rect x="190" y="0" width="156" height="70" rx="10" class="station s3"/><circle cx="215" cy="25" r="15" class="n3"/><text x="215" y="25" class="num">3</text><text x="240" y="28" class="strong">内存层次</text><text x="206" y="53" class="small">CLOCK / MEMORY</text>
+    <path d="M346 35 L380 35" class="route-arrow arrow-c"/>
+    <rect x="380" y="0" width="156" height="70" rx="10" class="station s1"/><circle cx="405" cy="25" r="15" class="n1"/><text x="405" y="25" class="num">1</text><text x="430" y="28" class="strong">执行模型</text><text x="396" y="53" class="small">SM active / DRAM active</text>
+    <path d="M536 35 L570 35" class="route-arrow arrow-c"/>
+    <rect x="570" y="0" width="156" height="70" rx="10" class="station s5"/><circle cx="595" cy="25" r="15" class="n5"/><text x="595" y="25" class="num">5</text><text x="620" y="28" class="strong">切分</text><text x="586" y="53" class="small">MIG 模式与实例</text>
+    <rect x="764" y="0" width="156" height="70" rx="10" class="skip"/><text x="842" y="28" class="skip-text" text-anchor="middle">跳过 第 2 站</text><text x="842" y="50" class="skip-text" text-anchor="middle">算力单元</text>
+    <rect x="940" y="0" width="156" height="70" rx="10" class="skip"/><text x="1018" y="28" class="skip-text" text-anchor="middle">跳过 第 4 站</text><text x="1018" y="50" class="skip-text" text-anchor="middle">互联</text>
+  </g>
+  <text x="620" y="784" class="subtitle" text-anchor="middle">圆点中的数字是原文站号；跳过站只在换卡或改机器后回头核对。</text>
+</svg>

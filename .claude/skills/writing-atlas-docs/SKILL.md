@@ -18,7 +18,7 @@ description: Use when asked to write, add, or draft a page for the AI Atlas site
 
 ## 流程
 
-1. **定体裁**，然后读对应文件：[explain.md](explain.md)、[operate.md](operate.md)、[decide.md](decide.md)。体裁不明就问用户。
+1. **定体裁**，然后读对应文件：[explain.md](explain.md)、[operate.md](operate.md)、[decide.md](decide.md)。体裁不明就问用户。三个体裁共用的质量判据在 [quality-model.md](quality-model.md)：什么让一页读得完、记得住、找得回。
 2. **收集输入**：体裁文件里「必问输入」逐项核对。缺的项**一次问齐**（可附建议值，由用户确认）。赶时间、用户「说了先做」都不是跳过的理由：没有输入，产出的就是一篇写给假想读者的文档。只读当前仓库；要翻其他仓库或目录找背景，先问。
 3. **规划**：把任务拆分和依赖给用户看，确认后再执行。
 4. **执行**：按体裁文件的任务拆分。
@@ -72,3 +72,5 @@ description: Use when asked to write, add, or draft a page for the AI Atlas site
 | 「概念讲清楚就够了，命令是 operate 的事」 | 一线读者要能自己敲、自己看。explain 的核心论断也配只读命令。 |
 | 「预期输出紧挨着命令写，读者好对照」 | 塞进命令块会被当成注释。输出单独写。 |
 | 「缩写业内都懂，不用展开」 | 读者第一次读这篇。首现展开一次。 |
+| 「写完感觉还行，交吧」 | 按 quality-model.md 自查：先修主线，再修结论的来路，最后才修句子。顺序反了，打磨就是白花。 |
+| 「字数没到下限，补两段」 | 补出来的句子一定没有推导。参考区间不是目标，讲透优先。 |

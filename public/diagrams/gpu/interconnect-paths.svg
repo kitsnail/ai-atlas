@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 860" role="img" aria-labelledby="interconnect-title interconnect-desc">
+  <title id="interconnect-title">四卡互联拓扑与 all-reduce 路径对比</title>
+  <desc id="interconnect-desc">上半部分用四张 GPU 展示 NVLink 经 NVSwitch、PCIe PIX 与 PXB、以及跨 CPU socket 的 SYS 路径层级；下半部分对比快链路域内和跨 PCIe 或 SYS 的 all-reduce，标出单向约 450 GB/s、63 GB/s 与跨 socket 更慢，以及通信如何拉长同步等待。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 22px; font-weight: 700; }
+    .subtitle { fill: #66727a; font-size: 13px; }
+    .section { fill: #263238; font-size: 16px; font-weight: 700; }
+    .label { fill: #526069; font-size: 12px; }
+    .label-strong { fill: #263238; font-size: 13px; font-weight: 700; }
+    .small { fill: #66727a; font-size: 11px; }
+    .gpu { fill: #fff; stroke: #607078; stroke-width: 1.6; }
+    .gpu-title { fill: #263238; font-size: 14px; font-weight: 700; text-anchor: middle; }
+    .gpu-sub { fill: #66727a; font-size: 11px; text-anchor: middle; }
+    .fabric { fill: #edf5fa; stroke: #2878b5; stroke-width: 1.6; }
+    .pcie { fill: #fff5e8; stroke: #c47a16; stroke-width: 1.6; }
+    .socket { fill: #f3edf8; stroke: #7b55a5; stroke-width: 1.6; }
+    .nvline { stroke: #2878b5; stroke-width: 4; fill: none; }
+    .pixline { stroke: #c47a16; stroke-width: 3; fill: none; }
+    .pxbline { stroke: #c47a16; stroke-width: 2.4; stroke-dasharray: 7 5; fill: none; }
+    .sysline { stroke: #7b55a5; stroke-width: 2.4; stroke-dasharray: 4 5; fill: none; }
+    .arrow { fill: none; stroke: #8b989f; stroke-width: 1.4; marker-end: url(#arrowhead); }
+    .compute { fill: #2878b5; }
+    .communication { fill: #c47a16; }
+    .wait { fill: #bd4b4b; }
+    .track { fill: #eef2f3; stroke: #c8d0d4; stroke-width: 1; }
+    .guide { stroke: #c8d0d4; stroke-width: 1; stroke-dasharray: 3 4; }
+    @media (prefers-color-scheme: dark) {
+      .title, .section, .label-strong, .gpu-title { fill: #eef2f3; }
+      .subtitle, .label, .small, .gpu-sub { fill: #b4c0c5; }
+      .gpu { fill: #202526; stroke: #64747b; }
+      .fabric { fill: #173247; stroke: #5ea2d0; }
+      .pcie { fill: #3a2b16; stroke: #e2a344; }
+      .socket { fill: #30253d; stroke: #ae88d3; }
+      .track { fill: #2a3235; stroke: #536168; }
+      .guide { stroke: #536168; }
+    }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+  </defs>
+
+  <text x="550" y="34" class="title" text-anchor="middle">跨卡互联：路径越长，all-reduce 越占计算时间</text>
+  <text x="550" y="57" class="subtitle" text-anchor="middle">同一台 4 卡机器里，先看链路层级，再看一次同步如何把 SM 变成等待</text>
+
+  <text x="55" y="91" class="section">1　四卡拓扑：从 NVSwitch 域到跨 socket</text>
+  <text x="55" y="112" class="small">示意从 GPU0 发往其他卡的最短路径；PIX/PXB/SYS 是 nvidia-smi topo -m 中的层级标记</text>
+
+  <!-- GPU endpoints -->
+  <rect x="70" y="140" width="150" height="58" rx="12" class="gpu"/>
+  <text x="145" y="166" class="gpu-title">GPU0</text><text x="145" y="184" class="gpu-sub">张量并行起点</text>
+  <rect x="300" y="140" width="150" height="58" rx="12" class="gpu"/>
+  <text x="375" y="166" class="gpu-title">GPU1</text><text x="375" y="184" class="gpu-sub">同一 NVSwitch 域</text>
+  <rect x="650" y="140" width="150" height="58" rx="12" class="gpu"/>
+  <text x="725" y="166" class="gpu-title">GPU2</text><text x="725" y="184" class="gpu-sub">PCIe 交换机 A</text>
+  <rect x="880" y="140" width="150" height="58" rx="12" class="gpu"/>
+  <text x="955" y="166" class="gpu-title">GPU3</text><text x="955" y="184" class="gpu-sub">PCIe 交换机 B</text>
+
+  <!-- Dedicated lanes keep connector lines away from labels -->
+  <rect x="108" y="225" width="304" height="62" rx="14" class="fabric"/>
+  <text x="260" y="249" class="label-strong" text-anchor="middle">NVSwitch fabric</text>
+  <text x="260" y="269" class="label" text-anchor="middle">NVLink / NV18　单向约 450 GB/s</text>
+  <path d="M145 198 V225 M375 198 V225" class="nvline"/>
+  <path d="M145 225 H375" class="nvline"/>
+
+  <rect x="600" y="225" width="170" height="62" rx="14" class="pcie"/>
+  <text x="685" y="249" class="label-strong" text-anchor="middle">PCIe switch A</text>
+  <text x="685" y="269" class="label" text-anchor="middle">PIX：同一交换机</text>
+  <path d="M725 198 V225" class="pixline"/>
+
+  <rect x="830" y="225" width="170" height="62" rx="14" class="pcie"/>
+  <text x="915" y="249" class="label-strong" text-anchor="middle">PCIe switch B</text>
+  <text x="915" y="269" class="label" text-anchor="middle">PXB：再过一层交换机</text>
+  <path d="M955 198 V225" class="pxbline"/>
+
+  <!-- Three route examples -->
+  <path d="M220 306 H650" class="pixline"/>
+  <path d="M650 306 V287" class="pixline"/>
+  <text x="430" y="299" class="label" text-anchor="middle">GPU0 → PIX → GPU2　63 GB/s（PCIe 5.0 x16，单向）</text>
+  <path d="M220 335 H830" class="pxbline"/>
+  <path d="M830 335 V287" class="pxbline"/>
+  <text x="525" y="329" class="label" text-anchor="middle">GPU0 → PXB → GPU3　多一层 PCIe 交换</text>
+
+  <rect x="110" y="368" width="220" height="54" rx="12" class="socket"/>
+  <text x="220" y="391" class="label-strong" text-anchor="middle">CPU socket 0</text>
+  <text x="220" y="408" class="label" text-anchor="middle">GPU0 所在主机桥</text>
+  <rect x="770" y="368" width="220" height="54" rx="12" class="socket"/>
+  <text x="880" y="391" class="label-strong" text-anchor="middle">CPU socket 1</text>
+  <text x="880" y="408" class="label" text-anchor="middle">GPU3 所在主机桥</text>
+  <path d="M220 335 V368 M880 335 V368" class="sysline"/>
+  <path d="M330 438 H770" class="sysline"/>
+  <text x="550" y="432" class="label-strong" text-anchor="middle">SYS：跨 socket，经 UPI，通常更慢</text>
+  <text x="550" y="450" class="small" text-anchor="middle">跨出 NVSwitch/PCIe 快链路域后，同步要等最慢的一对卡</text>
+
+  <line x1="55" y1="454" x2="1045" y2="454" class="guide"/>
+  <text x="55" y="487" class="section">2　一次 all-reduce：通信段会不会吃掉计算</text>
+  <text x="55" y="508" class="small">蓝色是计算，橙色是同步通信；条越长表示该路径搬完部分和所需时间越多</text>
+
+  <!-- Fast lane -->
+  <text x="75" y="552" class="label-strong">快：NVSwitch 域内</text>
+  <text x="75" y="570" class="small">NVLink 约 450 GB/s</text>
+  <rect x="250" y="531" width="700" height="34" rx="8" class="track"/>
+  <rect x="250" y="531" width="270" height="34" rx="8" class="compute"/>
+  <rect x="520" y="531" width="52" height="34" class="communication"/>
+  <rect x="572" y="531" width="270" height="34" rx="0" class="compute"/>
+  <text x="385" y="553" fill="#fff" font-size="12" text-anchor="middle">计算</text>
+  <text x="546" y="553" fill="#fff" font-size="11" text-anchor="middle">归约</text>
+  <text x="707" y="553" fill="#fff" font-size="12" text-anchor="middle">继续计算</text>
+  <text x="968" y="553" class="label">通信短</text>
+
+  <!-- Slow lane -->
+  <text x="75" y="626" class="label-strong">慢：跨 PCIe / SYS</text>
+  <text x="75" y="644" class="small">PCIe 约 63 GB/s；跨 socket 还要再慢</text>
+  <rect x="250" y="605" width="700" height="34" rx="8" class="track"/>
+  <rect x="250" y="605" width="205" height="34" rx="8" class="compute"/>
+  <rect x="455" y="605" width="265" height="34" class="communication"/>
+  <rect x="720" y="605" width="120" height="34" class="wait"/>
+  <text x="352" y="627" fill="#fff" font-size="12" text-anchor="middle">计算</text>
+  <text x="587" y="627" fill="#fff" font-size="12" text-anchor="middle">PCIe / SYS 归约</text>
+  <text x="780" y="627" fill="#fff" font-size="11" text-anchor="middle">等最慢链路</text>
+  <text x="968" y="627" class="label">通信长，SM 等待</text>
+
+  <path d="M548 578 V595" class="arrow"/>
+  <text x="550" y="686" class="label-strong" text-anchor="middle">同一层的部分和必须同步；快链路把等待压窄，慢链路把可计算时间挤掉</text>
+  <text x="550" y="716" class="small" text-anchor="middle">读图提示：先沿上图从 GPU0 找到目标卡的最短路径，再看下图橙色同步段占整步的比例</text>
+</svg>

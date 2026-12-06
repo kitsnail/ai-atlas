@@ -12,3 +12,17 @@
   --sl-color-bg-nav: #161514;
   --sl-color-bg-sidebar: #161514;
 }
+
+.atlas-figure {
+  margin: 1.75rem 0;
+  text-align: center;
+}
+.atlas-figure img {
+  width: 100%;
+  height: auto;
+}
+.atlas-figure figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--sl-color-gray-2);
+}

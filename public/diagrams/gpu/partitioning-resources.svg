@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 900" role="img" aria-labelledby="partitioning-title partitioning-desc">
+  <title id="partitioning-title">MIG、MPS、时间分片与 MIG 资源槽位对照</title>
+  <desc id="partitioning-desc">上半部分按硬件切分、隔离、带宽与显存边界、故障影响和上下文开销比较 MIG、MPS 与时间分片；下半部分显示 7 份 SM 对应 8 份显存槽，七个 1g 实例占满 SM 后仍剩 1/8 显存无法配出。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 22px; font-weight: 700; }
+    .subtitle { fill: #66727a; font-size: 13px; }
+    .section { fill: #263238; font-size: 16px; font-weight: 700; }
+    .head { fill: #263238; font-size: 14px; font-weight: 700; }
+    .label { fill: #526069; font-size: 12px; }
+    .small { fill: #66727a; font-size: 11px; }
+    .cell { fill: #fff; stroke: #c8d0d4; stroke-width: 1; }
+    .mig-head { fill: #edf5fa; stroke: #2878b5; stroke-width: 1.6; }
+    .mps-head { fill: #f3edf8; stroke: #7b55a5; stroke-width: 1.6; }
+    .time-head { fill: #fff5e8; stroke: #c47a16; stroke-width: 1.6; }
+    .mig { fill: #2878b5; }
+    .mps { fill: #7b55a5; }
+    .time { fill: #c47a16; }
+    .slot-sm { fill: #edf5fa; stroke: #2878b5; stroke-width: 1; }
+    .slot-mem { fill: #f3edf8; stroke: #7b55a5; stroke-width: 1; }
+    .slot-free { fill: #fff; stroke: #bd4b4b; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .brace { stroke: #7b55a5; stroke-width: 1.4; fill: none; }
+    .arrow { fill: none; stroke: #8b989f; stroke-width: 1.4; marker-end: url(#arrowhead); }
+    @media (prefers-color-scheme: dark) {
+      .title, .section, .head { fill: #eef2f3; }
+      .subtitle, .label, .small { fill: #b4c0c5; }
+      .cell { fill: #202526; stroke: #536168; }
+      .mig-head { fill: #173247; stroke: #5ea2d0; }
+      .mps-head { fill: #30253d; stroke: #ae88d3; }
+      .time-head { fill: #3a2b16; stroke: #e2a344; }
+      .slot-sm { fill: #173247; stroke: #5ea2d0; }
+      .slot-mem { fill: #30253d; stroke: #ae88d3; }
+      .slot-free { fill: #202526; stroke: #d56b6b; }
+    }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+  </defs>
+
+  <text x="550" y="34" class="title" text-anchor="middle">一张卡怎么分给多个租户：边界来自哪里</text>
+  <text x="550" y="57" class="subtitle" text-anchor="middle">MIG 切硬件，MPS 共享上下文，时间分片轮流使用整卡</text>
+
+  <text x="55" y="91" class="section">1　三种方式的边界对照</text>
+  <text x="55" y="112" class="small">每一行只问一个运维问题：资源是否真的被切开，失败会不会一起带走别人</text>
+
+  <!-- Table frame -->
+  <rect x="55" y="130" width="990" height="350" rx="12" class="cell"/>
+  <rect x="55" y="130" width="220" height="58" rx="12" class="cell"/>
+  <text x="165" y="164" class="head" text-anchor="middle">要问的边界</text>
+  <rect x="275" y="130" width="250" height="58" rx="12" class="mig-head"/>
+  <text x="400" y="156" class="head" text-anchor="middle">MIG</text><text x="400" y="175" class="small" text-anchor="middle">硬件切分</text>
+  <rect x="525" y="130" width="260" height="58" rx="12" class="mps-head"/>
+  <text x="655" y="156" class="head" text-anchor="middle">MPS</text><text x="655" y="175" class="small" text-anchor="middle">共享上下文</text>
+  <rect x="785" y="130" width="260" height="58" rx="12" class="time-head"/>
+  <text x="915" y="156" class="head" text-anchor="middle">时间分片</text><text x="915" y="175" class="small" text-anchor="middle">轮流用整卡</text>
+
+  <g class="label">
+    <rect x="55" y="188" width="220" height="58" class="cell"/><text x="72" y="220">是否切硬件</text>
+    <rect x="275" y="188" width="250" height="58" class="cell"/><text x="400" y="220" text-anchor="middle">是：SM、L2、显存控制器切片</text>
+    <rect x="525" y="188" width="260" height="58" class="cell"/><text x="655" y="220" text-anchor="middle">否：同一 GPU 上共享</text>
+    <rect x="785" y="188" width="260" height="58" class="cell"/><text x="915" y="220" text-anchor="middle">否：不切资源，只换班</text>
+
+    <rect x="55" y="246" width="220" height="58" class="cell"/><text x="72" y="278">隔离与边界</text>
+    <rect x="275" y="246" width="250" height="58" class="cell"/><text x="400" y="270" text-anchor="middle">硬件边界；带宽、显存按份给</text><text x="400" y="288" text-anchor="middle">每片有自己的调度器</text>
+    <rect x="525" y="246" width="260" height="58" class="cell"/><text x="655" y="270" text-anchor="middle">软件配额；仍共用上下文</text><text x="655" y="288" text-anchor="middle">小 kernel 可并排跑</text>
+    <rect x="785" y="246" width="260" height="58" class="cell"/><text x="915" y="270" text-anchor="middle">没有带宽或显存边界</text><text x="915" y="288" text-anchor="middle">一个进程可吃满整卡</text>
+
+    <rect x="55" y="304" width="220" height="58" class="cell"/><text x="72" y="336">带宽 / 显存</text>
+    <rect x="275" y="304" width="250" height="58" class="cell"/><text x="400" y="328" text-anchor="middle">约按 1/8 显存与带宽</text><text x="400" y="346" text-anchor="middle">SM 约按 1/7</text>
+    <rect x="525" y="304" width="260" height="58" class="cell"/><text x="655" y="328" text-anchor="middle">共享池；配额仍在软件层</text><text x="655" y="346" text-anchor="middle">争用会让彼此变慢</text>
+    <rect x="785" y="304" width="260" height="58" class="cell"/><text x="915" y="328" text-anchor="middle">整卡资源轮流占用</text><text x="915" y="346" text-anchor="middle">没有静态边界</text>
+
+    <rect x="55" y="362" width="220" height="58" class="cell"/><text x="72" y="394">故障影响</text>
+    <rect x="275" y="362" width="250" height="58" class="cell"/><text x="400" y="394" text-anchor="middle">一个进程崩溃不带走其他实例</text>
+    <rect x="525" y="362" width="260" height="58" class="cell"/><text x="655" y="394" text-anchor="middle">共用上下文坏了，一起失败</text>
+    <rect x="785" y="362" width="260" height="58" class="cell"/><text x="915" y="394" text-anchor="middle">进程互相影响，等待变长</text>
+
+    <rect x="55" y="420" width="220" height="60" class="cell"/><text x="72" y="454">上下文开销</text>
+    <rect x="275" y="420" width="250" height="60" class="cell"/><text x="400" y="454" text-anchor="middle">隔离强，静态实例需预先配置</text>
+    <rect x="525" y="420" width="260" height="60" class="cell"/><text x="655" y="454" text-anchor="middle">server 持有上下文，切换开销低</text>
+    <rect x="785" y="420" width="260" height="60" class="cell"/><text x="915" y="454" text-anchor="middle">切换整卡，抖动与等待明显</text>
+  </g>
+
+  <line x1="55" y1="510" x2="1045" y2="510" stroke="#c8d0d4" stroke-dasharray="3 4"/>
+  <text x="55" y="543" class="section">2　MIG 资源槽：7 份 SM 对应 8 份显存</text>
+  <text x="55" y="564" class="small">以正文的 40 GiB H100 为例：显存槽按 8 份、SM 按 7 份；1g.5gb 是 1 份 SM 与 5 GiB 档位</text>
+
+  <text x="82" y="602" class="head">SM（7 份）</text>
+  <g>
+    <rect x="180" y="579" width="100" height="46" rx="8" class="slot-sm"/><text x="230" y="607" class="label" text-anchor="middle">1g</text>
+    <rect x="288" y="579" width="100" height="46" rx="8" class="slot-sm"/><text x="338" y="607" class="label" text-anchor="middle">1g</text>
+    <rect x="396" y="579" width="100" height="46" rx="8" class="slot-sm"/><text x="446" y="607" class="label" text-anchor="middle">1g</text>
+    <rect x="504" y="579" width="100" height="46" rx="8" class="slot-sm"/><text x="554" y="607" class="label" text-anchor="middle">1g</text>
+    <rect x="612" y="579" width="100" height="46" rx="8" class="slot-sm"/><text x="662" y="607" class="label" text-anchor="middle">1g</text>
+    <rect x="720" y="579" width="100" height="46" rx="8" class="slot-sm"/><text x="770" y="607" class="label" text-anchor="middle">1g</text>
+    <rect x="828" y="579" width="100" height="46" rx="8" class="slot-sm"/><text x="878" y="607" class="label" text-anchor="middle">1g</text>
+  </g>
+  <text x="82" y="673" class="head">显存（8 份）</text>
+  <g>
+    <rect x="180" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="226" y="672" class="label" text-anchor="middle">5 GiB</text><text x="226" y="688" class="small" text-anchor="middle">1/8</text>
+    <rect x="280" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="326" y="672" class="label" text-anchor="middle">5 GiB</text><text x="326" y="688" class="small" text-anchor="middle">1/8</text>
+    <rect x="380" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="426" y="672" class="label" text-anchor="middle">5 GiB</text><text x="426" y="688" class="small" text-anchor="middle">1/8</text>
+    <rect x="480" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="526" y="672" class="label" text-anchor="middle">5 GiB</text><text x="526" y="688" class="small" text-anchor="middle">1/8</text>
+    <rect x="580" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="626" y="672" class="label" text-anchor="middle">5 GiB</text><text x="626" y="688" class="small" text-anchor="middle">1/8</text>
+    <rect x="680" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="726" y="672" class="label" text-anchor="middle">5 GiB</text><text x="726" y="688" class="small" text-anchor="middle">1/8</text>
+    <rect x="780" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="826" y="672" class="label" text-anchor="middle">5 GiB</text><text x="826" y="688" class="small" text-anchor="middle">1/8</text>
+    <rect x="880" y="650" width="92" height="50" rx="8" class="slot-free"/><text x="926" y="672" class="label" text-anchor="middle">空闲</text><text x="926" y="688" class="small" text-anchor="middle">1/8</text>
+  </g>
+  <path d="M878 625 V642" class="arrow"/>
+  <path d="M878 710 V738 H926 V710" class="brace"/>
+  <text x="900" y="760" class="label-strong" text-anchor="middle">7 个 1g 占满 SM</text>
+  <text x="900" y="778" class="label-strong" text-anchor="middle">仍剩 1/8 显存无 SM 可配</text>
+  <text x="550" y="822" class="small" text-anchor="middle">命令显示的 1g.5gb 在 40 GiB 卡上扣预留后约 4.75 GiB；切分改变边界，不增加总量</text>
+  <text x="550" y="848" class="small" text-anchor="middle">读图提示：先看上表选择隔离强度，再沿下图从 SM 槽向显存槽对齐，检查是否有资源余量</text>
+</svg>
