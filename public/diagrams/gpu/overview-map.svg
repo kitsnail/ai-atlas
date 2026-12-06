@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 735" role="img" aria-labelledby="gpu-map-title gpu-map-desc">
+  <title id="gpu-map-title">GPU 三个数与六个站的约束地图</title>
+  <desc id="gpu-map-desc">中央是算力、带宽、容量三个资源和功耗与可靠性边界。六个站围绕它们解释：执行模型、算力单元、内存层次、互联、切分、功耗与可靠性。箭头表示从资源约束到诊断问题的关系。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 22px; font-weight: 700; }
+    .subtitle { fill: #66727a; font-size: 13px; }
+    .center-title { fill: #263238; font-size: 18px; font-weight: 700; }
+    .center-label { fill: #263238; font-size: 15px; font-weight: 600; }
+    .center-detail { fill: #66727a; font-size: 12px; }
+    .station-title { fill: #263238; font-size: 15px; font-weight: 700; }
+    .station-detail { fill: #526069; font-size: 12px; }
+    .station-number { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .resource { fill: #fff; stroke-width: 2; }
+    .station { fill: #fff; stroke: #c8d0d4; stroke-width: 1.5; }
+    .link { fill: none; stroke-width: 2; stroke-dasharray: 6 5; opacity: .78; }
+    .arrow { fill: none; stroke: #8b989f; stroke-width: 1.5; marker-end: url(#arrowhead); }
+    .compute { stroke: #2878b5; }
+    .memory { stroke: #c47a16; }
+    .capacity { stroke: #7b55a5; }
+    .boundary { stroke: #bd4b4b; }
+    .s1 { stroke: #2878b5; } .s2 { stroke: #2878b5; }
+    .s3 { stroke: #c47a16; } .s4 { stroke: #c47a16; }
+    .s5 { stroke: #7b55a5; } .s6 { stroke: #bd4b4b; }
+    .n1 { fill: #2878b5; } .n2 { fill: #2878b5; }
+    .n3 { fill: #c47a16; } .n4 { fill: #c47a16; }
+    .n5 { fill: #7b55a5; } .n6 { fill: #bd4b4b; }
+    @media (prefers-color-scheme: dark) {
+      .title, .center-title, .center-label, .station-title { fill: #eef2f3; }
+      .subtitle, .center-detail, .station-detail { fill: #b4c0c5; }
+      .resource, .station { fill: #202526; stroke: #536168; }
+      .arrow { stroke: #91a0a7; }
+    }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+  </defs>
+
+  <text x="550" y="34" class="title" text-anchor="middle">GPU 体系结构：三个数，一条边界</text>
+  <text x="550" y="57" class="subtitle" text-anchor="middle">六个站分别解释资源如何产生、流动、共享，以及在哪里被打折</text>
+
+  <!-- relationships from the central model to the six stations -->
+  <path class="link compute" d="M430 285 C350 245, 300 205, 260 170"/>
+  <path class="link compute" d="M670 285 C750 245, 800 205, 840 170"/>
+  <path class="link memory" d="M410 390 C335 415, 290 435, 260 455"/>
+  <path class="link memory" d="M690 390 C765 415, 810 435, 840 455"/>
+  <path class="link capacity" d="M475 440 C455 500, 430 550, 400 585"/>
+  <path class="link boundary" d="M625 440 C645 500, 670 550, 700 585"/>
+
+  <!-- central model -->
+  <rect x="350" y="235" width="400" height="230" rx="22" class="resource" stroke="#607078"/>
+  <text x="550" y="270" class="center-title" text-anchor="middle">运行一个负载时，先认全四个约束</text>
+  <line x1="390" y1="290" x2="710" y2="290" stroke="#d7dee1"/>
+  <rect x="385" y="315" width="145" height="58" rx="12" class="resource compute"/>
+  <text x="457" y="340" class="center-label" text-anchor="middle">算力</text>
+  <text x="457" y="359" class="center-detail" text-anchor="middle">FLOP/s</text>
+  <rect x="555" y="315" width="145" height="58" rx="12" class="resource memory"/>
+  <text x="627" y="340" class="center-label" text-anchor="middle">带宽</text>
+  <text x="627" y="359" class="center-detail" text-anchor="middle">字节/s</text>
+  <rect x="385" y="390" width="145" height="58" rx="12" class="resource capacity"/>
+  <text x="457" y="415" class="center-label" text-anchor="middle">容量</text>
+  <text x="457" y="434" class="center-detail" text-anchor="middle">能装下多少字节</text>
+  <rect x="555" y="390" width="145" height="58" rx="12" class="resource boundary"/>
+  <text x="627" y="415" class="center-label" text-anchor="middle">边界</text>
+  <text x="627" y="434" class="center-detail" text-anchor="middle">功耗、温度、可靠性</text>
+
+  <!-- station cards -->
+  <g>
+    <rect x="55" y="90" width="300" height="105" rx="14" class="station s1"/>
+    <circle cx="82" cy="119" r="17" class="n1"/><text x="82" y="119" class="station-number">1</text>
+    <text x="110" y="119" class="station-title">执行模型与占用率</text>
+    <text x="82" y="153" class="station-detail">SM / warp / 调度</text>
+    <text x="82" y="174" class="station-detail">算力能不能真的发出去？</text>
+  </g>
+  <g>
+    <rect x="745" y="90" width="300" height="105" rx="14" class="station s2"/>
+    <circle cx="772" cy="119" r="17" class="n2"/><text x="772" y="119" class="station-number">2</text>
+    <text x="800" y="119" class="station-title">算力单元</text>
+    <text x="772" y="153" class="station-detail">Tensor Core / 数值格式</text>
+    <text x="772" y="174" class="station-detail">一条指令一次做多少工作？</text>
+  </g>
+  <g>
+    <rect x="55" y="455" width="300" height="105" rx="14" class="station s3"/>
+    <circle cx="82" cy="484" r="17" class="n3"/><text x="82" y="484" class="station-number">3</text>
+    <text x="110" y="484" class="station-title">内存层次</text>
+    <text x="82" y="518" class="station-detail">寄存器 / L2 / HBM / roofline</text>
+    <text x="82" y="539" class="station-detail">数据能不能及时供上？</text>
+  </g>
+  <g>
+    <rect x="745" y="455" width="300" height="105" rx="14" class="station s4"/>
+    <circle cx="772" cy="484" r="17" class="n4"/><text x="772" y="484" class="station-number">4</text>
+    <text x="800" y="484" class="station-title">互联</text>
+    <text x="772" y="518" class="station-detail">PCIe / NVLink / NVSwitch</text>
+    <text x="772" y="539" class="station-detail">向别的卡借资源要付什么价？</text>
+  </g>
+  <g>
+    <rect x="235" y="585" width="300" height="105" rx="14" class="station s5"/>
+    <circle cx="262" cy="614" r="17" class="n5"/><text x="262" y="614" class="station-number">5</text>
+    <text x="290" y="614" class="station-title">切分</text>
+    <text x="262" y="648" class="station-detail">MIG / MPS / 时间分片</text>
+    <text x="262" y="669" class="station-detail">一张卡怎样分给多个租户？</text>
+  </g>
+  <g>
+    <rect x="565" y="585" width="300" height="105" rx="14" class="station s6"/>
+    <circle cx="592" cy="614" r="17" class="n6"/><text x="592" y="614" class="station-number">6</text>
+    <text x="620" y="614" class="station-title">功耗与可靠性</text>
+    <text x="592" y="648" class="station-detail">降频 / ECC / XID</text>
+    <text x="592" y="669" class="station-detail">标称数字在哪里被打折或失效？</text>
+  </g>
+
+  <text x="550" y="723" class="subtitle" text-anchor="middle">阅读顺序：先看卡内如何发射与计算，再看数据、互联、切分，最后看功耗与故障边界</text>
+</svg>

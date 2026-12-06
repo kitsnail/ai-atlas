@@ -3,7 +3,7 @@
 AI Atlas 是一个 AI 技术文档站点，把内容按**体裁**和**领域**两个维度组织。
 
 - 体裁分三类：**理解**（explain）、**操作**（operate）、**决策**（decide）。
-- 领域是体裁之下的目录，例如 `ai-basics`、`infra`、`tooling`。
+- 领域是体裁之下的目录，例如 `infra`。
 
 线上地址：<https://ai-atlas.kitsnail87.workers.dev>
 

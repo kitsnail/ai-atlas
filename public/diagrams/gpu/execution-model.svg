@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 980" role="img" aria-labelledby="execution-title execution-desc">
+  <title id="execution-title">H100 SM 内部、warp 延迟隐藏与占用率资源约束</title>
+  <desc id="execution-desc">上部把一个 H100 SM 画成四个分区，每个分区有调度器、warp 队列和执行单元，下面连接共享的 228 KB shared/L1、50 MB L2 与 80 GB HBM。中部时间线展示 warp A 等待 HBM 的几百个周期里，warp B、C、D 继续被发射。下部用寄存器、共享内存和线程数的资源条说明最紧的资源如何把 64 个 warp 的上限压到 16 个 warp，也就是 25% 占用率。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 23px; font-weight: 700; }
+    .subtitle { fill: #66727a; font-size: 13px; }
+    .panel-title { fill: #263238; font-size: 17px; font-weight: 700; }
+    .label { fill: #263238; font-size: 13px; }
+    .small { fill: #66727a; font-size: 12px; }
+    .tiny { fill: #66727a; font-size: 11px; }
+    .partition { fill: #f7fafb; stroke: #2878b5; stroke-width: 1.5; }
+    .scheduler { fill: #e6f2fa; stroke: #2878b5; stroke-width: 1.3; }
+    .warp { fill: #fff4df; stroke: #c47a16; stroke-width: 1.3; }
+    .unit { fill: #eaf6f1; stroke: #0d9488; stroke-width: 1.2; }
+    .storage { fill: #fff; stroke-width: 1.6; }
+    .shared { stroke: #c47a16; }
+    .l2 { stroke: #7b55a5; }
+    .hbm { stroke: #bd4b4b; }
+    .connector { fill: none; stroke: #8b989f; stroke-width: 1.5; marker-end: url(#arrow); }
+    .axis { stroke: #8b989f; stroke-width: 1.2; }
+    .wait { fill: #fce8e8; stroke: #bd4b4b; stroke-width: 1.4; }
+    .issue { fill: #e6f2fa; stroke: #2878b5; stroke-width: 1.2; }
+    .resource { fill: #f7fafb; stroke: #c8d0d4; stroke-width: 1.2; }
+    .bar-bg { fill: #e8edef; }
+    .bar-reg { fill: #2878b5; }
+    .bar-shared { fill: #c47a16; }
+    .bar-thread { fill: #7b55a5; }
+    .callout { fill: #fff8e9; stroke: #c47a16; stroke-width: 1.3; }
+    @media (prefers-color-scheme: dark) {
+      .title, .panel-title, .label { fill: #eef2f3; }
+      .subtitle, .small, .tiny { fill: #b4c0c5; }
+      .partition, .storage, .resource { fill: #202526; stroke: #536168; }
+      .scheduler { fill: #17354a; }
+      .warp { fill: #4c3820; }
+      .unit { fill: #173d36; }
+      .bar-bg { fill: #3a454a; }
+      .callout { fill: #3d3320; }
+      .wait { fill: #43282b; }
+      .axis, .connector { stroke: #91a0a7; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+  </defs>
+
+  <text x="600" y="31" text-anchor="middle" class="title">SM 怎样把 warp 发出去，并用并发盖住延迟</text>
+  <text x="600" y="53" text-anchor="middle" class="subtitle">H100 数字：4 个分区、64 warp/SM；真正能装下多少由寄存器、共享内存和线程数中最紧的一项决定</text>
+
+  <!-- SM anatomy -->
+  <rect x="30" y="72" width="1140" height="337" rx="16" class="resource"/>
+  <text x="55" y="101" class="panel-title">① 一个 SM 的发射路径</text>
+  <text x="1145" y="101" text-anchor="end" class="small">每周期每分区最多发射 1 条 warp 指令</text>
+  <g>
+    <rect x="55" y="120" width="250" height="190" rx="12" class="partition"/>
+    <text x="75" y="146" class="panel-title">分区 0</text>
+    <rect x="75" y="158" width="210" height="35" rx="8" class="scheduler"/>
+    <text x="180" y="181" text-anchor="middle" class="label">scheduler</text>
+    <rect x="75" y="205" width="210" height="35" rx="8" class="warp"/>
+    <text x="180" y="227" text-anchor="middle" class="label">warp 队列：32 线程/warp</text>
+    <rect x="75" y="252" width="98" height="38" rx="8" class="unit"/>
+    <rect x="187" y="252" width="98" height="38" rx="8" class="unit"/>
+    <text x="124" y="275" text-anchor="middle" class="small">FP32/INT32</text>
+    <text x="236" y="275" text-anchor="middle" class="small">Tensor Core</text>
+  </g>
+  <g>
+    <rect x="320" y="120" width="250" height="190" rx="12" class="partition"/>
+    <text x="340" y="146" class="panel-title">分区 1</text>
+    <rect x="340" y="158" width="210" height="35" rx="8" class="scheduler"/>
+    <text x="445" y="181" text-anchor="middle" class="label">scheduler</text>
+    <rect x="340" y="205" width="210" height="35" rx="8" class="warp"/>
+    <text x="445" y="227" text-anchor="middle" class="label">warp 队列：32 线程/warp</text>
+    <rect x="340" y="252" width="98" height="38" rx="8" class="unit"/>
+    <rect x="452" y="252" width="98" height="38" rx="8" class="unit"/>
+    <text x="389" y="275" text-anchor="middle" class="small">FP32/INT32</text>
+    <text x="501" y="275" text-anchor="middle" class="small">Tensor Core</text>
+  </g>
+  <g>
+    <rect x="585" y="120" width="250" height="190" rx="12" class="partition"/>
+    <text x="605" y="146" class="panel-title">分区 2</text>
+    <rect x="605" y="158" width="210" height="35" rx="8" class="scheduler"/>
+    <text x="710" y="181" text-anchor="middle" class="label">scheduler</text>
+    <rect x="605" y="205" width="210" height="35" rx="8" class="warp"/>
+    <text x="710" y="227" text-anchor="middle" class="label">warp 队列：32 线程/warp</text>
+    <rect x="605" y="252" width="98" height="38" rx="8" class="unit"/>
+    <rect x="717" y="252" width="98" height="38" rx="8" class="unit"/>
+    <text x="654" y="275" text-anchor="middle" class="small">FP32/INT32</text>
+    <text x="766" y="275" text-anchor="middle" class="small">Tensor Core</text>
+  </g>
+  <g>
+    <rect x="850" y="120" width="295" height="190" rx="12" class="partition"/>
+    <text x="870" y="146" class="panel-title">分区 3</text>
+    <rect x="870" y="158" width="255" height="35" rx="8" class="scheduler"/>
+    <text x="997" y="181" text-anchor="middle" class="label">scheduler</text>
+    <rect x="870" y="205" width="255" height="35" rx="8" class="warp"/>
+    <text x="997" y="227" text-anchor="middle" class="label">warp 队列：32 线程/warp</text>
+    <rect x="870" y="252" width="118" height="38" rx="8" class="unit"/>
+    <rect x="1000" y="252" width="125" height="38" rx="8" class="unit"/>
+    <text x="929" y="275" text-anchor="middle" class="small">FP32/INT32</text>
+    <text x="1062" y="275" text-anchor="middle" class="small">Tensor Core</text>
+  </g>
+  <path d="M600 310 L600 316" class="connector"/>
+  <text x="600" y="329" text-anchor="middle" class="tiny">各分区的寄存器与执行单元向下接入 SM 共享存储</text>
+  <rect x="145" y="345" width="290" height="43" rx="10" class="storage shared"/>
+  <text x="290" y="364" text-anchor="middle" class="label">shared / L1：228 KB（每 SM）</text>
+  <text x="290" y="381" text-anchor="middle" class="tiny">块之间可协作，容量会限制并发块</text>
+  <rect x="455" y="345" width="290" height="43" rx="10" class="storage l2"/>
+  <text x="600" y="364" text-anchor="middle" class="label">L2：50 MB（整卡共享）</text>
+  <text x="600" y="381" text-anchor="middle" class="tiny">跨 SM 共享的缓存层</text>
+  <rect x="765" y="345" width="290" height="43" rx="10" class="storage hbm"/>
+  <text x="910" y="364" text-anchor="middle" class="label">HBM：80 GB（整卡）</text>
+  <text x="910" y="381" text-anchor="middle" class="tiny">访问往返约 200–300 ns</text>
+
+  <!-- latency timeline -->
+  <rect x="30" y="431" width="1140" height="220" rx="16" class="resource"/>
+  <text x="55" y="460" class="panel-title">② 一个 warp 等待 HBM 时，别的 warp 继续发射</text>
+  <text x="1145" y="460" text-anchor="end" class="small">时间向右：HBM 往返是几百个周期</text>
+  <line x1="185" y1="505" x2="1115" y2="505" class="axis"/>
+  <text x="175" y="509" text-anchor="end" class="small">发射槽</text>
+  <g class="tiny" text-anchor="middle">
+    <text x="245" y="526">t0</text><text x="395" y="526">t1</text><text x="545" y="526">t2</text><text x="695" y="526">t3</text><text x="845" y="526">t4</text><text x="995" y="526">t5</text>
+  </g>
+  <text x="190" y="553" class="label">warp A</text>
+  <rect x="235" y="536" width="150" height="32" rx="7" class="issue"/>
+  <text x="310" y="557" text-anchor="middle" class="small">发出 load</text>
+  <rect x="385" y="536" width="600" height="32" rx="7" class="wait"/>
+  <text x="685" y="557" text-anchor="middle" class="small">等待 HBM：200–300 ns（几百周期），A 暂停</text>
+  <rect x="985" y="536" width="130" height="32" rx="7" class="issue"/>
+  <text x="1050" y="557" text-anchor="middle" class="small">继续执行</text>
+  <text x="190" y="591" class="label">warp B</text>
+  <rect x="385" y="574" width="135" height="32" rx="7" class="issue"/><text x="452" y="595" text-anchor="middle" class="small">发射 ALU</text>
+  <rect x="685" y="574" width="135" height="32" rx="7" class="issue"/><text x="752" y="595" text-anchor="middle" class="small">发射 Tensor</text>
+  <text x="190" y="629" class="label">warp C / D</text>
+  <rect x="535" y="612" width="135" height="32" rx="7" class="issue"/><text x="602" y="633" text-anchor="middle" class="small">轮到 C</text>
+  <rect x="835" y="612" width="135" height="32" rx="7" class="issue"/><text x="902" y="633" text-anchor="middle" class="small">轮到 D</text>
+  <path d="M1020 490 C1040 470 1080 470 1100 490" class="connector"/>
+  <text x="1080" y="483" text-anchor="middle" class="tiny">有活跃 warp 才能填空档</text>
+
+  <!-- occupancy/resource limits -->
+  <rect x="30" y="673" width="1140" height="277" rx="16" class="resource"/>
+  <text x="55" y="702" class="panel-title">③ 最紧资源决定 active warps：一个 256 线程块的算例</text>
+  <text x="1145" y="702" text-anchor="end" class="small">硬件上限：64 warp = 2048 线程 / SM</text>
+  <text x="65" y="735" class="label">每 SM 资源上限</text>
+  <text x="270" y="735" class="small">已被两个 block（512 线程）占用的比例</text>
+  <rect x="65" y="748" width="470" height="24" rx="5" class="bar-bg"/>
+  <rect x="65" y="748" width="235" height="24" rx="5" class="bar-reg"/>
+  <text x="312" y="765" class="small">寄存器 32,768 / 65,536（50%）</text>
+  <rect x="65" y="786" width="470" height="24" rx="5" class="bar-bg"/>
+  <rect x="65" y="786" width="118" height="24" rx="5" class="bar-shared"/>
+  <text x="195" y="803" class="small">共享内存：视 block 用量而定</text>
+  <rect x="65" y="824" width="470" height="24" rx="5" class="bar-bg"/>
+  <rect x="65" y="824" width="118" height="24" rx="5" class="bar-thread"/>
+  <text x="195" y="841" class="small">线程 512 / 2048（25%）</text>
+  <rect x="590" y="735" width="545" height="113" rx="12" class="callout"/>
+  <text x="615" y="761" class="label">寄存器先卡住：</text>
+  <text x="615" y="783" class="small">256 线程 × 128 regs = 32,768 regs / block</text>
+  <text x="615" y="804" class="small">65,536 ÷ 32,768 = 2 blocks = 512 threads</text>
+  <text x="615" y="825" class="small">512 ÷ 32 = 16 active warps → 16 ÷ 64 = 25%</text>
+  <text x="65" y="888" class="label">读图提示：</text>
+  <text x="145" y="888" class="small">占用率是可同时驻留的余量；提高它不保证吞吐提高，溢出到 local memory 还会增加显存访问。</text>
+  <text x="600" y="933" text-anchor="middle" class="subtitle">调度器在每个周期选择就绪 warp；资源越紧，就绪候选越少，HBM 延迟越容易暴露</text>
+</svg>
