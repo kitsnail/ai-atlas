@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" role="img" aria-labelledby="sched-title sched-desc">
+  <title id="sched-title">Ray 任务调度：从提交到节点执行</title>
+  <desc id="sched-desc">主流程从左到右：driver 提交 task，筛选声明资源够用的可行节点，策略选出一个节点，节点上的 worker 执行。下方左侧说明资源是逻辑令牌且只做准入；右侧 autoscaler 只读声明的逻辑需求并按缺口增减节点，箭头指向主流程。右下红色卡片标出单个任务超过任一节点容量时无法扩容。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 22px; font-weight: 700; text-anchor: middle; }
+    .subtitle { fill: #66727a; font-size: 13px; text-anchor: middle; }
+    .card-title { fill: #263238; font-size: 15px; font-weight: 700; }
+    .card-title-lg { fill: #263238; font-size: 17px; font-weight: 700; }
+    .detail { fill: #526069; font-size: 13px; }
+    .note { fill: #66727a; font-size: 13px; }
+    .footer { fill: #66727a; font-size: 13px; text-anchor: middle; }
+    .alert { fill: #bd4b4b; font-size: 15px; font-weight: 700; text-anchor: middle; }
+    .card { fill: #fff; stroke: #c8d0d4; stroke-width: 1.5; }
+    .card-blue { stroke: #2878b5; }
+    .card-orange { stroke: #c47a16; }
+    .card-purple { stroke: #7b55a5; }
+    .card-red { fill: #fff; stroke: #bd4b4b; stroke-width: 1.8; }
+    .arrow { fill: none; stroke: #8b989f; stroke-width: 1.6; marker-end: url(#arrowhead); }
+    .dashed { fill: none; stroke: #8b989f; stroke-width: 1.4; stroke-dasharray: 5 4; marker-end: url(#arrowhead); }
+    .rule { stroke: #d7dee1; stroke-width: 1; }
+    @media (prefers-color-scheme: dark) {
+      .title, .card-title, .card-title-lg { fill: #eef2f3; }
+      .subtitle, .note, .footer { fill: #b4c0c5; }
+      .detail { fill: #b4c0c5; }
+      .card { fill: #202526; stroke: #536168; }
+      .card-red { fill: #202526; stroke: #e07a7a; }
+      .alert { fill: #e07a7a; }
+      .arrow, .dashed { stroke: #91a0a7; }
+      .rule { stroke: #536168; }
+    }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+  </defs>
+
+  <text x="600" y="40" class="title">Ray 任务怎样选中节点</text>
+  <text x="600" y="64" class="subtitle">调度只比较声明的资源；autoscaler 只看缺口</text>
+
+  <!-- main flow -->
+  <rect x="40" y="110" width="250" height="140" rx="12" class="card card-blue"/>
+  <text x="60" y="150" class="card-title">driver 提交 task</text>
+  <text x="60" y="190" class="detail">带上资源需求声明</text>
+
+  <rect x="330" y="110" width="250" height="140" rx="12" class="card card-blue"/>
+  <text x="350" y="150" class="card-title">筛选可行节点</text>
+  <text x="350" y="190" class="detail">只留声明资源够用的节点</text>
+
+  <rect x="620" y="110" width="250" height="140" rx="12" class="card card-blue"/>
+  <text x="640" y="150" class="card-title">策略选一个</text>
+  <text x="640" y="190" class="detail">DEFAULT / SPREAD</text>
+
+  <rect x="910" y="110" width="250" height="140" rx="12" class="card card-blue"/>
+  <text x="930" y="150" class="card-title">节点上的 worker 执行</text>
+  <text x="930" y="190" class="detail">运行期间占用已声明的资源</text>
+
+  <path class="arrow" d="M292 180 L328 180"/>
+  <path class="arrow" d="M582 180 L618 180"/>
+  <path class="arrow" d="M872 180 L908 180"/>
+
+  <!-- resource card -->
+  <rect x="40" y="320" width="520" height="240" rx="12" class="card card-orange"/>
+  <text x="60" y="358" class="card-title-lg">资源 = 逻辑令牌</text>
+  <text x="60" y="398" class="detail">· CPU</text>
+  <text x="60" y="426" class="detail">· GPU</text>
+  <text x="60" y="454" class="detail">· 自定义资源</text>
+  <line x1="60" y1="484" x2="540" y2="484" class="rule"/>
+  <text x="60" y="520" class="note">只做准入，不做 CPU 隔离</text>
+
+  <!-- autoscaler card -->
+  <rect x="620" y="320" width="540" height="180" rx="12" class="card card-purple"/>
+  <text x="640" y="358" class="card-title-lg">autoscaler</text>
+  <text x="640" y="398" class="detail">只读声明的逻辑需求</text>
+  <text x="640" y="426" class="detail">按缺口增减节点</text>
+
+  <path class="arrow" d="M760 318 L760 254"/>
+  <path class="dashed" d="M455 250 L455 318"/>
+
+  <!-- red alert card -->
+  <rect x="620" y="530" width="540" height="70" rx="12" class="card-red"/>
+  <text x="890" y="572" class="alert">单个任务超过任一节点容量 → 扩不出来</text>
+
+  <text x="600" y="760" class="footer">节点本身由 Kubernetes cluster autoscaler 供给</text>
+</svg>
