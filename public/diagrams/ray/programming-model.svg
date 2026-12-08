@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="ray-prog-title ray-prog-desc">
+  <title id="ray-prog-title">Ray 编程模型：一次 remote 调用变成 ObjectRef</title>
+  <desc id="ray-prog-desc">driver 调用 f.remote(x) 后立即得到 ObjectRef。从 ObjectRef 分出两支：task 是无状态的，由 worker 进程执行并产生结果对象；actor 是有状态的，状态留在 worker 进程里，默认不重启。右侧注记说明 ray.get 阻塞取结果，以及下游 task 可直接把 ObjectRef 当参数。右下虚线框表示 placement group 一组资源原子预留，框住 task、actor、task 三个方块。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 22px; font-weight: 700; }
+    .card-title { fill: #263238; font-size: 15px; font-weight: 700; }
+    .card-detail { fill: #526069; font-size: 13px; }
+    .code { fill: #263238; font-size: 14px; font-family: "SF Mono", Menlo, Consolas, monospace; }
+    .note { fill: #526069; font-size: 13px; }
+    .small { fill: #263238; font-size: 13px; font-weight: 600; text-anchor: middle; }
+    .group-label { fill: #66727a; font-size: 13px; }
+    .warn { fill: #bd4b4b; font-size: 13px; font-weight: 600; }
+    .card { fill: #fff; stroke: #c8d0d4; stroke-width: 1.5; }
+    .blue { stroke: #2878b5; }
+    .purple { stroke: #7b55a5; }
+    .orange { stroke: #c47a16; }
+    .gray { stroke: #607078; }
+    .red { stroke: #bd4b4b; }
+    .flow { fill: none; stroke: #8b989f; stroke-width: 1.5; marker-end: url(#prog-arrow); }
+    .flow-red { fill: none; stroke: #bd4b4b; stroke-width: 1.8; marker-end: url(#prog-arrow-red); }
+    .group { fill: none; stroke: #c47a16; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .square { fill: #fff; stroke-width: 1.5; }
+    @media (prefers-color-scheme: dark) {
+      .title, .card-title, .code, .small { fill: #eef2f3; }
+      .card-detail, .note, .group-label { fill: #b4c0c5; }
+      .card, .square { fill: #202526; stroke: #536168; }
+      .flow { stroke: #91a0a7; }
+      .warn { fill: #e08a8a; }
+      .red { stroke: #e08a8a; }
+      .flow-red { stroke: #e08a8a; }
+    }
+  </style>
+  <defs>
+    <marker id="prog-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+    <marker id="prog-arrow-red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#bd4b4b"/>
+    </marker>
+  </defs>
+
+  <text x="600" y="40" class="title" text-anchor="middle">一次调用变成什么</text>
+
+  <!-- driver -->
+  <rect x="30" y="365" width="180" height="70" rx="12" class="card gray"/>
+  <text x="120" y="392" class="card-title" text-anchor="middle">driver</text>
+  <text x="120" y="420" class="code" text-anchor="middle">f.remote(x)</text>
+
+  <!-- ObjectRef -->
+  <line class="flow" x1="210" y1="400" x2="270" y2="400"/>
+  <rect x="270" y="365" width="250" height="70" rx="12" class="card blue"/>
+  <text x="395" y="406" class="card-title" text-anchor="middle">ObjectRef（future）</text>
+
+  <!-- branches -->
+  <path class="flow" d="M520 400 C540 330, 540 200, 560 170"/>
+  <line class="flow" x1="520" y1="400" x2="560" y2="400"/>
+
+  <!-- upper branch: task -->
+  <rect x="560" y="140" width="160" height="60" rx="12" class="card blue"/>
+  <text x="640" y="176" class="card-title" text-anchor="middle">task（无状态）</text>
+  <line class="flow" x1="720" y1="170" x2="760" y2="170"/>
+  <rect x="760" y="140" width="150" height="60" rx="12" class="card gray"/>
+  <text x="835" y="176" class="card-title" text-anchor="middle">worker 进程</text>
+  <line class="flow" x1="910" y1="170" x2="950" y2="170"/>
+  <rect x="950" y="140" width="130" height="60" rx="12" class="card gray"/>
+  <text x="1015" y="176" class="card-title" text-anchor="middle">结果对象</text>
+
+  <!-- lower branch: actor -->
+  <rect x="560" y="370" width="160" height="60" rx="12" class="card purple"/>
+  <text x="640" y="406" class="card-title" text-anchor="middle">actor（有状态）</text>
+  <line class="flow" x1="720" y1="400" x2="760" y2="400"/>
+  <rect x="760" y="370" width="150" height="60" rx="12" class="card gray"/>
+  <text x="835" y="394" class="card-title" text-anchor="middle">worker 进程</text>
+  <text x="835" y="415" class="card-detail" text-anchor="middle">状态留在进程里</text>
+
+  <!-- red restart note -->
+  <line class="flow-red" x1="590" y1="432" x2="590" y2="466"/>
+  <text x="560" y="488" class="warn">默认不重启</text>
+
+  <!-- right-side notes -->
+  <rect x="930" y="250" width="250" height="34" rx="10" class="card orange"/>
+  <text x="1055" y="272" class="note" text-anchor="middle">ray.get() 阻塞取结果</text>
+  <rect x="930" y="296" width="250" height="34" rx="10" class="card orange"/>
+  <text x="1055" y="318" class="note" text-anchor="middle">下游 task 直接把 ObjectRef 当参数</text>
+
+  <!-- placement group -->
+  <rect x="560" y="520" width="600" height="150" rx="14" class="group"/>
+  <text x="580" y="548" class="group-label">placement group：一组资源原子预留</text>
+  <rect x="590" y="570" width="150" height="72" rx="10" class="square blue"/>
+  <text x="665" y="606" class="small" text-anchor="middle">task</text>
+  <rect x="770" y="570" width="150" height="72" rx="10" class="square purple"/>
+  <text x="845" y="606" class="small" text-anchor="middle">actor</text>
+  <rect x="950" y="570" width="150" height="72" rx="10" class="square blue"/>
+  <text x="1025" y="606" class="small" text-anchor="middle">task</text>
+</svg>

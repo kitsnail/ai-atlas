@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" role="img" aria-labelledby="objfault-title objfault-desc">
+  <title id="objfault-title">Ray 对象存放位置与故障路径</title>
+  <desc id="objfault-desc">左侧是正常路径：owner 的 task 或 actor 与共享内存中的对象存储相连，需要该对象的 task 按需拉取，并标注引用计数。中间竖虚线右侧是三类故障：owner 挂掉得到 OwnerDiedError 不能自动恢复；driver 拥有的对象丢失按 lineage 重建；GCS 挂掉导致整个集群失败。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 22px; font-weight: 700; text-anchor: middle; }
+    .subtitle { fill: #66727a; font-size: 13px; text-anchor: middle; }
+    .header { fill: #263238; font-size: 15px; font-weight: 700; text-anchor: middle; }
+    .note { fill: #66727a; font-size: 13px; }
+    .node-title { fill: #263238; font-size: 14px; font-weight: 600; text-anchor: middle; }
+    .label { fill: #526069; font-size: 13px; text-anchor: middle; }
+    .fault-title { font-size: 15px; font-weight: 700; }
+    .fault-result { fill: #263238; font-size: 15px; font-weight: 600; }
+    .card { fill: #fff; stroke: #c8d0d4; stroke-width: 1.5; }
+    .node { fill: #fff; stroke: #2878b5; stroke-width: 1.8; }
+    .store { fill: #edf5fa; stroke: #2878b5; stroke-width: 1.6; }
+    .task { fill: #fff; stroke: #2878b5; stroke-width: 1.6; }
+    .red { fill: #fff; stroke: #bd4b4b; stroke-width: 1.8; }
+    .green { fill: #fff; stroke: #4c9a6a; stroke-width: 1.8; }
+    .fault-red { fill: #bd4b4b; }
+    .fault-green { fill: #4c9a6a; }
+    .arrow { fill: none; stroke: #8b989f; stroke-width: 1.6; marker-end: url(#arrowhead); }
+    .divider { stroke: #aab5bb; stroke-width: 1.4; stroke-dasharray: 6 6; }
+    @media (prefers-color-scheme: dark) {
+      .title, .header, .node-title, .fault-result { fill: #eef2f3; }
+      .subtitle, .note, .label { fill: #b4c0c5; }
+      .card { fill: #202526; stroke: #536168; }
+      .node, .task { fill: #202526; stroke: #5ea2d0; }
+      .store { fill: #173247; stroke: #5ea2d0; }
+      .red { fill: #202526; stroke: #e07a7a; }
+      .green { fill: #202526; stroke: #6fbd8a; }
+      .fault-red { fill: #e07a7a; }
+      .fault-green { fill: #6fbd8a; }
+      .arrow { stroke: #91a0a7; }
+      .divider { stroke: #536168; }
+    }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+  </defs>
+
+  <text x="600" y="40" class="title">对象放在哪，坏了怎么办</text>
+  <text x="600" y="64" class="subtitle">正常路径按需拉取；故障路径按 owner、lineage、GCS 分开看</text>
+  <text x="40" y="130" class="note">对象不可变</text>
+
+  <!-- normal path -->
+  <text x="300" y="130" class="header">正常路径</text>
+  <rect x="40" y="200" width="280" height="260" rx="14" class="node"/>
+  <rect x="60" y="230" width="240" height="70" rx="12" class="task"/>
+  <text x="180" y="272" class="node-title">task / actor（owner）</text>
+  <path class="arrow" d="M180 300 L180 348"/>
+  <rect x="60" y="350" width="240" height="70" rx="12" class="store"/>
+  <text x="180" y="392" class="node-title">对象存储（共享内存）</text>
+  <text x="196" y="328" class="note">引用计数</text>
+
+  <rect x="400" y="350" width="160" height="70" rx="12" class="task"/>
+  <text x="480" y="376" class="node-title">需要该对象的</text>
+  <text x="480" y="398" class="node-title">task</text>
+  <path class="arrow" d="M300 385 L398 385"/>
+  <text x="350" y="374" class="label">按需拉取</text>
+
+  <!-- divider -->
+  <line x1="600" y1="110" x2="600" y2="700" class="divider"/>
+
+  <!-- fault path -->
+  <text x="880" y="130" class="header">故障路径</text>
+
+  <rect x="640" y="160" width="520" height="150" rx="12" class="red"/>
+  <text x="664" y="206" class="fault-title fault-red">owner 挂掉</text>
+  <path class="arrow" d="M664 222 L664 252"/>
+  <text x="664" y="282" class="fault-result">OwnerDiedError，不能自动恢复</text>
+
+  <rect x="640" y="345" width="520" height="150" rx="12" class="green"/>
+  <text x="664" y="391" class="fault-title fault-green">driver 拥有的对象丢失</text>
+  <path class="arrow" d="M664 407 L664 437"/>
+  <text x="664" y="467" class="fault-result">按 lineage 重建</text>
+
+  <rect x="640" y="530" width="520" height="150" rx="12" class="red"/>
+  <text x="664" y="576" class="fault-title fault-red">GCS 挂掉</text>
+  <path class="arrow" d="M664 592 L664 622"/>
+  <text x="664" y="652" class="fault-result">整个集群失败</text>
+</svg>

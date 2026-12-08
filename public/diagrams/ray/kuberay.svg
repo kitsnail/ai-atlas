@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 780" role="img" aria-labelledby="kuberay-title kuberay-desc">
+  <title id="kuberay-title">KubeRay 三个 CRD 与 head/worker Pod 结构</title>
+  <desc id="kuberay-desc">三个 CRD（RayCluster、RayJob、RayService）经 KubeRay operator 创建和维护 Pod。Kubernetes 集群内，head Pod 含 GCS、autoscaler sidecar 与 driver，worker Pod 多副本运行 worker 进程与对象存储。GCS 的容错依赖外部 Redis，head 仍是单点。</desc>
+  <style>
+    text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+    .box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+    .t{fill:#263238;font-size:15px;font-weight:700}
+    .d{fill:#66727a;font-size:12px}
+    .n{fill:#fff;font-size:13px;font-weight:700;text-anchor:middle}
+    .l{fill:none;stroke:#8b989f;stroke-width:1.5;marker-end:url(#a)}
+    @media(prefers-color-scheme:dark){.t{fill:#eef2f3}.d{fill:#b4c0c5}.box{fill:#202526;stroke:#536168}}
+  </style>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+  </defs>
+
+  <rect class="box" x="60" y="70" width="300" height="70" rx="8"/>
+  <text class="t" x="210" y="98" text-anchor="middle">RayCluster</text>
+  <text class="d" x="210" y="122" text-anchor="middle">管集群生命周期</text>
+  <rect class="box" x="400" y="70" width="300" height="70" rx="8"/>
+  <text class="t" x="550" y="98" text-anchor="middle">RayJob</text>
+  <text class="d" x="550" y="122" text-anchor="middle">一次性作业，跑完可删</text>
+  <rect class="box" x="740" y="70" width="300" height="70" rx="8"/>
+  <text class="t" x="890" y="98" text-anchor="middle">RayService</text>
+  <text class="d" x="890" y="122" text-anchor="middle">在线服务 + 零停机升级</text>
+
+  <path class="l" d="M210 140 C210 170, 450 170, 450 200"/>
+  <path class="l" d="M550 140 L550 200"/>
+  <path class="l" d="M890 140 C890 170, 650 170, 650 200"/>
+
+  <rect class="box" x="400" y="200" width="300" height="60" rx="8"/>
+  <text class="t" x="550" y="236" text-anchor="middle">KubeRay operator</text>
+  <path class="l" d="M550 260 L550 328"/>
+  <text class="d" x="562" y="300">创建 / 维护 Pod</text>
+
+  <rect class="box" x="60" y="330" width="980" height="380" rx="10"/>
+  <text class="t" x="80" y="356">Kubernetes 集群</text>
+
+  <rect class="box" x="90" y="385" width="330" height="290" rx="8"/>
+  <text class="t" x="105" y="410">head Pod</text>
+  <rect class="box" x="110" y="425" width="290" height="60" rx="6"/>
+  <text class="t" x="125" y="450">GCS</text>
+  <text class="d" x="125" y="472">全局控制存储，存集群状态</text>
+  <rect class="box" x="110" y="495" width="290" height="60" rx="6"/>
+  <text class="t" x="125" y="520">autoscaler sidecar</text>
+  <text class="d" x="125" y="542">读取逻辑需求，伸缩 worker</text>
+  <rect class="box" x="110" y="565" width="290" height="60" rx="6"/>
+  <text class="t" x="125" y="590">driver</text>
+  <text class="d" x="125" y="612">用户程序的入口进程</text>
+
+  <rect class="box" x="470" y="385" width="330" height="290" rx="8"/>
+  <text class="t" x="485" y="410">worker Pod</text>
+  <text class="d" x="785" y="410" text-anchor="end">多副本</text>
+  <rect class="box" x="490" y="425" width="290" height="60" rx="6"/>
+  <text class="t" x="505" y="450">worker 进程</text>
+  <text class="d" x="505" y="472">执行 task 与 actor</text>
+  <rect class="box" x="490" y="495" width="290" height="60" rx="6"/>
+  <text class="t" x="505" y="520">对象存储</text>
+  <text class="d" x="505" y="542">共享内存，存放不可变对象</text>
+
+  <rect class="box" x="840" y="385" width="170" height="120" rx="8" style="stroke-dasharray:6 5"/>
+  <text class="t" x="925" y="428" text-anchor="middle">Redis</text>
+  <text class="d" x="925" y="452" text-anchor="middle">外部高可用</text>
+  <path class="l" d="M925 385 L925 362 L380 362 L380 425"/>
+  <text class="d" x="640" y="356" text-anchor="middle">GCS FT</text>
+
+  <text x="550" y="750" text-anchor="middle" style="fill:#bd4b4b;font-size:16px;font-weight:700">head 仍是单点</text>
+</svg>

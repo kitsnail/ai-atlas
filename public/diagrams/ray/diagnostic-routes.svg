@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" role="img" aria-labelledby="ray-routes-title ray-routes-desc">
+  <title id="ray-routes-title">Ray 三条诊断路线与跳站</title>
+  <desc id="ray-routes-desc">五个站依次为编程模型、运行时与调度、对象与故障、四个库、KubeRay。路线 A 从站 1 跳到站 3，查调用经过哪些对象；路线 B 从站 2 跳到站 5，看 autoscaler 该扩不扩；路线 C 从站 5 跳到站 4，判断三张 CRD 怎么选。</desc>
+  <style>
+    text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+    .t{fill:#263238;font-size:15px;font-weight:700}
+    .d{fill:#66727a;font-size:12px}
+    .n{fill:#fff;font-size:14px;font-weight:700;text-anchor:middle}
+    .box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+    .skip{fill:#f4f6f7;stroke:#9aa6ac;stroke-dasharray:5 4}
+    @media(prefers-color-scheme:dark){.t{fill:#eef2f3}.d{fill:#b4c0c5}.box{fill:#202526;stroke:#536168}}
+  </style>
+  <defs>
+    <marker id="ma" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2878b5"/></marker>
+    <marker id="mb" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#c47a16"/></marker>
+    <marker id="mc" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#7b55a5"/></marker>
+  </defs>
+
+  <text class="t" x="40" y="60" font-size="20">Ray 三条诊断路线与跳站</text>
+  <line x1="860" y1="56" x2="900" y2="56" stroke="#68777e" stroke-width="2.2"/>
+  <text class="d" x="910" y="60">实线 = 走</text>
+
+  <rect class="box" x="40" y="300" width="170" height="90" rx="10"/>
+  <circle cx="68" cy="300" r="16" fill="#2878b5"/>
+  <text class="n" x="68" y="300" dominant-baseline="central">1</text>
+  <text class="t" x="60" y="340">编程模型</text>
+  <text class="d" x="60" y="364">remote 函数与 Actor</text>
+
+  <rect class="box" x="250" y="300" width="170" height="90" rx="10"/>
+  <circle cx="278" cy="300" r="16" fill="#2878b5"/>
+  <text class="n" x="278" y="300" dominant-baseline="central">2</text>
+  <text class="t" x="270" y="340">运行时与调度</text>
+  <text class="d" x="270" y="364">GCS、调度器、资源</text>
+
+  <rect class="box" x="460" y="300" width="170" height="90" rx="10"/>
+  <circle cx="488" cy="300" r="16" fill="#c47a16"/>
+  <text class="n" x="488" y="300" dominant-baseline="central">3</text>
+  <text class="t" x="480" y="340">对象与故障</text>
+  <text class="d" x="480" y="364">ObjectRef 与容错</text>
+
+  <rect class="box" x="670" y="300" width="170" height="90" rx="10"/>
+  <circle cx="698" cy="300" r="16" fill="#c47a16"/>
+  <text class="n" x="698" y="300" dominant-baseline="central">4</text>
+  <text class="t" x="690" y="340">四个库</text>
+  <text class="d" x="690" y="364">Train、Tune、Serve、Data</text>
+
+  <rect class="box" x="880" y="300" width="170" height="90" rx="10"/>
+  <circle cx="908" cy="300" r="16" fill="#7b55a5"/>
+  <text class="n" x="908" y="300" dominant-baseline="central">5</text>
+  <text class="t" x="900" y="340">KubeRay</text>
+  <text class="d" x="900" y="364">CRD 与 operator</text>
+
+  <path d="M125 288 C125 170 545 170 545 288" fill="none" stroke="#2878b5" stroke-width="2.5" marker-end="url(#ma)"/>
+  <text x="335" y="185" text-anchor="middle" font-size="13" font-weight="700" fill="#2878b5">调用经过哪些对象</text>
+
+  <path d="M335 392 C335 560 965 560 965 392" fill="none" stroke="#c47a16" stroke-width="2.5" marker-end="url(#mb)"/>
+  <text x="650" y="545" text-anchor="middle" font-size="13" font-weight="700" fill="#c47a16">autoscaler 该扩不扩</text>
+
+  <path d="M965 288 C965 180 755 180 755 288" fill="none" stroke="#7b55a5" stroke-width="2.5" marker-end="url(#mc)"/>
+  <text x="860" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#7b55a5">三张 CRD 怎么选</text>
+
+  <text class="d" x="40" y="660">编号即阅读顺序；附录按问题跳站</text>
+</svg>

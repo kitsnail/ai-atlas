@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 760" role="img" aria-labelledby="ray-sched-title ray-sched-desc">
+  <title id="ray-sched-title">Ray 在 Kubernetes 上的四层调度</title>
+  <desc id="ray-sched-desc">自上而下四层：Kueue 决定 Workload 能否开始；KubeRay operator 把 CRD 转成 Pod；Pod 调度器决定 Pod 落在哪个节点并负责 gang；Ray 调度器在已有节点上放置 task 与 actor。层间箭头标注衔接动作。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 22px; font-weight: 700; }
+    .subtitle { fill: #66727a; font-size: 13px; }
+    .box { fill: #fff; stroke: #c8d0d4; stroke-width: 1.5; }
+    .t { fill: #263238; font-size: 16px; font-weight: 700; }
+    .d { fill: #66727a; font-size: 12px; }
+    .n { fill: #fff; font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .l { fill: none; stroke: #8b989f; stroke-width: 1.8; marker-end: url(#a); }
+    .lbl { fill: #526069; font-size: 12px; }
+    .note { fill: #526069; font-size: 12px; }
+    .n0 { fill: #7b55a5; } .n1 { fill: #2878b5; } .n2 { fill: #c47a16; } .n3 { fill: #bd4b4b; }
+    @media (prefers-color-scheme: dark) {
+      .title, .t { fill: #eef2f3; }
+      .subtitle, .d { fill: #b4c0c5; }
+      .box { fill: #202526; stroke: #536168; }
+      .lbl, .note { fill: #b4c0c5; }
+      .l { stroke: #91a0a7; }
+    }
+  </style>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+  </defs>
+
+  <text x="550" y="36" class="title" text-anchor="middle">Ray 在 Kubernetes 上的四层调度</text>
+  <text x="550" y="60" class="subtitle" text-anchor="middle">每层只回答一个问题，层间由 CR、Pod 与 task 衔接</text>
+
+  <!-- layer 1: Kueue -->
+  <rect class="box" x="120" y="90" width="860" height="100" rx="10"/>
+  <circle class="n0" cx="152" cy="120" r="18"/>
+  <text class="n" x="152" y="120">准入</text>
+  <text class="t" x="186" y="128">Kueue（队列 / 配额 / 准入）</text>
+  <text class="d" x="186" y="154">决定 Workload 能不能开始；</text>
+  <text class="d" x="186" y="174">不改 schedulerName，不选节点</text>
+
+  <!-- layer 2: KubeRay operator -->
+  <rect class="box" x="120" y="230" width="860" height="100" rx="10"/>
+  <circle class="n1" cx="152" cy="260" r="18"/>
+  <text class="n" x="152" y="260">1</text>
+  <text class="t" x="186" y="268">KubeRay operator</text>
+  <text class="d" x="186" y="294">CRD → Pod；batchScheduler.name</text>
+  <text class="d" x="186" y="314">选择 Pod 调度器</text>
+
+  <!-- layer 3: Pod scheduler -->
+  <rect class="box" x="120" y="370" width="860" height="100" rx="10"/>
+  <circle class="n2" cx="152" cy="400" r="18"/>
+  <text class="n" x="152" y="400">2</text>
+  <text class="t" x="186" y="408">Pod 调度器</text>
+  <text class="d" x="186" y="434">default-scheduler / Volcano / YuniKorn /</text>
+  <text class="d" x="186" y="454">Kai / scheduler-plugins；gang 在这一层</text>
+
+  <!-- layer 4: Ray scheduler -->
+  <rect class="box" x="120" y="510" width="860" height="100" rx="10"/>
+  <circle class="n3" cx="152" cy="540" r="18"/>
+  <text class="n" x="152" y="540">3</text>
+  <text class="t" x="186" y="548">Ray 调度器</text>
+  <text class="d" x="186" y="574">task / actor 在已有节点上的放置；</text>
+  <text class="d" x="186" y="594">DEFAULT / SPREAD；不管 Pod 启动</text>
+
+  <!-- connectors -->
+  <line class="l" x1="550" y1="190" x2="550" y2="230"/>
+  <text class="lbl" x="566" y="216">放行后创建 CR</text>
+  <line class="l" x1="550" y1="330" x2="550" y2="370"/>
+  <text class="lbl" x="566" y="356">创建 Pod，指定 schedulerName</text>
+  <line class="l" x1="550" y1="470" x2="550" y2="510"/>
+  <text class="lbl" x="566" y="496">绑定节点后放置 task</text>
+
+  <!-- side notes -->
+  <text class="note" x="1000" y="150">Kueue 不是调度器</text>
+  <text class="note" x="1000" y="174">两层可叠加</text>
+
+  <!-- footer -->
+  <text class="subtitle" x="550" y="680" text-anchor="middle">自上而下：能不能开始 → 起哪些 Pod → Pod 落哪 → task 落哪</text>
+</svg>

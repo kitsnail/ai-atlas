@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 800" role="img" aria-labelledby="ray-eco-title ray-eco-desc">
+  <title id="ray-eco-title">Ray 生态：四个库共用一个 Core</title>
+  <desc id="ray-eco-desc">上方四张并列卡分别是 Train、Tune、Serve、Data，各自向下连到底部的 Ray Core（task、actor、对象存储）。四者共用 CPU 与对象存储内存。Tune 与 Data 之间的橙色箭头表示二者争抢 CPU 时可能挂起。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 22px; font-weight: 700; }
+    .note { fill: #66727a; font-size: 13px; }
+    .card { fill: #fff; stroke: #c8d0d4; stroke-width: 1.5; }
+    .card-title { fill: #263238; font-size: 16px; font-weight: 700; }
+    .card-text { fill: #526069; font-size: 14px; }
+    .band { fill: #fff; stroke: #c8d0d4; stroke-width: 1.5; }
+    .band-text { fill: #263238; font-size: 14px; font-weight: 600; }
+    .core { fill: #fff; stroke: #607078; stroke-width: 1.5; }
+    .core-title { fill: #263238; font-size: 18px; font-weight: 700; }
+    .arrow { fill: none; stroke: #8b989f; stroke-width: 1.5; marker-end: url(#arrowhead); }
+    .conflict { fill: none; stroke: #c47a16; stroke-width: 2; marker-end: url(#arrowhead-conflict); }
+    .conflict-text { fill: #c47a16; font-size: 13px; font-weight: 600; }
+    .blue { stroke: #2878b5; }
+    .purple { stroke: #7b55a5; }
+    .accent-blue { fill: #2878b5; }
+    .accent-purple { fill: #7b55a5; }
+    @media (prefers-color-scheme: dark) {
+      .title, .card-title, .band-text, .core-title { fill: #eef2f3; }
+      .note, .card-text { fill: #b4c0c5; }
+      .card, .band, .core { fill: #202526; stroke: #536168; }
+      .core { stroke: #607078; }
+      .arrow { stroke: #91a0a7; }
+      .conflict { stroke: #d99a3d; }
+      .conflict-text { fill: #d99a3d; }
+    }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+    <marker id="arrowhead-conflict" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#c47a16"/>
+    </marker>
+  </defs>
+
+  <text x="550" y="44" class="title" text-anchor="middle">Ray 生态：四个库共用一个 Core</text>
+  <text x="1050" y="44" class="note" text-anchor="end">没有各自的运行时</text>
+
+  <!-- Tune -> Data conflict arc, drawn above the cards -->
+  <path class="conflict" d="M415 130 C415 80, 935 80, 935 130"/>
+  <text x="675" y="78" class="conflict-text" text-anchor="middle">占满 CPU 会挂起</text>
+
+  <!-- four cards -->
+  <g>
+    <rect x="40" y="130" width="230" height="160" rx="14" class="card blue"/>
+    <text x="60" y="166" class="card-title">Train</text>
+    <text x="60" y="200" class="card-text">多机训练，</text>
+    <text x="60" y="224" class="card-text">checkpoint 续跑</text>
+  </g>
+  <g>
+    <rect x="300" y="130" width="230" height="160" rx="14" class="card purple"/>
+    <text x="320" y="166" class="card-title">Tune</text>
+    <text x="320" y="200" class="card-text">超参搜索，</text>
+    <text x="320" y="224" class="card-text">多组试验并行</text>
+  </g>
+  <g>
+    <rect x="560" y="130" width="230" height="160" rx="14" class="card blue"/>
+    <text x="580" y="166" class="card-title">Serve</text>
+    <text x="580" y="200" class="card-text">在线入口，</text>
+    <text x="580" y="224" class="card-text">Controller/proxy/replica</text>
+  </g>
+  <g>
+    <rect x="820" y="130" width="230" height="160" rx="14" class="card purple"/>
+    <text x="840" y="166" class="card-title">Data</text>
+    <text x="840" y="200" class="card-text">数据流，</text>
+    <text x="840" y="224" class="card-text">block</text>
+  </g>
+
+  <!-- shared band under the cards -->
+  <rect x="40" y="330" width="1020" height="36" rx="8" class="band"/>
+  <text x="550" y="354" class="band-text" text-anchor="middle">共享：CPU 与对象存储内存</text>
+
+  <!-- bottom core -->
+  <rect x="40" y="430" width="1020" height="110" rx="14" class="core"/>
+  <text x="550" y="492" class="core-title" text-anchor="middle">Ray Core：task / actor / 对象存储</text>
+
+  <!-- cards down to core (drawn over the band) -->
+  <path class="arrow" d="M155 290 L155 428"/>
+  <path class="arrow" d="M415 290 L415 428"/>
+  <path class="arrow" d="M675 290 L675 428"/>
+  <path class="arrow" d="M935 290 L935 428"/>
+</svg>
