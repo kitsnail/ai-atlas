@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 400" role="img" aria-labelledby="ipam-title ipam-desc">
+<title id="ipam-title">候选地址经过过滤后只剩一个</title>
+<desc id="ipam-desc">左侧四个候选地址池，中间一条过滤竖条，右侧只留下一个被选中的地址；上方横带标明三档形态与决定权。</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:12px}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.t1{fill:#2878b5;font-size:13px;font-weight:700}
+.m{text-anchor:middle}
+@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}.t1{fill:#5aa3d8}}
+</style>
+<rect class="b1" x="24" y="20" width="680" height="60"/>
+<text class="t1 m" x="364" y="44">三档：静态 / 节点本地 / 外部 DHCP</text>
+<text class="s m" x="364" y="66">决定权归配置、节点或外部服务器</text>
+<text class="h m" x="115" y="124">候选地址池</text>
+<rect class="box" x="40" y="140" width="150" height="40"/>
+<text class="s m" x="115" y="165">候选 A  10.0.1.11</text>
+<rect class="box" x="40" y="196" width="150" height="40"/>
+<text class="s m" x="115" y="221">候选 B  10.0.1.12</text>
+<rect class="box" x="40" y="252" width="150" height="40"/>
+<text class="s m" x="115" y="277">候选 C  10.0.1.13</text>
+<rect class="box" x="40" y="308" width="150" height="40"/>
+<text class="s m" x="115" y="333">候选 D  10.0.1.14</text>
+<text class="s m" x="315" y="130">过滤</text>
+<rect class="b1" x="300" y="140" width="30" height="200"/>
+<line x1="190" y1="160" x2="300" y2="200" stroke="#8a969c" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="190" y1="328" x2="300" y2="300" stroke="#8a969c" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="h m" x="470" y="124">结果</text>
+<rect class="b1" x="380" y="220" width="180" height="72"/>
+<text class="t1 m" x="470" y="248">选中：10.0.1.12</text>
+<text class="s m" x="470" y="272">其余候选均被过滤</text>
+<text class="s m" x="364" y="375">多数候选被筛到只剩一个</text>
+</svg>

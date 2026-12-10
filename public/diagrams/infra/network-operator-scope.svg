@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 800" role="img" aria-labelledby="nos-title nos-desc">
+  <title id="nos-title">四层能力矩阵：三个网络组件各管哪一段</title>
+  <desc id="nos-desc">四行是硬件与驱动、VF 生命周期、资源广告、网络装配；三列是 multus-cni、sriov-network-operator、network-operator。只有 sriov-network-operator 在 VF 生命周期一栏有加粗边框，表示它是唯一写 sriov_numvfs 的组件；network-operator 那一格写着不写一个字节，因为它的 sriovDevicePlugin 字段类型只是 DevicePluginSpec。底部一条链说明 SR-IOV 路径要依次经过节点策略、VF、资源名、NAD、Multus。</desc>
+  <style>
+    text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+    .h{fill:#263238;font-size:21px;font-weight:700}
+    .sub{fill:#66727a;font-size:13px}
+    .rl{fill:#263238;font-size:15px;font-weight:700}
+    .s{fill:#526069;font-size:12px}
+    .mu{fill:#9aa7ad;font-size:12.5px}
+    .m{text-anchor:middle}
+    .box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+    .off{fill:#fafbfb;stroke:#d5dcdf;stroke-width:1.5;stroke-dasharray:6 5}
+    .mlx{fill:#fff;stroke:#7b55a5;stroke-width:1.8}
+    .srov{fill:#fff;stroke:#2878b5;stroke-width:1.8}
+    .neto{fill:#fff;stroke:#237f6a;stroke-width:1.8}
+    .key{fill:#f1f8fd;stroke:#2878b5;stroke-width:3.2}
+    .t-mlx{fill:#7b55a5;font-size:15px;font-weight:700}
+    .t-srov{fill:#2878b5;font-size:15px;font-weight:700}
+    .t-neto{fill:#237f6a;font-size:15px;font-weight:700}
+    .note{fill:#a5650f;font-size:12.5px;font-weight:700}
+    .chain{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+    .chain-b{stroke:#2878b5}
+    .chain-p{stroke:#7b55a5}
+    .ct{fill:#263238;font-size:12px;font-weight:700}
+    .arrow{stroke:#8b989f;stroke-width:1.6;fill:none;marker-end:url(#ar)}
+    @media(prefers-color-scheme:dark){
+      .h,.rl,.ct{fill:#eef2f3}.s{fill:#a8b6bc}.sub,.mu{fill:#9fadb3}
+      .box,.chain{fill:#202526;stroke:#536168}
+      .off{fill:#1c2122;stroke:#465257}
+      .mlx{fill:#202526}.srov{fill:#202526}.neto{fill:#202526}
+      .key{fill:#1b2a35}
+      .t-mlx{fill:#a98bcb}.t-srov{fill:#5aa3d8}.t-neto{fill:#4fbfa0}
+      .note{fill:#d79a3c}.arrow{stroke:#6d7c83}
+    }
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8b989f"/></marker>
+  </defs>
+
+  <text class="h" x="36" y="44">四层能力矩阵：谁动手，谁只是装上</text>
+  <text class="sub" x="36" y="70">行是「给 Pod 一块网卡」必须依次发生的四件事，列是三个组件。虚线格表示这一层它不参与。</text>
+
+  <!-- 列头 -->
+  <text class="t-mlx m" x="397" y="106">multus-cni</text>
+  <text class="t-srov m" x="667" y="106">sriov-network-operator</text>
+  <text class="t-neto m" x="937" y="106">network-operator</text>
+  <rect x="268" y="114" width="258" height="3" fill="#7b55a5" opacity="0.75"/>
+  <rect x="538" y="114" width="258" height="3" fill="#2878b5" opacity="0.75"/>
+  <rect x="808" y="114" width="258" height="3" fill="#237f6a" opacity="0.75"/>
+
+  <!-- L1 -->
+  <text class="rl" x="36" y="156">L1　硬件与驱动</text>
+  <text class="s" x="36" y="180">PF 在不在、驱动支持不支持 SR-IOV</text>
+  <text class="s" x="36" y="200">sriov_totalvfs 是多少</text>
+
+  <rect class="off" x="268" y="122" width="258" height="112" rx="10"/>
+  <text class="mu m" x="397" y="186">不碰硬件</text>
+
+  <rect class="srov" x="538" y="122" width="258" height="112" rx="10"/>
+  <text class="s" x="554" y="156" fill="#2878b5" font-weight="700" font-size="14px">读 sriov_totalvfs</text>
+  <text class="s" x="554" y="180">numVfs 超过上限时</text>
+  <text class="s" x="554" y="200">webhook 直接拒绝</text>
+
+  <rect class="neto" x="808" y="122" width="258" height="112" rx="10"/>
+  <text class="s" x="824" y="156" fill="#237f6a" font-weight="700" font-size="14px">可装 OFED 驱动</text>
+  <text class="s" x="824" y="180">只读检查 PF 与设备</text>
+  <text class="s" x="824" y="200">非 MLX 节点不参与</text>
+
+  <!-- L2 -->
+  <text class="rl" x="36" y="278">L2　VF 生命周期</text>
+  <text class="s" x="36" y="302">写 sriov_numvfs、绑驱动</text>
+  <text class="s" x="36" y="322">必要时排水或重启节点</text>
+
+  <rect class="off" x="268" y="244" width="258" height="112" rx="10"/>
+  <text class="mu m" x="397" y="308">不参与</text>
+
+  <rect class="key" x="538" y="244" width="258" height="112" rx="10"/>
+  <text class="s" x="554" y="278" fill="#2878b5" font-weight="700" font-size="14px">config daemon 写 sriov_numvfs</text>
+  <text class="s" x="554" y="302">唯一改节点配置的组件</text>
+  <text class="s" x="554" y="322">VF 由此才真正出现</text>
+
+  <rect class="neto" x="808" y="244" width="258" height="112" rx="10"/>
+  <text class="s" x="824" y="278" fill="#237f6a" font-weight="700" font-size="14px">不写一个字节，也不建 VF</text>
+  <text class="s" x="824" y="302">字段类型 *DevicePluginSpec</text>
+  <text class="s" x="824" y="322">里面只有镜像与 useCdi</text>
+
+  <!-- L3 -->
+  <text class="rl" x="36" y="400">L3　资源广告</text>
+  <text class="s" x="36" y="424">设备变成节点上的资源名</text>
+  <text class="s" x="36" y="444">写进 allocatable</text>
+
+  <rect class="off" x="268" y="366" width="258" height="112" rx="10"/>
+  <text class="mu m" x="397" y="430">不参与</text>
+
+  <rect class="srov" x="538" y="366" width="258" height="112" rx="10"/>
+  <text class="s" x="554" y="400" fill="#2878b5" font-weight="700" font-size="14px">自带 sriov device plugin</text>
+  <text class="s" x="554" y="424">名字 = policy 的 resourceName</text>
+  <text class="s" x="554" y="444">前缀 --resource-prefix，默认空</text>
+
+  <rect class="neto" x="808" y="366" width="258" height="112" rx="10"/>
+  <text class="s" x="824" y="396" fill="#237f6a" font-weight="700" font-size="14px">两个设备插件</text>
+  <text class="s" x="824" y="418">sriovDevicePlugin</text>
+  <text class="s" x="824" y="436">rdmaSharedDevicePlugin</text>
+  <text class="s" x="824" y="456">名字由 config JSON 写出</text>
+
+  <!-- L4 -->
+  <text class="rl" x="36" y="522">L4　网络装配</text>
+  <text class="s" x="36" y="546">NAD 存配置、Multus 转手</text>
+  <text class="s" x="36" y="566">CNI 插件执行</text>
+
+  <rect class="mlx" x="268" y="488" width="258" height="112" rx="10"/>
+  <text class="s" x="284" y="522" fill="#7b55a5" font-weight="700" font-size="14px">只读 NAD、转手执行</text>
+  <text class="s" x="284" y="546">不产出 NAD</text>
+  <text class="s" x="284" y="566">没人引用时什么也不做</text>
+
+  <rect class="srov" x="538" y="488" width="258" height="112" rx="10"/>
+  <text class="s" x="554" y="522" fill="#2878b5" font-weight="700" font-size="14px">SriovNetwork → NAD</text>
+  <text class="s" x="554" y="546">type: sriov</text>
+  <text class="s" x="554" y="566">deviceID 由 Multus 回填</text>
+
+  <rect class="neto" x="808" y="488" width="258" height="112" rx="10"/>
+  <text class="s" x="824" y="518" fill="#237f6a" font-weight="700" font-size="14px">三类 NAD</text>
+  <text class="s" x="824" y="542">MacvlanNetwork</text>
+  <text class="s" x="824" y="562">HostDeviceNetwork</text>
+  <text class="s" x="824" y="582">IPoIBNetwork</text>
+
+  <!-- 两条结论 -->
+  <text class="note" x="36" y="634">只有 L2 那一格有粗边：sriovDevicePlugin 与 rdmaSharedDevicePlugin 类型同为 *DevicePluginSpec，装得下插件，装不下 numVfs。</text>
+  <text class="note" x="36" y="660">L3 两边都参与，判据是资源名：两边写出同一个名字才冲突，异名可以并存，各广告各自的池。</text>
+
+  <!-- 依赖链 -->
+  <text class="rl" x="36" y="704">SR-IOV 一条路径：四层全过，且必须同时有 sriov-network-operator 和一份 Multus</text>
+
+  <rect class="chain chain-b" x="36" y="720" width="190" height="50" rx="8"/>
+  <text class="ct m" x="131" y="742">SriovNetworkNodePolicy</text>
+  <text class="s m" x="131" y="760">numVfs / nicSelector</text>
+
+  <path class="arrow" d="M226 745 L258 745"/>
+  <rect class="chain chain-b" x="266" y="720" width="190" height="50" rx="8"/>
+  <text class="ct m" x="361" y="742">VF 出现</text>
+  <text class="s m" x="361" y="760">config daemon 写入</text>
+
+  <path class="arrow" d="M456 745 L488 745"/>
+  <rect class="chain chain-b" x="496" y="720" width="190" height="50" rx="8"/>
+  <text class="ct m" x="591" y="742">资源名</text>
+  <text class="s m" x="591" y="760">policy 的 resourceName</text>
+
+  <path class="arrow" d="M686 745 L718 745"/>
+  <rect class="chain chain-b" x="726" y="720" width="190" height="50" rx="8"/>
+  <text class="ct m" x="821" y="742">NAD</text>
+  <text class="s m" x="821" y="760">type: sriov</text>
+
+  <path class="arrow" d="M916 745 L948 745"/>
+  <rect class="chain chain-p" x="956" y="720" width="190" height="50" rx="8"/>
+  <text class="ct m" x="1051" y="742">Pod 多一张网卡</text>
+  <text class="s m" x="1051" y="760">Multus 读 NAD 转手</text>
+</svg>

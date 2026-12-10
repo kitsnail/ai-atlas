@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 448" role="img" aria-labelledby="sp-title sp-desc">
+<title id="sp-title">三道各管一段：谁供给，谁挂载，谁能同时读</title>
+<desc id="sp-desc">同一份 /data/train.bin 从上往下：卷由谁供给，内核把文件系统挂到哪里，访问模式决定最底层是本地的还是走网络的。</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:12px}
+.t1{fill:#2878b5;font-size:13px;font-weight:700}
+.mu{fill:#9aa7ad;font-size:12px}
+.note{fill:#a5650f;font-size:12px}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.chip{fill:#f6f8f9;stroke:#c8d0d4;stroke-width:1.4}
+.ar{stroke:#8b989f;stroke-width:1.6;fill:none}
+.dash{stroke:#7b55a5;stroke-width:1.4;fill:none;stroke-dasharray:5 4}
+@media(prefers-color-scheme:dark){
+.h{fill:#eef2f3}
+.s{fill:#a8b6bc}
+.t1{fill:#5aa3d8}
+.mu{fill:#8d9aa0}
+.note{fill:#d79a3c}
+.box{fill:#202526;stroke:#536168}
+.b1{fill:#1b2a35}
+.chip{fill:#1c2122;stroke:#465257}
+.ar{stroke:#6d7c83}
+.dash{stroke:#a98bcb}
+}
+</style>
+<defs><marker id="sp-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b989f"/></marker></defs>
+<text class="h" x="28" y="34">三道各管一段：谁供给，谁挂载，谁能同时读</text>
+<text class="s" x="28" y="56">同一份 /data/train.bin 从上往下解析；有编号的两道标在它管的那一段上。</text>
+<rect class="chip" x="28" y="96" width="104" height="36" rx="8"/>
+<text class="t1" x="42" y="120">① 供给</text>
+<rect class="chip" x="28" y="196" width="104" height="36" rx="8"/>
+<text class="t1" x="42" y="220">② 挂载</text>
+<path class="dash" d="M132 114 L176 114"/>
+<path class="dash" d="M132 214 L176 214"/>
+<path class="dash" d="M132 226 L158 226 L158 300 L176 300"/>
+<rect class="b1" x="180" y="88" width="310" height="68" rx="9"/>
+<text class="t1" x="194" y="114">块设备 / 远端文件系统</text>
+<text class="s" x="194" y="138">由 CSI 交给某个节点</text>
+<rect class="box" x="180" y="184" width="310" height="60" rx="9"/>
+<text class="t1" x="194" y="208">文件系统</text>
+<text class="s" x="194" y="230">内核挂载，接进目录树</text>
+<rect class="box" x="180" y="272" width="310" height="60" rx="9"/>
+<text class="t1" x="194" y="296">挂载点：节点上的一个目录</text>
+<text class="s" x="194" y="318">容器按这个目录找文件</text>
+<rect class="box" x="180" y="360" width="310" height="56" rx="9"/>
+<text class="t1" x="194" y="386">/data/train.bin</text>
+<text class="s" x="194" y="404">容器里看到的路径</text>
+<path class="ar" marker-end="url(#sp-ar)" d="M335 156 L335 180"/>
+<path class="ar" marker-end="url(#sp-ar)" d="M335 244 L335 268"/>
+<path class="ar" marker-end="url(#sp-ar)" d="M335 332 L335 356"/>
+<text class="t1" x="520" y="100">③ 共享语义</text>
+<text class="s" x="520" y="120">声明在申领（PVC）上</text>
+<rect class="chip" x="520" y="136" width="180" height="40" rx="8"/>
+<text class="s" x="534" y="161">RWO 单节点读写</text>
+<rect class="chip" x="520" y="184" width="180" height="40" rx="8"/>
+<text class="s" x="534" y="209">ROX 多节点只读</text>
+<rect class="chip" x="520" y="232" width="180" height="40" rx="8"/>
+<text class="s" x="534" y="257">RWX 多节点读写</text>
+<text class="note" x="520" y="300">这三项决定最底层</text>
+<text class="note" x="520" y="320">是本地的还是走网络的</text>
+<text class="s" x="28" y="436">访问模式是卷的声明，不替应用处理并发写入的冲突。</text>
+</svg>

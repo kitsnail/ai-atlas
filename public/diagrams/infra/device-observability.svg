@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 380" role="img" aria-labelledby="obs-title obs-desc">
+<title id="obs-title">同一句症状在三层留下的证据</title>
+<desc id="obs-desc">自上而下为判定层、采集层、痕迹层，越靠下越早、越碎、越便宜</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:12px}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.t1{fill:#2878b5;font-size:13px;font-weight:700}
+.m{text-anchor:middle}
+@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}.t1{fill:#5aa3d8}}
+</style>
+<text class="h" x="40" y="28">同一句症状在三层各留下什么</text>
+<rect class="box" x="40" y="50" width="520" height="90" rx="6"/>
+<text class="t1" x="60" y="76">判定层</text>
+<text class="s" x="60" y="100">规则给等级，最迟、最笼统</text>
+<text class="s" x="60" y="122">例：DCGM 报 failure，或节点 Ready=False</text>
+<rect class="b1" x="40" y="160" width="520" height="90" rx="6"/>
+<text class="t1" x="60" y="186">采集层</text>
+<text class="s" x="60" y="210">驱动与监控留下的样本，居中</text>
+<text class="s" x="60" y="232">例：DCGM 按间隔采样的字段值</text>
+<rect class="box" x="40" y="270" width="520" height="90" rx="6"/>
+<text class="t1" x="60" y="296">痕迹层</text>
+<text class="s" x="60" y="320">卡上测量值与内核日志一行</text>
+<text class="s" x="60" y="342">例：NVRM: Xid 一行，PCIe replay 计数</text>
+<line x1="600" y1="50" x2="600" y2="360" stroke="#8a989f" stroke-width="1.5"/>
+<text class="s m" transform="translate(618 205) rotate(90)">越靠下越早、越碎、越便宜</text>
+</svg>

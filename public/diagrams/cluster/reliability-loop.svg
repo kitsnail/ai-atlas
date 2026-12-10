@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 392" role="img" aria-labelledby="rel-title rel-desc">
+<title id="rel-title">设备故障的证据、判定与恢复</title>
+<desc id="rel-desc">证据只留在日志与监控里；判定先落到节点的 taint 与 allocatable 上，动作由控制面按对象执行；被摘除的 Pod 从头重建。</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:12px}
+.t1{fill:#2878b5;font-size:13px;font-weight:700}
+.mu{fill:#9aa7ad;font-size:12px}
+.note{fill:#a5650f;font-size:12px}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.off{fill:#fafbfb;stroke:#d5dcdf;stroke-width:1.5;stroke-dasharray:6 5}
+.ar{stroke:#8b989f;stroke-width:1.6;fill:none}
+@media(prefers-color-scheme:dark){
+.h{fill:#eef2f3}
+.s{fill:#a8b6bc}
+.t1{fill:#5aa3d8}
+.mu{fill:#8d9aa0}
+.note{fill:#d79a3c}
+.box{fill:#202526;stroke:#536168}
+.b1{fill:#1b2a35}
+.off{fill:#1c2122;stroke:#465257}
+.ar{stroke:#6d7c83}
+}
+</style>
+<defs><marker id="rel-ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8z" fill="#8b989f"/></marker></defs>
+<text class="h" x="28" y="34">三段各落一处：证据不落对象，判定才落到字段上</text>
+<text class="s" x="28" y="56">证据只留在日志与监控里；判定落到节点字段上，动作才挂得住。</text>
+<text class="t1" x="28" y="92">① 发现</text>
+<text class="t1" x="228" y="92">② 摘除</text>
+<text class="t1" x="536" y="92">③ 恢复</text>
+<rect class="off" x="28" y="104" width="170" height="190" rx="9"/>
+<text class="s" x="40" y="138">Xid 行</text>
+<text class="s" x="40" y="164">nvidia-smi</text>
+<text class="s" x="40" y="190">DCGM 指标</text>
+<text class="s" x="40" y="216">Event</text>
+<text class="mu" x="40" y="250">有保留期，只当线索</text>
+<text class="mu" x="40" y="274">不落对象</text>
+<rect class="b1" x="228" y="104" width="272" height="92" rx="9"/>
+<text class="t1" x="240" y="128">控制面</text>
+<text class="s" x="240" y="150">Node condition → taint</text>
+<text class="s" x="240" y="170">NoSchedule 只挡新 Pod</text>
+<text class="s" x="240" y="188">NoExecute 会驱逐</text>
+<rect class="box" x="228" y="212" width="272" height="92" rx="9"/>
+<text class="t1" x="240" y="236">设备插件</text>
+<text class="s" x="240" y="258">status.allocatable 扣数量</text>
+<text class="s" x="240" y="278">新 Pod 排不进</text>
+<text class="s" x="240" y="296">在跑的 Pod 不驱逐</text>
+<rect class="box" x="536" y="104" width="168" height="200" rx="9"/>
+<text class="t1" x="548" y="128">重建</text>
+<text class="s" x="548" y="154">Pod 从头开始</text>
+<text class="s" x="548" y="180">只有 checkpoint</text>
+<text class="s" x="548" y="200">能让任务续跑</text>
+<path class="ar" d="M198 200 L224 200" marker-end="url(#rel-ar)"/>
+<text class="mu" x="200" y="193">判定</text>
+<path class="ar" d="M500 150 L532 150" marker-end="url(#rel-ar)"/>
+<text class="mu" x="506" y="252">不驱逐</text>
+<text class="note" x="28" y="340">判定先落成对象，动作再由控制面按对象执行；一行日志不能直接驱逐 Pod。</text>
+<text class="s" x="28" y="368">volatile 计数在没有活跃客户端时会被重置，读到的 0 不代表历史干净。</text>
+</svg>

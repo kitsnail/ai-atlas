@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 400" role="img" aria-labelledby="nfd-title nfd-desc">
+  <title id="nfd-title">worker 写对象，master 写标签，Pod 只读标签</title>
+  <desc id="nfd-desc">四步横向排列：每节点一个 nfd-worker 检测硬件，写出本节点的 NodeFeature 对象；集中的 nfd-master 把对象里的标签写进 Node 对象；Pod 用 nodeSelector 读节点标签，没有该标签的节点不在候选之内。</desc>
+  <style>
+    text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+    .h{fill:#263238;font-size:16px;font-weight:700}
+    .s{fill:#526069;font-size:12px}
+    .box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+    .b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+    .off{fill:#fafbfb;stroke:#d5dcdf;stroke-width:1.5;stroke-dasharray:6 5}
+    .t1{fill:#2878b5;font-size:13px;font-weight:700}
+    .mu{fill:#9aa7ad;font-size:12px}
+    .note{fill:#a5650f;font-size:12px}
+    .ar{stroke:#8b989f;stroke-width:1.6;fill:none}
+    .dash{stroke:#8b989f;stroke-width:1.4;fill:none;stroke-dasharray:5 4}
+    @media(prefers-color-scheme:dark){
+      .h{fill:#eef2f3}.s{fill:#a8b6bc}
+      .box{fill:#202526;stroke:#536168}
+      .b1{fill:#1b2a35}
+      .off{fill:#1c2122;stroke:#465257}
+      .t1{fill:#5aa3d8}.mu{fill:#8d9aa0}
+      .note{fill:#d79a3c}
+      .ar{stroke:#6d7c83}
+      .dash{stroke:#6d7c83}
+    }
+  </style>
+  <defs>
+    <marker id="nfd-ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8b989f"/></marker>
+  </defs>
+
+  <text class="h" x="25" y="34">一个逐节点跑，一个集中写</text>
+  <text class="s" x="25" y="56">worker 产出对象，master 把对象里的标签写进 Node；Pod 只认 Node 上的标签。</text>
+
+  <rect class="box" x="25" y="120" width="150" height="90" rx="9"/>
+  <text class="t1" x="37" y="146">nfd-worker</text>
+  <text class="s" x="37" y="168">每节点一个</text>
+  <text class="s" x="37" y="186">DaemonSet</text>
+
+  <rect class="box" x="201" y="120" width="150" height="90" rx="9"/>
+  <text class="t1" x="213" y="146">NodeFeature</text>
+  <text class="s" x="213" y="168">每节点一份</text>
+  <text class="s" x="213" y="186">检测的结果</text>
+
+  <rect class="b1" x="377" y="120" width="150" height="90" rx="9"/>
+  <text class="t1" x="389" y="146">Node 标签</text>
+  <text class="s" x="389" y="168">feature.node…</text>
+  <text class="s" x="389" y="186">由 master 写</text>
+
+  <rect class="box" x="553" y="120" width="150" height="90" rx="9"/>
+  <text class="t1" x="565" y="146">Pod</text>
+  <text class="s" x="565" y="168">nodeSelector</text>
+  <text class="s" x="565" y="186">只读标签</text>
+
+  <path class="ar" d="M175 165 L197 165" marker-end="url(#nfd-ar)"/>
+  <path class="ar" d="M351 165 L373 165" marker-end="url(#nfd-ar)"/>
+  <path class="ar" d="M527 165 L549 165" marker-end="url(#nfd-ar)"/>
+
+  <rect class="off" x="553" y="252" width="150" height="58" rx="9"/>
+  <text class="mu" x="565" y="276">没有该标签的节点</text>
+  <text class="mu" x="565" y="296">不在候选之内</text>
+  <path class="dash" d="M628 212 L628 250"/>
+  <text class="s" x="636" y="236">不选</text>
+
+  <text class="note" x="25" y="370">逐节点的在左边，集中的在右边：写入的那一侧因此能统一控制标签的命名空间。</text>
+</svg>

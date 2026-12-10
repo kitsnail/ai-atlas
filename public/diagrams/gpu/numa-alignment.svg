@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 400" role="img" aria-labelledby="numa-title numa-desc">
+<title id="numa-title">NUMA 节点错位对照图</title>
+<desc id="numa-desc">四个 NUMA 节点列，CPU 在节点 0、内存在节点 1、设备在节点 2，三方各挑各的，最后由 Topology Manager 收拢一次。</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:12px}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.t1{fill:#2878b5;font-size:13px;font-weight:700}
+.m{text-anchor:middle}
+@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}.t1{fill:#5aa3d8}}
+</style>
+<text class="h" x="20" y="30">NUMA 节点（示例值）</text>
+<rect class="box" x="120" y="50" width="90" height="310" rx="6"/>
+<rect class="box" x="220" y="50" width="90" height="310" rx="6"/>
+<rect class="box" x="320" y="50" width="90" height="310" rx="6"/>
+<rect class="box" x="420" y="50" width="90" height="310" rx="6"/>
+<text class="s m" x="165" y="72">节点 0</text>
+<text class="s m" x="265" y="72">节点 1</text>
+<text class="s m" x="365" y="72">节点 2</text>
+<text class="s m" x="465" y="72">节点 3</text>
+<text class="h" x="20" y="126">CPU</text>
+<text class="h" x="20" y="206">内存</text>
+<text class="h" x="20" y="286">设备</text>
+<circle cx="165" cy="120" r="9" fill="#2878b5"/>
+<circle cx="265" cy="200" r="9" fill="#2878b5"/>
+<circle cx="365" cy="280" r="9" fill="#2878b5"/>
+<line x1="510" y1="120" x2="580" y2="290" stroke="#526069" stroke-width="1.2"/>
+<line x1="510" y1="200" x2="620" y2="290" stroke="#526069" stroke-width="1.2"/>
+<line x1="510" y1="280" x2="660" y2="290" stroke="#526069" stroke-width="1.2"/>
+<rect class="b1" x="540" y="290" width="168" height="80" rx="6"/>
+<text class="t1 m" x="624" y="318">Topology Manager</text>
+<text class="s m" x="624" y="342">收拢到同一节点</text>
+<text class="s m" x="624" y="362">放行或拒绝</text>
+<text class="s m" x="624" y="392">只有一次机会</text>
+</svg>

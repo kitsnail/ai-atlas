@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 380" role="img" aria-labelledby="cdi-title cdi-desc">
+<title id="cdi-title">容器设备接口的两条路</title>
+<desc id="cdi-desc">设备插件经 kubelet 之后分岔：运行时读 CDI 文件改容器配置，或插件直接带描述进容器配置。</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:12px}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.t1{fill:#2878b5;font-size:13px;font-weight:700}
+.m{text-anchor:middle}
+@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}.t1{fill:#5aa3d8}}
+</style>
+<text class="h" x="30" y="40">两条路的分岔点在 kubelet</text>
+<text class="s" x="30" y="62">分岔发生在 kubelet 之后</text>
+<rect class="box" x="30" y="150" width="150" height="60" rx="6"/>
+<text class="t1 m" x="105" y="172">设备插件</text>
+<text class="s m" x="105" y="192">只交出设备名</text>
+<line x1="180" y1="180" x2="230" y2="180" stroke="#7a878d" stroke-width="1.5"/>
+<rect class="b1" x="230" y="150" width="130" height="60" rx="6"/>
+<text class="t1 m" x="295" y="172">kubelet</text>
+<text class="s m" x="295" y="192">转交设备名</text>
+<text class="s m" x="295" y="130">此处分岔</text>
+<line x1="360" y1="165" x2="420" y2="90" stroke="#7a878d" stroke-width="1.5"/>
+<line x1="360" y1="195" x2="420" y2="270" stroke="#7a878d" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect class="box" x="420" y="60" width="140" height="60" rx="6"/>
+<text class="t1 m" x="490" y="88">运行时读 CDI 文件</text>
+<text class="s m" x="490" y="108">按名找描述文件</text>
+<line x1="560" y1="90" x2="645" y2="150" stroke="#7a878d" stroke-width="1.5"/>
+<rect class="box" x="580" y="150" width="130" height="60" rx="6"/>
+<text class="t1 m" x="645" y="172">容器配置</text>
+<text class="s m" x="645" y="192">节点/挂载/变量</text>
+<rect class="box" x="420" y="240" width="140" height="60" rx="6"/>
+<text class="t1 m" x="490" y="268">插件直接带描述</text>
+<text class="s m" x="490" y="288">不读文件，走回退</text>
+<text class="s" x="30" y="340">实线：走 CDI，读文件</text>
+<text class="s" x="30" y="360">虚线：回退，不读文件</text>
+</svg>
