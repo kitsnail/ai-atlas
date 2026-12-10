@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 380" role="img" aria-labelledby="egress-title egress-desc">
+<title id="egress-title">多网卡 Pod 回包出口与路由表</title>
+<desc id="egress-desc">三行路由规则按优先级从上到下扫描，先命中的表决定回包从哪块网卡出去。</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:12px}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.t1{fill:#2878b5;font-size:13px;font-weight:700}
+.m{text-anchor:middle}
+@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}.t1{fill:#5aa3d8}}
+</style>
+<text class="h" x="24" y="40">回包出口由先命中的表决定</text>
+<rect class="box" x="24" y="80" width="200" height="250"/>
+<text class="s" x="36" y="104">Pod 网络命名空间（示例）</text>
+<rect class="box" x="40" y="120" width="168" height="60"/>
+<text class="h m" x="124" y="156">eth0</text>
+<rect class="b1" x="40" y="230" width="168" height="60"/>
+<text class="t1 m" x="124" y="266">net1</text>
+<line x1="224" y1="190" x2="262" y2="190" stroke="#8a969c" stroke-width="1.5"/>
+<rect class="box" x="262" y="96" width="236" height="200"/>
+<text class="h m" x="380" y="120">路由规则（示例）</text>
+<rect class="box" x="278" y="136" width="204" height="44"/>
+<text class="s m" x="380" y="163">优先级 0：local 表</text>
+<rect class="b1" x="278" y="190" width="204" height="44"/>
+<text class="t1 m" x="380" y="217">优先级 32766：main 表</text>
+<rect class="box" x="278" y="244" width="204" height="44"/>
+<text class="s m" x="380" y="270">优先级 32767：default 表（空）</text>
+<text class="s m" x="380" y="312">main 表里只有一条默认路由</text>
+<text class="s m" x="380" y="336">先命中哪张表，出口即由它定</text>
+<line x1="498" y1="190" x2="584" y2="146" stroke="#8a969c" stroke-width="1.5"/>
+<line x1="498" y1="190" x2="584" y2="266" stroke="#8a969c" stroke-width="1.5"/>
+<text class="t1" x="592" y="150">出口 eth0（示例）</text>
+<text class="s" x="592" y="270">出口 net1</text>
+</svg>

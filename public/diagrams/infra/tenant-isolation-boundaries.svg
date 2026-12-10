@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 424" role="img" aria-labelledby="ti-title ti-desc">
+<title id="ti-title">多租户隔离的边界与通道</title>
+<desc id="ti-desc">左侧纵向叠着控制面、网络、存储、容器沙箱、节点隔离五条边界，每条画在一层上。右侧是主 CNI 之外的附加网卡，训练高速流量从那里走。两栏之间没有交集。</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.ti{font-size:16px;font-weight:700;fill:#263238}
+.h{font-size:13px;font-weight:700;fill:#263238}
+.s{font-size:12px;fill:#526069}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1}
+.t1{fill:#2878b5}
+.m{fill:#7b55a5}
+.g{fill:#237f6a}
+@media(prefers-color-scheme:dark){
+.ti,.h{fill:#eef2f3}
+.s{fill:#a8b6bc}
+.box{fill:#202526;stroke:#536168}
+.b1{fill:#1b2a35;stroke:#5aa3d8}
+.t1{fill:#5aa3d8}
+.m{fill:#b59ad8}
+.g{fill:#6fc6ae}
+}
+</style>
+<text class="ti" x="24" y="30">多租户隔离的边界与通道</text>
+<rect class="box" x="24" y="50" width="432" height="62" rx="6"/>
+<text class="h" x="40" y="72">控制面</text>
+<text class="s" x="40" y="92">边界画在 API 资源上</text>
+<rect class="box" x="24" y="122" width="432" height="62" rx="6"/>
+<text class="h m" x="40" y="144">网络</text>
+<text class="s" x="40" y="164">边界画在第 3、4 层的连接上</text>
+<rect class="box" x="24" y="194" width="432" height="62" rx="6"/>
+<text class="h g" x="40" y="216">存储</text>
+<text class="s" x="40" y="236">边界画在命名空间级的申请上</text>
+<rect class="box" x="24" y="266" width="432" height="62" rx="6"/>
+<text class="h" x="40" y="288">容器沙箱</text>
+<text class="s" x="40" y="308">边界画在操作系统的虚拟化上</text>
+<rect class="box" x="24" y="338" width="432" height="62" rx="6"/>
+<text class="h" x="40" y="360">节点隔离</text>
+<text class="s" x="40" y="380">边界画在节点归属上</text>
+<rect class="b1" x="480" y="50" width="224" height="350" rx="6"/>
+<text class="h t1" x="496" y="76">附加网卡</text>
+<text class="s" x="496" y="100">主 CNI 之外的第二块网卡</text>
+<text class="s" x="496" y="120">训练高速流量从这里走</text>
+<text class="s" x="496" y="140">与左侧五条边界没有交集</text>
+<text class="s" x="496" y="160">不落在任何一层的范围里</text>
+<text class="s" x="496" y="180">官方文档未述策略是否作用于此</text>
+</svg>
