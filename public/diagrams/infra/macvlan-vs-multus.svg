@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" role="img" aria-labelledby="mvm-title mvm-desc">
+  <title id="mvm-title">两种形态：Pod 的网卡从哪来</title>
+  <desc id="mvm-desc">左图 macvlan 作主 CNI：eth0 下挂 mac0 与各 Pod 的网卡，全部 Pod 的默认网关指向 mac0，跨节点靠宿主机静态路由。右图 Multus：eth0 走主 CNI 给每个 Pod 一块网卡，eth1 上建 macvlan 的第二网络，只有写了注解的 Pod 才多出 net1。</desc>
+  <style>
+    text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+    .h{fill:#263238;font-size:21px;font-weight:700}
+    .t{fill:#263238;font-size:15px;font-weight:700}
+    .s{fill:#526069;font-size:12px}
+    .d{fill:#66727a;font-size:12.5px}
+    .m{text-anchor:middle}
+    .box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+    .panel{fill:none;stroke:#c8d0d4;stroke-width:1.5;stroke-dasharray:6 5}
+    .link{stroke:#8b989f;stroke-width:1.6;fill:none;marker-end:url(#ar)}
+    .blue{stroke:#2878b5;stroke-width:2;fill:none;marker-end:url(#arb)}
+    .purple{stroke:#7b55a5;stroke-width:2;fill:none;marker-end:url(#arp)}
+    .warn{fill:#c47a16;font-size:12.5px;font-weight:700}
+    @media(prefers-color-scheme:dark){
+      .h,.t{fill:#eef2f3}.s{fill:#a8b6bc}.d{fill:#b4c0c5}
+      .box{fill:#202526;stroke:#536168}.panel{stroke:#536168}.link{stroke:#6d7c83}
+      .blue{stroke:#5aa3d8}.purple{stroke:#a98bcb}
+    }
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8b989f"/></marker>
+    <marker id="arb" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2878b5"/></marker>
+    <marker id="arp" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#7b55a5"/></marker>
+  </defs>
+
+  <text class="h" x="40" y="46">两种形态：Pod 的网卡从哪来</text>
+  <text class="d" x="40" y="72">左：整个集群换网；右：主网络不动，按 Pod 注解加网卡。</text>
+
+  <!-- ================= 左：macvlan 作主 CNI ================= -->
+  <rect class="panel" x="30" y="96" width="505" height="510" rx="14"/>
+  <text class="t" x="54" y="128">A　macvlan 作主 CNI</text>
+
+  <rect class="box" x="100" y="150" width="170" height="48" rx="8"/>
+  <text class="t m" x="185" y="172">eth0</text>
+  <text class="s m" x="185" y="190">物理网卡（父接口）</text>
+
+  <path class="link" d="M185 198 L124 250"/>
+  <path class="link" d="M185 198 L275 250"/>
+  <path class="link" d="M185 198 L426 250"/>
+
+  <rect class="box" x="54" y="250" width="140" height="56" rx="8" stroke="#c47a16" stroke-width="2"/>
+  <text class="t m" x="124" y="273">mac0</text>
+  <text class="s m" x="124" y="292">网关 = podCIDR .1</text>
+
+  <rect class="box" x="205" y="250" width="140" height="56" rx="8"/>
+  <text class="t m" x="275" y="273">Pod A 网卡</text>
+  <text class="s m" x="275" y="292">macvlan</text>
+
+  <rect class="box" x="356" y="250" width="140" height="56" rx="8"/>
+  <text class="t m" x="426" y="273">Pod B 网卡</text>
+  <text class="s m" x="426" y="292">macvlan</text>
+
+  <text class="warn" x="54" y="336">三个接口是同一个父接口下的兄弟</text>
+  <text class="d" x="54" y="358">所有 Pod 只有一块网卡，默认路由指向 mac0。</text>
+  <text class="d" x="54" y="380">换 A 等于换掉整个集群的 Pod 网络。</text>
+
+  <rect class="box" x="54" y="416" width="170" height="64" rx="8"/>
+  <text class="t m" x="139" y="443">节点 1</text>
+  <text class="s m" x="139" y="462">mac0 + Pod 网段</text>
+
+  <rect class="box" x="292" y="416" width="170" height="64" rx="8"/>
+  <text class="t m" x="377" y="443">节点 2</text>
+  <text class="s m" x="377" y="462">mac0 + Pod 网段</text>
+
+  <path class="blue" d="M224 448 L292 448"/>
+  <text class="d m" x="258" y="438">静态路由</text>
+  <text class="d m" x="258" y="500">下一跳 = 对方 access_ip，不封装</text>
+
+  <!-- ================= 右：Multus ================= -->
+  <rect class="panel" x="565" y="96" width="505" height="510" rx="14"/>
+  <text class="t" x="589" y="128">B　Multus 加第二网络</text>
+
+  <rect class="box" x="620" y="160" width="170" height="46" rx="8"/>
+  <text class="t m" x="705" y="188">eth0</text>
+
+  <rect class="box" x="830" y="160" width="170" height="46" rx="8"/>
+  <text class="t m" x="915" y="188">eth1</text>
+
+  <path class="blue" d="M705 206 L705 248"/>
+  <path class="purple" d="M915 206 L915 248"/>
+
+  <rect class="box" x="620" y="248" width="170" height="62" rx="8" stroke="#2878b5" stroke-width="2"/>
+  <text class="t m" x="705" y="272">主 CNI</text>
+  <text class="s m" x="705" y="291">Calico / Cilium</text>
+
+  <rect class="box" x="830" y="248" width="170" height="62" rx="8" stroke="#7b55a5" stroke-width="2"/>
+  <text class="t m" x="915" y="272">macvlan（NAD）</text>
+  <text class="s m" x="915" y="291">namespace 级对象</text>
+
+  <path class="blue" d="M705 310 L705 366"/>
+  <path class="purple" d="M915 310 L915 366"/>
+
+  <rect class="box" x="620" y="366" width="380" height="112" rx="8"/>
+  <text class="t" x="642" y="394">Pod A</text>
+  <text class="s" x="642" y="422">eth0　← 主网络，每个 Pod 都有</text>
+  <text class="s" x="642" y="446">net1　← 第二网络，只有写了注解才有</text>
+
+  <text class="d" x="589" y="516">注解 k8s.v1.cni.cncf.io/networks 点名 NAD；</text>
+  <text class="d" x="589" y="538">没写注解的 Pod 只有 eth0，主网络完全不受影响。</text>
+  <text class="d" x="589" y="560">namespace 隔离默认关闭，跨 namespace 要写全名。</text>
+</svg>
