@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 340" role="img" aria-labelledby="gop-title gop-desc">
+<title id="gop-title">依赖顺序：驱动是门</title>
+<desc id="gop-desc">NFD 先起，驱动就绪后其余组件才起</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:12px}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.t1{fill:#2878b5;font-size:13px;font-weight:700}
+.m{text-anchor:middle}
+@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}.t1{fill:#5aa3d8}}
+</style>
+<rect class="box" x="28" y="90" width="170" height="150" rx="8"/>
+<rect class="b1" x="278" y="90" width="170" height="150" rx="8"/>
+<rect class="box" x="528" y="90" width="170" height="150" rx="8"/>
+<rect class="box" x="28" y="268" width="670" height="3"/>
+<line x1="198" y1="165" x2="278" y2="165" stroke="#2878b5" stroke-width="2"/>
+<line x1="448" y1="165" x2="528" y2="165" stroke="#2878b5" stroke-width="2"/>
+<text class="h m" x="364" y="40">谁等谁：驱动是门</text>
+<text class="t1 m" x="113" y="135">节点特征发现（NFD）</text>
+<text class="s m" x="113" y="165">给节点打硬件标签</text>
+<text class="s m" x="113" y="200">先起，不等任何人</text>
+<text class="t1 m" x="363" y="135">驱动</text>
+<text class="s m" x="363" y="165">+ Container Toolkit</text>
+<text class="s m" x="363" y="200">装在宿主机上</text>
+<text class="t1 m" x="613" y="135">设备插件、GFD、DCGM</text>
+<text class="s m" x="613" y="165">MIG Manager</text>
+<text class="s m" x="613" y="200">设备可见、可调度</text>
+<text class="s m" x="238" y="156">完成之后</text>
+<text class="s m" x="488" y="156">完成之后</text>
+<text class="s m" x="270" y="170">▶</text>
+<text class="s m" x="520" y="170">▶</text>
+<text class="s m" x="364" y="296">驱动贴着宿主机，</text>
+<text class="s m" x="364" y="318">装与配的分界就在这条线上。</text>
+</svg>

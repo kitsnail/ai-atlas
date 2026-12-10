@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 360" role="img" aria-labelledby="gdr-title gdr-desc">
+<title id="gdr-title">GPUDirect RDMA 省掉主机内存一段</title>
+<desc id="gdr-desc">上组老路经主机内存两段拷贝；下组网卡直接读写显存，一段直达。</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:12px}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.t1{fill:#2878b5;font-size:13px;font-weight:700}
+.m{text-anchor:middle}
+@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}.t1{fill:#5aa3d8}}
+</style>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#526069"/></marker></defs>
+<text x="40" y="30" class="h">老路：经主机内存中转</text>
+<rect x="40" y="60" width="170" height="60" rx="6" class="box"/>
+<text x="125" y="96" class="h m">网卡</text>
+<rect x="279" y="60" width="170" height="60" rx="6" class="box"/>
+<text x="364" y="96" class="h m">主机内存</text>
+<rect x="518" y="60" width="170" height="60" rx="6" class="b1"/>
+<text x="603" y="96" class="t1 m">GPU 显存</text>
+<line x1="210" y1="90" x2="273" y2="90" stroke="#526069" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="449" y1="90" x2="512" y2="90" stroke="#526069" stroke-width="2" marker-end="url(#ar)"/>
+<text x="364" y="145" class="s m">多一次拷贝</text>
+<text x="364" y="163" class="s m">省掉的是这一段</text>
+<text x="40" y="206" class="h">GPUDirect RDMA：直接读写显存</text>
+<rect x="40" y="230" width="170" height="60" rx="6" class="box"/>
+<text x="125" y="266" class="h m">网卡</text>
+<rect x="518" y="230" width="170" height="60" rx="6" class="b1"/>
+<text x="603" y="266" class="t1 m">GPU 显存</text>
+<line x1="210" y1="260" x2="512" y2="260" stroke="#526069" stroke-width="2" marker-end="url(#ar)"/>
+<text x="364" y="250" class="t1 m">直接读写</text>
+<text x="364" y="316" class="s m">不经过主机内存</text>
+</svg>
