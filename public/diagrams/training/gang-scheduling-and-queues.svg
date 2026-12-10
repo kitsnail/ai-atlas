@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 360" role="img" aria-labelledby="gang-title gang-desc">
+<title id="gang-title">三处扣子的空间位置</title>
+<desc id="gang-desc">作业从左到右提交到运行，「一起」的判断可以落在绑定、准入、对象字段三处之一，失败后分别去看 Pod 事件、Workload 条件、PodGroup 状态；队列与配额排在后面。</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:12px}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.t1{fill:#2878b5;font-size:13px;font-weight:700}
+.m{text-anchor:middle}
+@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}.t1{fill:#5aa3d8}}
+</style>
+<rect x="30" y="92" width="510" height="64" class="box"/>
+<rect x="560" y="92" width="140" height="64" class="box"/>
+<rect x="44" y="106" width="150" height="36" class="b1"/>
+<rect x="214" y="106" width="150" height="36" class="b1"/>
+<rect x="384" y="106" width="150" height="36" class="b1"/>
+<rect x="44" y="184" width="150" height="86" class="box"/>
+<rect x="214" y="184" width="150" height="86" class="box"/>
+<rect x="384" y="184" width="150" height="86" class="box"/>
+<text x="364" y="36" class="h m">三处扣子在哪一层判断「一起」</text>
+<text x="364" y="60" class="s m">作业从提交到运行，自左向右</text>
+<text x="119" y="129" class="t1 m">① 物料绑定</text>
+<text x="289" y="129" class="t1 m">② 准入</text>
+<text x="459" y="129" class="t1 m">③ 对象字段</text>
+<text x="630" y="122" class="s m">队列与配额，</text>
+<text x="630" y="146" class="s m">排在后面</text>
+<line x1="119" y1="142" x2="119" y2="184" stroke="#2878b5" stroke-width="1.5"/>
+<line x1="289" y1="142" x2="289" y2="184" stroke="#2878b5" stroke-width="1.5"/>
+<line x1="459" y1="142" x2="459" y2="184" stroke="#2878b5" stroke-width="1.5"/>
+<text x="119" y="206" class="s m">去看 Pod 事件</text>
+<text x="119" y="228" class="s m">凑不齐，停在 Pending</text>
+<text x="119" y="250" class="s m">minCount</text>
+<text x="289" y="206" class="s m">去看 Workload 条件</text>
+<text x="289" y="228" class="s m">Pod 尚未创建</text>
+<text x="289" y="250" class="s m">podSets</text>
+<text x="459" y="206" class="s m">去看 PodGroup 状态</text>
+<text x="459" y="228" class="s m">成员都没被调度</text>
+<text x="459" y="250" class="s m">minMember</text>
+<text x="364" y="326" class="s m">三处都只解决「同时」，不管先后</text>
+</svg>

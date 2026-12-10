@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 360" role="img" aria-labelledby="quota-title quota-desc">
+<title id="quota-title">配额、借用与抢占的账记在哪一层</title>
+<desc id="quota-desc">左为原生 ResourceQuota，中为 cohort 内两个 ClusterQueue 互借空闲额度，右为抢占先回收超额借用</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:12px}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.t1{fill:#2878b5;font-size:13px;font-weight:700}
+.m{text-anchor:middle}
+@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}.t1{fill:#5aa3d8}}
+</style>
+<rect class="box" x="20" y="110" width="196" height="130" rx="6"/>
+<text class="h m" x="118" y="150">ResourceQuota</text>
+<text class="s m" x="118" y="180">钉在命名空间上</text>
+<text class="s m" x="118" y="200">没有借用也没有回收</text>
+<rect class="box" x="236" y="60" width="288" height="230" rx="6"/>
+<text class="h m" x="380" y="86">cohort（队列组）</text>
+<rect class="b1" x="250" y="110" width="110" height="130" rx="6"/>
+<rect class="b1" x="400" y="110" width="110" height="130" rx="6"/>
+<text class="t1 m" x="305" y="134">ClusterQueue A</text>
+<text class="t1 m" x="455" y="134">ClusterQueue B</text>
+<text class="s m" x="305" y="160">nominalQuota</text>
+<text class="s m" x="455" y="160">nominalQuota</text>
+<rect class="box" x="262" y="168" width="86" height="20" rx="3"/>
+<rect class="box" x="412" y="168" width="86" height="20" rx="3"/>
+<line x1="305" y1="250" x2="455" y2="250" stroke="#2878b5" stroke-width="1.5"/>
+<path d="M311 244L305 250L311 256M449 244L455 250L449 256" fill="none" stroke="#2878b5" stroke-width="1.5"/>
+<text class="s m" x="380" y="276">借用：只用别人未用的</text>
+<rect class="box" x="548" y="110" width="166" height="130" rx="6"/>
+<text class="h m" x="631" y="150">抢占</text>
+<text class="s m" x="631" y="180">先动超额借用的那部分</text>
+<text class="s m" x="631" y="200">同队列低优先级也会被抢</text>
+<text class="s m" x="364" y="330">账记在队列上，不在命名空间上。</text>
+</svg>
