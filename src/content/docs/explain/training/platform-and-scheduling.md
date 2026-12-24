@@ -1,7 +1,7 @@
 ---
 title: 第 6 站 平台与调度
 description: 作业排不上、起不来、跑不满是三件事；三层可观测缺一层，就总有一类故障看不见。
-stage: seedling
+stage: budding
 sidebar:
   order: 6
 ---

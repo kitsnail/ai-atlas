@@ -1,7 +1,7 @@
 ---
 title: 第 2 站 算力单元
 description: 算力峰值 = 乘加器数 × 频率 × 每指令乘加数；数值格式每窄一半，mma 的 k 就翻一倍，峰值跟着翻倍。
-stage: seedling
+stage: budding
 sidebar:
   order: 2
 ---

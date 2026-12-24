@@ -1,7 +1,7 @@
 ---
 title: SR-IOV 是什么：PF、VF 与 numVfs
 description: SR-IOV 把一块网卡切成一个 PF 和若干 VF；VF 是独立 PCIe 设备，数量由 numvfs 决定，用法由绑定哪个驱动决定。
-stage: seedling
+stage: budding
 sidebar:
   order: 13
 ---

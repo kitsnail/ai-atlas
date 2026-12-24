@@ -1,7 +1,7 @@
 ---
 title: 第 4 站 拥塞
 description: PFC 用停发换不丢，ECN 用打标换早退，DCQCN 把标记变成降速；反压沿路径逐跳传染，一台慢机拖住一跳。
-stage: seedling
+stage: budding
 sidebar:
   order: 4
 ---

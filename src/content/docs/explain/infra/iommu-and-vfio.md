@@ -1,7 +1,7 @@
 ---
 title: IOMMU 与 VFIO：设备直通为什么需要边界
 description: 设备自己发起 DMA，CPU 的页表管不住它；IOMMU 划出可访问的内存，IOMMU 组是隔离的最小单位，vfio 交出的是整组。
-stage: seedling
+stage: budding
 sidebar:
   order: 5
 ---

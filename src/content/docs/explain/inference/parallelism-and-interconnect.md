@@ -1,7 +1,7 @@
 ---
 title: 第 5 站 并行与互联
 description: 张量并行每层要做 2 次 all-reduce，只在 NVLink 域内划算；跨机切模型靠流水线并行，代价是流水线气泡。
-stage: seedling
+stage: budding
 sidebar:
   order: 5
 ---

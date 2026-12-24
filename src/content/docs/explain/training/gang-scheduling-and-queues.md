@@ -1,7 +1,7 @@
 ---
 title: 专题：成组调度与队列准入怎么防半组死锁
 description: 成组调度分两道门：上游由 Kueue 在队列配额层整组准入，下游由 Volcano / Coscheduling PodGroup 在调度绑定层按 minMember 原子放行。
-stage: seedling
+stage: budding
 sidebar:
   order: 7
 ---

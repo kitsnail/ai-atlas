@@ -1,7 +1,7 @@
 ---
 title: 附录 三条路线与术语速查
 description: 单卡吞吐对不上峰值走 1–3 站再回 6 站，加卡不加速走 4–3–5 站，线上变慢掉卡从 6 站往回查；先判少掉的是哪个数。
-stage: seedling
+stage: budding
 sidebar:
   order: 99
 ---

@@ -1,7 +1,7 @@
 ---
 title: 附录 三条路线与术语速查
 description: 按问题而不是按顺序读：训练喂不上走 1-2-4-5，存档拖慢走 3-6-5，做预算走 6-1-4；附一张挡路术语表。
-stage: seedling
+stage: budding
 sidebar:
   order: 99
 ---

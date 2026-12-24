@@ -1,7 +1,7 @@
 ---
 title: 配置 VF 为什么要排水，甚至重启节点
 description: 改 VF 会碰到正在用它的 Pod：先让 Pod 让开，必要时重启让内核重新认设备；重启次数按 generation 计，反复 apply 不会清零。
-stage: seedling
+stage: budding
 sidebar:
   order: 15
 ---

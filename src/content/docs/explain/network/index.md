@@ -1,7 +1,7 @@
 ---
 title: AI 网络怎么读：一张地图，六个站
 description: 瓶颈不在平均带宽，在所有卡同一毫秒说话造成的拥塞与尾延迟。六个站从流量形状查到误码，讲清网卡之间的路为什么走不通。
-stage: seedling
+stage: budding
 sidebar:
   order: 0
 ---

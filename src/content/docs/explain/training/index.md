@@ -1,7 +1,7 @@
 ---
 title: AI 训练集群怎么读：一张地图，六个站
 description: 训练集群只有四个矛盾——装不下、传不动、喂不上、跑不断。一张地图给出六个阅读站点和顺序。
-stage: seedling
+stage: budding
 sidebar:
   order: 0
 ---

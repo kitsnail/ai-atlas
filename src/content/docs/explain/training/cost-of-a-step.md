@@ -1,7 +1,7 @@
 ---
 title: 第 1 站 一次 step 的钱花在哪
 description: 一个 token 约 6N FLOPs，训练状态每参数 16 字节；MFU 40% 是常态，缺口花在通信、气泡和重计算上。
-stage: seedling
+stage: budding
 sidebar:
   order: 1
 ---

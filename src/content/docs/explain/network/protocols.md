@@ -1,7 +1,7 @@
 ---
 title: 第 2 站 协议
 description: 同一份字节，IB 把不丢包做在链路层，RoCEv2 用 PFC 把丢换成停，以太加 TCP 让丢发生再重传，坏法各不相同。
-stage: seedling
+stage: budding
 sidebar:
   order: 2
 ---

@@ -1,7 +1,7 @@
 ---
 title: 第 3 站 通信与拓扑
 description: 四种集合通信各管一步；同步一次梯度要两倍数据量，机内机间差一个数量级，切法只能跟着拓扑走。
-stage: seedling
+stage: budding
 sidebar:
   order: 3
 ---

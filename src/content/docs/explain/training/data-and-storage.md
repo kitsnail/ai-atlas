@@ -1,7 +1,7 @@
 ---
 title: 第 4 站 数据与存储
 description: GPU 空转而硬件全绿，几乎总是数据管线或存储带宽；利用率呈锯齿就是饥饿的指纹。
-stage: seedling
+stage: budding
 sidebar:
   order: 4
 ---

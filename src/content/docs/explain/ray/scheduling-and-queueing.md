@@ -1,7 +1,7 @@
 ---
 title: 专题 调度与队列：Kueue 不是调度器
 description: Kueue 决定 Ray 工作负载能不能开始，不选节点；batchScheduler 填的是 schedulerName，只能选 Pod 调度器，两者不在同一层。
-stage: seedling
+stage: budding
 sidebar:
   order: 6
 ---

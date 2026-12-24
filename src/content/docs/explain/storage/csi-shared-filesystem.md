@@ -1,7 +1,7 @@
 ---
 title: 专题：CSI 共享文件系统怎么把访问边界挪到存储网上
 description: 访问模式在申请时划出卷能被几个节点同时挂载的边界；共享文件系统把这条边界挪到网络上，代价也跟着挪过去。
-stage: seedling
+stage: budding
 sidebar:
   order: 7
 ---

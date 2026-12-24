@@ -1,7 +1,7 @@
 ---
 title: 第 2 站 读路径与零拷贝
 description: 盘到显存要搬三次；GPU 直连存储省掉中间那次 CPU 拷贝，省的是主机内存与 CPU，不是链路。
-stage: seedling
+stage: budding
 sidebar:
   order: 2
 ---

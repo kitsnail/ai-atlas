@@ -1,7 +1,7 @@
 ---
 title: 加速器怎样从节点走到 Pod：四步接入
 description: 设备要经过发现、报数、分配、放进容器四步才能被 Pod 申请到；前两步决定集群看得见几块，后两步决定容器用得上哪一块。
-stage: seedling
+stage: budding
 sidebar:
   order: 2
 ---

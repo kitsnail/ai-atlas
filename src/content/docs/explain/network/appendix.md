@@ -1,7 +1,7 @@
 ---
 title: 附录 三条路线与术语速查
 description: 按问题而不是按顺序读：掉速先查一根线，跑不满先分丢包与反压，建网先比无损放在哪一层；末尾是 30 个术语的速查。
-stage: seedling
+stage: budding
 sidebar:
   order: 99
 ---

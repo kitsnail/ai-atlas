@@ -1,7 +1,7 @@
 ---
 title: 附录 三条路线与术语速查
 description: 同一个域，三种读者各问一句：装得下吗、为什么慢、机房怎么改；三条路线分开走，末尾附会挡路的术语。
-stage: seedling
+stage: budding
 sidebar:
   order: 99
 ---

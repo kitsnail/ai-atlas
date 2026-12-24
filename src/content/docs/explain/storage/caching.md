@@ -1,7 +1,7 @@
 ---
 title: 第 4 站 多作业共享
 description: 一百个作业读同一份数据，重复的是网络搬运；缓存用容量把它折成一次，但命中率由访问模式决定，不随缓存变大而上升。
-stage: seedling
+stage: budding
 sidebar:
   order: 4
 ---

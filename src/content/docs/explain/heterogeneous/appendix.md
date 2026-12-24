@@ -1,7 +1,7 @@
 ---
 title: 附录 三条路线与术语速查
 description: 迁移先看插件与算子，扩容先测扩展效率，选型先定效率口径和版本窗口；三条路线各带一个问题进门。
-stage: seedling
+stage: budding
 sidebar:
   order: 99
 ---

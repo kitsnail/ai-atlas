@@ -1,7 +1,7 @@
 ---
 title: 第 4 站 互联
 description: PCIe 5.0 x16 单向约 63 GB/s，NVLink 4 单向 450 GB/s；张量并行一旦跨出 NVSwitch 域，链路就差七倍。
-stage: seedling
+stage: budding
 sidebar:
   order: 4
 ---

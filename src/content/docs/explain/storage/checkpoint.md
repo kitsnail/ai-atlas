@@ -1,7 +1,7 @@
 ---
 title: 第 3 站 写路径与写放大
 description: 存档是写，不是读。一次检查点能写掉 14 字节每参数，写的时候读那边全部让路，step 就停在那里。
-stage: seedling
+stage: budding
 sidebar:
   order: 3
 ---

@@ -1,7 +1,7 @@
 ---
 title: 第 1 站 流量形状
 description: 所有卡在同一毫秒开口，多打一让队列按 (N−1)×线速增长，丢一个包赔一个重传超时，形状比平均带宽重要。
-stage: seedling
+stage: budding
 sidebar:
   order: 1
 ---

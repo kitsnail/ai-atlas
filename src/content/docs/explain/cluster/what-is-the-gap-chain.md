@@ -1,7 +1,7 @@
 ---
 title: 缺口链全貌：一块 GPU 从机箱到 Pod 能算
 description: 训练 GPU 到 Pod 能算要依次跨过七道缺口，每道归不同组件管；最先没通的那一道，决定卡住的位置和症状。
-stage: seedling
+stage: budding
 sidebar:
   order: 1
 ---

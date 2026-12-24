@@ -1,7 +1,7 @@
 ---
 title: 第 5 站 集合通信路径
 description: NCCL 先探测拓扑，再按拓扑和消息大小挑算法、协议与通道数；选错了不报错，只是慢。
-stage: seedling
+stage: budding
 sidebar:
   order: 5
 ---

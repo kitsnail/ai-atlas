@@ -1,7 +1,7 @@
 ---
 title: 专题：NUMA 亲和为什么影响喂卡速度
 description: 三方的 NUMA 位置在 kubelet 放行 Pod 时才收拢裁决；错过这一刻，或资源请求写错，对齐就不成立。
-stage: seedling
+stage: budding
 sidebar:
   order: 8
 ---

@@ -1,7 +1,7 @@
 ---
 title: 第 1 站 编程模型：ObjectRef 与 ActorHandle
 description: 调用无状态 task 立即返回 ObjectRef，实例化有状态 actor 返回 ActorHandle，再调其方法才返回 ObjectRef；actor 默认崩溃不重启。
-stage: seedling
+stage: budding
 sidebar:
   order: 1
 ---

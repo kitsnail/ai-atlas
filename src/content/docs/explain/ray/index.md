@@ -1,7 +1,7 @@
 ---
 title: Ray 怎么跑：一个调用，五个站
 description: Ray 的一次调用先返回对象引用，结果留在节点共享内存，调度按逻辑资源记账，故障边界由 owner 与 GCS 划定，KubeRay 把进程装进 Pod。
-stage: seedling
+stage: budding
 sidebar:
   order: 0
 ---

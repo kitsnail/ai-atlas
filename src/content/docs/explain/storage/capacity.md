@@ -1,7 +1,7 @@
 ---
 title: 第 6 站 容量、分层与成本
 description: 同样容量在不同层每 GB 差一个数量级；分层就是把访问频率换成价钱，而账单多半由检查点的保留份数决定，不是由压缩率决定。
-stage: seedling
+stage: budding
 sidebar:
   order: 6
 ---

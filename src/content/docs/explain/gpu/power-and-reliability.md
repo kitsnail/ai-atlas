@@ -1,7 +1,7 @@
 ---
 title: 第 6 站 功耗与可靠性
 description: 三个数都是标称值：功耗墙先把频率打折，ECC 可纠正计数是前兆，XID 决定该重启进程还是换卡。
-stage: seedling
+stage: budding
 sidebar:
   order: 6
 ---

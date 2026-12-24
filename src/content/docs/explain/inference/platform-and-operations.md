@@ -1,7 +1,7 @@
 ---
 title: 第 6 站 平台与运维
 description: 网关路由、调度准入、引擎、GPU、业务指标，每层有独立的失败模式；排查要按层取证，不能凭一个数字下结论。
-stage: seedling
+stage: budding
 sidebar:
   order: 6
 ---

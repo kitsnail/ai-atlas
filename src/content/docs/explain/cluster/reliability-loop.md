@@ -1,7 +1,7 @@
 ---
 title: 可靠性闭环：坏卡和掉线的节点，发现、摘除、恢复各归谁
 description: 设备与节点出问题时，发现、摘除、恢复三段各归不同机制；越靠近硬件证据越足，越靠近调度决定权越大。
-stage: seedling
+stage: budding
 sidebar:
   order: 5
 ---

@@ -1,7 +1,7 @@
 ---
 title: 第 1 站 编程模型与编译栈
 description: 一行算子到卡上指令要过前端语法、中间表示、后端代码生成三道翻译；最窄的那道决定同一份代码能搬多远。
-stage: seedling
+stage: budding
 sidebar:
   order: 1
 ---

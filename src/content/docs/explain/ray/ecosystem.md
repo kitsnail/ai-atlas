@@ -1,7 +1,7 @@
 ---
 title: 第 4 站 四个库：都架在 Core 上，抢同一批资源
 description: Train、Tune、Serve、Data 都是 Core 上的一层约定，没有各自的运行时，共享 CPU 与对象存储内存，所以会互相争抢。
-stage: seedling
+stage: budding
 sidebar:
   order: 4
 ---

@@ -1,7 +1,7 @@
 ---
 title: 第 3 站 对象与故障：owner 记账，GCS 单点
 description: 小对象内联在 owner 内存，大对象存节点 Plasma 并可溢写磁盘；owner 存活可按血缘重建，owner 挂掉报 OwnerDiedError，GCS 挂则集群失败。
-stage: seedling
+stage: budding
 sidebar:
   order: 3
 ---

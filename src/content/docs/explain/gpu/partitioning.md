@@ -1,7 +1,7 @@
 ---
 title: 第 5 站 切分
 description: MIG 把 SM 切成 7 份、显存切成 8 份，总量不变、隔离真实；MPS 与时间分片只省开销，不隔离故障。
-stage: seedling
+stage: budding
 sidebar:
   order: 5
 ---

@@ -1,7 +1,7 @@
 ---
 title: Network Operator 与 SR-IOV Operator：谁建 VF，谁做 NAD
 description: 只有 sriov-network-operator 会写 sriov_numvfs；network-operator 的 sriovDevicePlugin 只管装插件，NAD 也不是 Multus 产出的。
-stage: seedling
+stage: budding
 sidebar:
   order: 8
 ---

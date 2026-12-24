@@ -1,7 +1,7 @@
 ---
 title: 附录 三条路线与术语速查
 description: 按问题而不是按顺序读——从零跑起、作业跑不满、中断与恢复三条路线各经过哪几站，以及会挡路的术语。
-stage: seedling
+stage: budding
 sidebar:
   order: 99
 ---

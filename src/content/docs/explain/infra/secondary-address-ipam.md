@@ -1,7 +1,7 @@
 ---
 title: 附加网卡的地址从哪来：谁发、从哪段发、重建后还是不是原来那个
 description: 附加网卡的 IP 由 CNI 插件链里的 IPAM 插件发出；static、host-local、whereabouts 与 dhcp 决定了账本边界、防重名能力与重建后的走向。
-stage: seedling
+stage: budding
 sidebar:
   order: 11
 ---

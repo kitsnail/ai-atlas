@@ -1,7 +1,7 @@
 ---
 title: 调度器为什么要为训练任务补四处
 description: 默认调度器按单个 Pod 找节点，成组训练要在配额、排队、成组绑定、抢占四处各补一道，缺哪一道，表现各不相同。
-stage: seedling
+stage: budding
 sidebar:
   order: 3
 ---

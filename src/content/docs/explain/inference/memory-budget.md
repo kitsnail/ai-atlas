@@ -1,7 +1,7 @@
 ---
 title: 第 2 站 显存预算
 description: KV 缓存随上下文线性增长；用可用显存除以每请求占用，并发上限就出来了，而且能算给别人看。
-stage: seedling
+stage: budding
 sidebar:
   order: 2
 ---

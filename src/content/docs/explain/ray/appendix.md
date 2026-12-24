@@ -1,7 +1,7 @@
 ---
 title: 附录 三条路线与术语速查
 description: 调用经过哪些对象、autoscaler 该扩不扩、三张 CRD 怎么选，三个问题各走哪几站，每条附一个自检问题和一条只读命令。
-stage: seedling
+stage: budding
 sidebar:
   order: 99
 ---

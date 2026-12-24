@@ -1,7 +1,7 @@
 ---
 title: 附录 三条路线与术语速查
 description: 按问题而不是按顺序读——部署、排障、选型三条路线各经过哪几站，以及会挡路的术语。
-stage: seedling
+stage: budding
 sidebar:
   order: 99
 ---

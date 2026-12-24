@@ -1,7 +1,7 @@
 ---
 title: 坏卡的证据与摘卡的判决：中间隔着采集、判定与动作
 description: 采集留下样本与日志，判定由规则给出等级，动作由控制面执行摘除；三段各归其主，指标正常不等于节点健康。
-stage: seedling
+stage: budding
 sidebar:
   order: 6
 ---

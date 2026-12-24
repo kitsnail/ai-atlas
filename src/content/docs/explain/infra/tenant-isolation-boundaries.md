@@ -1,7 +1,7 @@
 ---
 title: 多租户隔离：边界画在哪一层，机制就只到那一层
 description: Kubernetes 的租户隔离由几条各自画在一层上的边界组成，每条只挡住它所在层的事，跨层的隔离不会自动成立。
-stage: seedling
+stage: budding
 sidebar:
   order: 7
 ---

@@ -1,7 +1,7 @@
 ---
 title: SR-IOV operator 的控制面：三个 CR 谁写谁读
 description: 节点侧 Policy 写期望、config daemon 改节点、NodeState 报结果；网络侧 SriovNetwork 写意图，operator 生成 NAD。
-stage: seedling
+stage: budding
 sidebar:
   order: 14
 ---

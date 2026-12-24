@@ -1,7 +1,7 @@
 ---
 title: 多网卡 Pod 的回包为什么可能走错：出口由路由表与默认路由决定
 description: 入的路不等于出的路；回包出口由策略路由选中的路由表决定，而严格模式 rp_filter 反向查表不命中源策略规则时会直接丢包。
-stage: seedling
+stage: budding
 sidebar:
   order: 12
 ---

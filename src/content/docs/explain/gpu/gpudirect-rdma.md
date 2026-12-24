@@ -1,7 +1,7 @@
 ---
 title: 专题：GPUDirect RDMA 为什么要绕开主机内存
 description: GPUDirect RDMA 让网卡直接读写 GPU 显存；路径上每一段都要成立，任一段缺席，数据就悄悄退回主机内存中转。
-stage: seedling
+stage: budding
 sidebar:
   order: 7
 ---

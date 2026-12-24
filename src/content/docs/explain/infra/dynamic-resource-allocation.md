@@ -1,7 +1,7 @@
 ---
 title: 动态资源分配：申请从「要几块」改成「要什么样的设备」
 description: Pod 不再数块数，而是引用一份写明设备条件的申领；Kubernetes 按设备属性匹配，调度器据此选节点。
-stage: seedling
+stage: budding
 sidebar:
   order: 4
 ---

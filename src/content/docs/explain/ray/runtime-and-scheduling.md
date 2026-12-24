@@ -1,7 +1,7 @@
 ---
 title: 第 2 站 运行时与调度：Raylet 先筛后选，资源是令牌
 description: Ray 通过每节点的 Raylet 去中心化调度，先筛声明资源够用的节点再由策略选一；资源是逻辑令牌，autoscaler 按缺口扩容。
-stage: seedling
+stage: budding
 sidebar:
   order: 2
 ---

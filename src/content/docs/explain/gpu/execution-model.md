@@ -1,7 +1,7 @@
 ---
 title: 第 1 站 执行模型与占用率
 description: SM 每周期只在发射 warp；占用率低就没人顶住几百周期的访存延迟，算力闲置，而利用率仍可能显示接近 100%。
-stage: seedling
+stage: budding
 sidebar:
   order: 1
 ---

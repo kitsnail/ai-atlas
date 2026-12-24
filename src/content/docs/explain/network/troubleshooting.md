@@ -1,7 +1,7 @@
 ---
 title: 第 6 站 排障
 description: 平均带宽正常而 step 变慢，按链路状态、误码计数、裸链路带宽三步收窄，直到锁定那一根线。
-stage: seedling
+stage: budding
 sidebar:
   order: 6
 ---

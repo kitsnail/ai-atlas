@@ -1,7 +1,7 @@
 ---
 title: 第 3 站 带宽与批处理
 description: 解码每步都要读一遍全部权重；批处理让多个请求共享这次读取，代价是每个人的等待被拉长。
-stage: seedling
+stage: budding
 sidebar:
   order: 3
 ---

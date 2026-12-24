@@ -1,7 +1,7 @@
 ---
 title: 第 4 站 功率与液冷
 description: 一柜的功率是加出来的，散热是除出来的：空气在每柜二十几千瓦处到顶，当前一代整柜的配电容量高一个数量级，只能把热装进管子。
-stage: seedling
+stage: budding
 sidebar:
   order: 4
 ---

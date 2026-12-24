@@ -1,7 +1,7 @@
 ---
 title: 节点标签从哪来：检测与贴标签分两个组件
 description: 节点标签由两个组件分工写成：worker 检测硬件并发布 NodeFeature 对象，master 把它写成节点标签；Pod 靠标签选节点。
-stage: seedling
+stage: budding
 sidebar:
   order: 2
 ---

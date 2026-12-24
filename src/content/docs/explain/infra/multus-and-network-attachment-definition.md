@@ -1,7 +1,7 @@
 ---
 title: Multus 与 NetworkAttachmentDefinition：第二块网卡从哪来
 description: Pod 默认只有一张网卡；NAD 把一份 CNI 配置存成对象，Pod 注解点名，Multus 再把它转交给具体插件执行。
-stage: seedling
+stage: budding
 sidebar:
   order: 10
 ---

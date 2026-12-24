@@ -1,7 +1,7 @@
 ---
 title: 存储路径：从块设备到容器里的一个文件，要过三道
 description: 容器里的文件要过卷供给、挂载、共享语义三道；每道各定一件事，决定它快不快、谁能同时读。
-stage: seedling
+stage: budding
 sidebar:
   order: 4
 ---

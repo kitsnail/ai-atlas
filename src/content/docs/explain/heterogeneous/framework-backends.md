@@ -1,7 +1,7 @@
 ---
 title: 第 4 站 框架后端适配
 description: 框架本身不认卡，认卡的是插件；插件的发版节奏决定你能停在哪个框架版本，装得上不等于设备可用。
-stage: seedling
+stage: budding
 sidebar:
   order: 4
 ---

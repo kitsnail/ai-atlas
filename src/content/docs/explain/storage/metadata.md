@@ -1,7 +1,7 @@
 ---
 title: 第 5 站 元数据与一致性
 description: open、stat、readdir 走名字服务，带宽走数据面；两条路径不在同一台机器上，所以磁盘不忙时作业照样排队。
-stage: seedling
+stage: budding
 sidebar:
   order: 5
 ---

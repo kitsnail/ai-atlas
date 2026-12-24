@@ -1,7 +1,7 @@
 ---
 title: 第 5 站 性能可移植性的对比口径
 description: 跨平台比较不能比峰值，要比各平台效率的调和平均；最差的平台定分数，一个平台跑不动就整体记零。
-stage: seedling
+stage: budding
 sidebar:
   order: 5
 ---

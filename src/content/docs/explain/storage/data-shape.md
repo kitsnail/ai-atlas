@@ -1,7 +1,7 @@
 ---
 title: 第 1 站 数据形态与预处理
 description: 有效字节不等于落盘字节。分片大小与文件数在预处理时定死，之后每个 epoch 都在还这笔账。
-stage: seedling
+stage: budding
 sidebar:
   order: 1
 ---

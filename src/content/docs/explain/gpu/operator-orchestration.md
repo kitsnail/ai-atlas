@@ -1,7 +1,7 @@
 ---
 title: 专题：GPU Operator 管了哪几层组件
 description: GPU Operator 替你把驱动、工具包、设备插件等组件以 Pod 铺到每台 GPU 节点；驱动一碰宿主机，责任就回到你这边。
-stage: seedling
+stage: budding
 sidebar:
   order: 9
 ---

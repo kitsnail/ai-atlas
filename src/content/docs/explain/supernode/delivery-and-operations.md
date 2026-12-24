@@ -1,7 +1,7 @@
 ---
 title: 第 5 站 交付与运维
 description: 交付单位是一个柜，故障单位是一个托盘，控制面单位是一个域；三个单位对不齐，运维的麻烦都从这里来。
-stage: seedling
+stage: budding
 sidebar:
   order: 5
 ---

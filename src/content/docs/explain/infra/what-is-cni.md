@@ -1,7 +1,7 @@
 ---
 title: CNI 与网络命名空间：Pod 的网卡是谁装进去的
 description: 网卡不是 kubelet 装的：1.24 之后由容器运行时建 netns、按节点上的 CNI 配置调用插件，把设备搬进去。
-stage: seedling
+stage: budding
 sidebar:
   order: 9
 ---

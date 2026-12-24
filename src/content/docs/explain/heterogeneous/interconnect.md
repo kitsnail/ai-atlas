@@ -1,7 +1,7 @@
 ---
 title: 第 3 站 卡间互联与多机扩展
 description: 机内走私有互联、跨机走网络；通信不随卡数摊薄，第二台机器从扩展效率掉下线性那一步开始不划算。
-stage: seedling
+stage: budding
 sidebar:
   order: 3
 ---

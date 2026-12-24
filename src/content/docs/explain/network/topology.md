@@ -1,7 +1,7 @@
 ---
 title: 第 3 站 拓扑
 description: 超订比把跨 pod 带宽按比例摊薄，每卡可用等于单卡线速除超订比；rail 把同号网卡连成一条平面，省掉 spine 那一跳。
-stage: seedling
+stage: budding
 sidebar:
   order: 3
 ---

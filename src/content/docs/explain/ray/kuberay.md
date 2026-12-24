@@ -1,7 +1,7 @@
 ---
 title: 第 5 站 KubeRay：节点变 Pod，三张 CRD 管三种生命周期
 description: KubeRay 把每个 Ray 节点变成一个 Pod；RayCluster 管集群，RayJob 管一次性作业，RayService 管长期在线服务的升级。
-stage: seedling
+stage: budding
 sidebar:
   order: 5
 ---

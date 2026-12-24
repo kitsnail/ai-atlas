@@ -1,7 +1,7 @@
 ---
 title: GPU 体系结构怎么读：三个数，一条边界
 description: GPU 只有三个数——算力、带宽、容量——加一条功耗与可靠性边界；六个站都是这四个约束下的取舍。
-stage: seedling
+stage: budding
 sidebar:
   order: 0
 ---

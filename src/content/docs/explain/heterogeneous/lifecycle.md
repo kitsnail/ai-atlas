@@ -1,7 +1,7 @@
 ---
 title: 第 6 站 驱动、编译器、框架的版本窗口
 description: 驱动、运行时、框架各有版本号，共享一段窗口；先升其中任何一个，都会把另一个挤出窗口。
-stage: seedling
+stage: budding
 sidebar:
   order: 6
 ---

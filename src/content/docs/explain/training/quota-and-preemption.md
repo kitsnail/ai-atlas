@@ -1,7 +1,7 @@
 ---
 title: 专题：共享配额借用与抢占怎么定谁让位
 description: 份额记在队列层才能互借与回收；Kueue 抢占会把作业重新挂起并自动放回队列，排障需先区分队列配额层与节点调度层两类信号。
-stage: seedling
+stage: budding
 sidebar:
   order: 8
 ---

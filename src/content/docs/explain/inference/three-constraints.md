@@ -1,7 +1,7 @@
 ---
 title: 第 1 站 三个矛盾的物理来源
 description: 预填充吃算力，解码吃带宽；两者不对称，显存、带宽、延迟三个矛盾都从这里长出来。
-stage: seedling
+stage: budding
 sidebar:
   order: 1
 ---

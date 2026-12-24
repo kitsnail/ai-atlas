@@ -1,7 +1,7 @@
 ---
 title: 专题：Pod 网络性能基准怎么比才不失真
 description: 一个性能数字要单位、取值口径与测量配置三样都对上，才能和另一个数字并列；少一样，只能各自引用。
-stage: seedling
+stage: budding
 sidebar:
   order: 7
 ---

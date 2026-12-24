@@ -1,7 +1,7 @@
 ---
 title: 第 2 站 并行与显存
 description: 训练状态前三份按参数量算 16 字节、激活按 batch 算；7B 要 112 GB，切开是唯一出路，代价是通信。
-stage: seedling
+stage: budding
 sidebar:
   order: 2
 ---

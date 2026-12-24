@@ -1,7 +1,7 @@
 ---
 title: AI 存储与数据供给怎么读：一张地图，六个站
 description: GPU 饿死很少因为算力不够。存储只回答三个问题——每 GB 多少钱、每秒能读多少、元数据扛不扛得住几万客户端；六个站按这三问排。
-stage: seedling
+stage: budding
 sidebar:
   order: 0
 ---

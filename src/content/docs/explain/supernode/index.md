@@ -1,7 +1,7 @@
 ---
 title: 超节点怎么读：一张地图，五个站
 description: 超节点把网络问题换成了物理距离问题：域内每扩一倍，铜缆长度和功率密度各撞一次上限。五个站，一条读法。
-stage: seedling
+stage: budding
 sidebar:
   order: 0
 ---

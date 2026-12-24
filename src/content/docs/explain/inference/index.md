@@ -1,7 +1,7 @@
 ---
 title: AI 推理集群怎么读：一张地图，六个站
 description: 推理集群只有三个矛盾——装不下、喂不饱、等不起。一张地图给出六个阅读站点和顺序。
-stage: seedling
+stage: budding
 sidebar:
   order: 0
 ---

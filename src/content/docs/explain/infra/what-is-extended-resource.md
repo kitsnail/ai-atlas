@@ -1,7 +1,7 @@
 ---
 title: 扩展资源与 device plugin：硬件怎么变成可调度的数字
 description: 设备插件把 GPU、网卡这类硬件上报成节点上的扩展资源；Pod 拿到的是设备地址，再由网络插件变成网口。
-stage: seedling
+stage: budding
 sidebar:
   order: 1
 ---

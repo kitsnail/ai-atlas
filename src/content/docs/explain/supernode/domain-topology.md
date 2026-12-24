@@ -1,7 +1,7 @@
 ---
 title: 第 3 站 域内拓扑
 description: 拓扑不改 all-reduce 的通信量，每 rank 都是 2(N−1)/N 份；它只决定这些字节能不能跑满——单层一跳，两层两跳。
-stage: seedling
+stage: budding
 sidebar:
   order: 3
 ---

@@ -1,7 +1,7 @@
 ---
 title: 第 5 站 稳定性与容错
 description: 千卡跑三周必然坏几次，故障是算术不是运气；静默数据损坏比掉卡更危险，因为它不报错。
-stage: seedling
+stage: budding
 sidebar:
   order: 5
 ---

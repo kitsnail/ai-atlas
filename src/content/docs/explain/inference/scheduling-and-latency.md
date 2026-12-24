@@ -1,7 +1,7 @@
 ---
 title: 第 4 站 调度与延迟
 description: TTFT 是排队加预填充，TPOT 是每步解码加批内竞争。把两个数分开测，才知道该调什么。
-stage: seedling
+stage: budding
 sidebar:
   order: 4
 ---

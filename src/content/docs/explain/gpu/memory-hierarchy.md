@@ -1,7 +1,7 @@
 ---
 title: 第 3 站 内存层次
 description: 容量与带宽是两个数；寄存器到 HBM 四级越远越大越慢，算术强度决定 kernel 落在斜线还是屋顶。
-stage: seedling
+stage: budding
 sidebar:
   order: 3
 ---

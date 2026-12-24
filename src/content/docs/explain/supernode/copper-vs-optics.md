@@ -1,7 +1,7 @@
 ---
 title: 第 2 站 铜与光的长度税
 description: 域内留铜是因为无源、短、便宜：符号率每翻一倍，同预算下可用长度只剩七成；越过柜门就得插模块，代价换成功耗与延迟。
-stage: seedling
+stage: budding
 sidebar:
   order: 2
 ---

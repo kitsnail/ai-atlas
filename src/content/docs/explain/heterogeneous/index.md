@@ -1,7 +1,7 @@
 ---
 title: 异构算力怎么读：一张地图，六个站
 description: 异构算力的成本不在峰值，而在算子覆盖、卡间互联、框架适配三处回落；要比的是性能可移植性。
-stage: seedling
+stage: budding
 sidebar:
   order: 0
 ---

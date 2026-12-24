@@ -1,7 +1,7 @@
 ---
 title: 容器设备接口是什么：运行时怎样把一个设备名变成容器里的东西
 description: 设备名本身打不开任何东西；容器设备接口（CDI）让运行时按名查一份描述文件，把节点、挂载与环境变量合进容器配置。
-stage: seedling
+stage: budding
 sidebar:
   order: 3
 ---
