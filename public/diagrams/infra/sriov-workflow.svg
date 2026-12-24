@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 380" role="img" aria-labelledby="sriov-title sriov-desc">
+<title id="sriov-title">SR-IOV 在 Kubernetes 上的配置流与 Pod 汇合</title>
+<desc id="sriov-desc">上路 SriovNetworkNodePolicy 经 operator 分发给 config daemon 切出 VF 并由 device plugin 上报 allocatable；中路 SriovNetwork 经 operator 生成 NAD；下路 Pod 经调度器与 kubelet 分配 VF，再由 Multus 与 sriov CNI 读取 NAD 将 VF 移入 Pod。</desc>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M1 1.5L8.5 5L1 8.5Z" fill="#7a878d"/>
+  </marker>
+  <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M1 1.5L8.5 5L1 8.5Z" fill="#2878b5"/>
+  </marker>
+  <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M1 1.5L8.5 5L1 8.5Z" fill="#c47a16"/>
+  </marker>
+</defs>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:11.5px}
+.lane{font-size:11.5px;font-weight:700}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.6}
+.b2{fill:#fef8ef;stroke:#c47a16;stroke-width:1.6}
+.b3{fill:#f7f3fc;stroke:#7b55a5;stroke-width:1.6}
+.t1{fill:#2878b5;font-size:12.5px;font-weight:700}
+.t2{fill:#c47a16;font-size:12.5px;font-weight:700}
+.t3{fill:#7b55a5;font-size:12.5px;font-weight:700}
+.m{text-anchor:middle}
+.e{fill:none;stroke:#7a878d;stroke-width:1.5}
+.e1{fill:none;stroke:#2878b5;stroke-width:1.5;stroke-dasharray:5 3}
+.e2{fill:none;stroke:#c47a16;stroke-width:1.5;stroke-dasharray:5 3}
+@media(prefers-color-scheme:dark){
+  .h{fill:#eef2f3}.s{fill:#a8b6bc}
+  .b1{fill:#1b2a35;stroke:#5aa3d8}.t1{fill:#5aa3d8}.e1{stroke:#5aa3d8}
+  .b2{fill:#2e2418;stroke:#e09a3e}.t2{fill:#e09a3e}.e2{stroke:#e09a3e}
+  .b3{fill:#261e30;stroke:#a882d6}.t3{fill:#a882d6}
+  .e{stroke:#8c9aa0}
+}
+</style>
+<text class="h" x="24" y="28">SR-IOV 两条配置流与 Pod 挂载汇合</text>
+<text class="s" x="24" y="47">节点切卡报数与网络定义各自下发，最终在 Pod 调度与建网阶段汇合</text>
+
+<!-- 上路：节点切卡与报数 -->
+<text class="lane t1" x="24" y="73">上路：节点切卡与报数</text>
+<rect class="b1" x="24" y="84" width="186" height="54" rx="6"/>
+<text class="t1 m" x="117" y="106">SriovNetworkNodePolicy</text>
+<text class="s m" x="117" y="125">选卡规则与 VF 数量</text>
+<line class="e" x1="210" y1="111" x2="246" y2="111" marker-end="url(#arr)"/>
+<rect class="b1" x="250" y="84" width="116" height="54" rx="6"/>
+<text class="t1 m" x="308" y="106">operator</text>
+<text class="s m" x="308" y="125">下发节点状态</text>
+<path class="e" d="M366 99 H390 V92 H410" marker-end="url(#arr)"/>
+<path class="e" d="M366 123 H390 V150 H410" marker-end="url(#arr)"/>
+<rect class="b1" x="414" y="68" width="184" height="48" rx="6"/>
+<text class="t1 m" x="506" y="88">config daemon</text>
+<text class="s m" x="506" y="106">写 sriov_numvfs 建 VF</text>
+<rect class="b1" x="414" y="126" width="184" height="48" rx="6"/>
+<text class="t1 m" x="506" y="146">device plugin</text>
+<text class="s m" x="506" y="164">上报节点 allocatable</text>
+
+<!-- 中路：网络定义 -->
+<text class="lane t2" x="24" y="196">中路：网络定义</text>
+<rect class="b2" x="24" y="206" width="186" height="52" rx="6"/>
+<text class="t2 m" x="117" y="227">SriovNetwork</text>
+<text class="s m" x="117" y="245">关联资源名与网络参数</text>
+<line class="e" x1="210" y1="232" x2="246" y2="232" marker-end="url(#arr)"/>
+<rect class="b2" x="250" y="206" width="116" height="52" rx="6"/>
+<text class="t2 m" x="308" y="227">operator</text>
+<text class="s m" x="308" y="245">生成网络对象</text>
+<line class="e" x1="366" y1="232" x2="546" y2="232" marker-end="url(#arr)"/>
+<rect class="b2" x="550" y="206" width="246" height="52" rx="6"/>
+<text class="t2 m" x="673" y="227">NetworkAttachmentDefinition</text>
+<text class="s m" x="673" y="245">NAD（指定 sriov CNI 与配置）</text>
+
+<!-- 下路：工作负载汇合 -->
+<text class="lane t3" x="24" y="286">下路：工作负载汇合</text>
+<rect class="b3" x="24" y="296" width="210" height="60" rx="6"/>
+<text class="t3 m" x="129" y="320">Pod</text>
+<text class="s m" x="129" y="340">扩展资源 + networks 注解</text>
+<line class="e" x1="234" y1="326" x2="270" y2="326" marker-end="url(#arr)"/>
+<rect class="b3" x="274" y="296" width="236" height="60" rx="6"/>
+<text class="t3 m" x="392" y="320">调度器 &amp; kubelet</text>
+<text class="s m" x="392" y="340">消费 allocatable 分配 VF PCI 地址</text>
+<line class="e" x1="510" y1="326" x2="546" y2="326" marker-end="url(#arr)"/>
+<rect class="b3" x="550" y="296" width="246" height="60" rx="6"/>
+<text class="t3 m" x="673" y="320">Multus + sriov CNI</text>
+<text class="s m" x="673" y="340">读取 NAD 将 VF 移入 Pod</text>
+
+<!-- 跨路汇合连线 -->
+<line class="e1" x1="460" y1="174" x2="460" y2="292" marker-end="url(#arr1)"/>
+<text class="s" x="467" y="200">allocatable</text>
+<line class="e2" x1="673" y1="258" x2="673" y2="292" marker-end="url(#arr2)"/>
+<text class="s" x="681" y="280">读取 NAD</text>
+</svg>

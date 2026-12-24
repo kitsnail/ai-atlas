@@ -12,14 +12,10 @@ stage: seedling
 lspci -nn | grep -i ethernet
 ```
 
-图 1 看的是三者的关系：PF 和 VF 在总线上是三个独立地址，不是一个套一个。
-
-```text
- PCI 总线上的三个功能（地址为示例）
-   PF   0000:18:00.0  管理整卡，驱动 ice
-   VF0  0000:18:00.1  自己的 BDF、配置空间、MMIO
-   VF1  0000:18:00.2  同上
-```
+<figure class="atlas-figure">
+  <img src="/diagrams/infra/sriov-pf-vf.svg" alt="同一张物理网卡在 PCIe 总线上并列呈现 PF 0000:18:00.0（驱动 ice）以及 VF0 0000:18:00.1、VF1 0000:18:00.2，各自具备独立 BDF、配置空间与 MMIO，按绑定驱动分别走向内核网口 iavf 或用户态 vfio-pci。" />
+  <figcaption>图 1　PF 与 VF 在 PCIe 总线上并列呈现，用法由绑定驱动决定（BDF 为示例）。</figcaption>
+</figure>
 
 所谓"启用"，就是让 PF 按给定数量把 VF 建出来。前置条件有三条：内核编进了 `CONFIG_PCI_IOV`（SR-IOV 的编译选项）；PF 已绑定一个提供 `sriov_configure` 回调的驱动（内核靠它按数量建 VF，没有则写入直接报 ENOENT）；写入值不超过卡的上限。两个文件都在 PF 的 `device` 目录下：`sriov_totalvfs` 只读，`sriov_numvfs` 可读可写，读出来就是当前数量；写 `sriov_numvfs` 即启用或改数量，VF 出现或消失，不用重启机器。建出来的 VF 会在同一个目录下多出 `virtfn*` 链接，数量对不上时先看这里的链接是否齐全。改数量时内核要求当前值为 0，所以是两步：先写 0，再写目标值；不先归零返回 EBUSY，超过上限返回 `ERANGE`，写入与当前值相同则什么也不发生。
 
@@ -27,7 +23,7 @@ lspci -nn | grep -i ethernet
 
 ```bash
 cat /sys/class/net/<PF名>/device/sriov_totalvfs
-echo 0 > /sys/class/net/<PF名>/device/sriov_numvfs   # 已经开过 VF 时先归零
+echo 0 > /sys/class/net/<PF名>/device/sriov_numvfs
 echo 2 > /sys/class/net/<PF名>/device/sriov_numvfs
 ls -l /sys/class/net/<PF名>/device/virtfn*
 ```

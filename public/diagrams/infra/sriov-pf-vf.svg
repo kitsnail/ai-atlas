@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 290" role="img" aria-labelledby="sriov-title sriov-desc">
+<title id="sriov-title">SR-IOV 物理网卡在 PCIe 总线上的 PF 与 VF</title>
+<desc id="sriov-desc">同一张物理网卡在 PCIe 总线上并列呈现三个独立功能：PF 0000:18:00.0 负责管理整卡与 sriov_numvfs，绑定驱动 ice；VF0 0000:18:00.1 与 VF1 0000:18:00.2 各自拥有独立 BDF、配置空间与 MMIO，按绑定驱动分别走向内核网口 iavf 或用户态 vfio-pci。</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:15px;font-weight:700}
+.s{fill:#526069;font-size:11.5px}
+.m{text-anchor:middle}
+.nic{fill:#f7f9fa;stroke:#b0bec5;stroke-width:1.4;stroke-dasharray:5 4}
+.bus{stroke:#7a878d;stroke-width:2}
+.lnk{stroke:#7a878d;stroke-width:1.5;fill:none}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.pf{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.dst{fill:#f4f7f5;stroke:#5f8d75;stroke-width:1.4}
+.t1{fill:#2878b5;font-size:13px;font-weight:700}
+.t2{fill:#263238;font-size:13px;font-weight:700}
+.t3{fill:#2f684e;font-size:12px;font-weight:700}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+@media(prefers-color-scheme:dark){
+  .h,.t2{fill:#eef2f3}
+  .s{fill:#a8b6bc}
+  .nic{fill:#191e20;stroke:#536168}
+  .bus,.lnk{stroke:#8899a2}
+  .box{fill:#202526;stroke:#536168}
+  .pf{fill:#1b2a35;stroke:#5aa3d8}
+  .dst{fill:#1b2822;stroke:#5f9e7f}
+  .t1{fill:#6bb4e8}
+  .t3{fill:#7fc4a1}
+}
+</style>
+<text class="h" x="24" y="28">同一张物理网卡在 PCIe 总线上的三个独立功能</text>
+<text class="s" x="24" y="46">BDF 为示例；PF 与 VF 并列挂在总线上，不是嵌套关系</text>
+
+<line class="bus" x1="24" y1="68" x2="716" y2="68"/>
+<text class="s" x="24" y="63">PCIe 总线</text>
+<line class="lnk" x1="136" y1="68" x2="136" y2="96"/>
+<line class="lnk" x1="370" y1="68" x2="370" y2="96"/>
+<line class="lnk" x1="604" y1="68" x2="604" y2="96"/>
+
+<rect class="nic" x="20" y="84" width="700" height="106" rx="8"/>
+<text class="s" x="628" y="182">同一张物理网卡</text>
+
+<rect class="pf" x="34" y="96" width="204" height="74" rx="6"/>
+<text class="t1 m" x="136" y="118">PF  <tspan class="mono">0000:18:00.0</tspan></text>
+<text class="s m" x="136" y="138">管理整卡 · sriov_numvfs</text>
+<text class="s m" x="136" y="156">驱动：ice</text>
+
+<rect class="box" x="268" y="96" width="204" height="74" rx="6"/>
+<text class="t2 m" x="370" y="118">VF0  <tspan class="mono">0000:18:00.1</tspan></text>
+<text class="s m" x="370" y="138">独立 BDF · 配置空间 · MMIO</text>
+<text class="s m" x="370" y="156">按绑定驱动决定用法</text>
+
+<rect class="box" x="502" y="96" width="204" height="74" rx="6"/>
+<text class="t2 m" x="604" y="118">VF1  <tspan class="mono">0000:18:00.2</tspan></text>
+<text class="s m" x="604" y="138">独立 BDF · 配置空间 · MMIO</text>
+<text class="s m" x="604" y="156">按绑定驱动决定用法</text>
+
+<line class="lnk" x1="370" y1="170" x2="370" y2="214"/>
+<line class="lnk" x1="604" y1="170" x2="604" y2="214"/>
+
+<rect class="dst" x="268" y="214" width="204" height="54" rx="6"/>
+<text class="t3 m" x="370" y="236">内核网口 · 驱动 iavf</text>
+<text class="s m" x="370" y="255">常规 socket / CNI 移入 Pod</text>
+
+<rect class="dst" x="502" y="214" width="204" height="54" rx="6"/>
+<text class="t3 m" x="604" y="236">用户态 · 驱动 vfio-pci</text>
+<text class="s m" x="604" y="255">DPDK 或整机直通虚拟机</text>
+
+<text class="s" x="34" y="236">PF 通过写 sriov_numvfs</text>
+<text class="s" x="34" y="255">按数量创建或销毁 VF</text>
+</svg>
