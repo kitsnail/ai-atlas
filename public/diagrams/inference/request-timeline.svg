@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 260" role="img" aria-labelledby="rt-title rt-desc">
 <title id="rt-title">一次推理请求的时间线</title>
-<desc id="rt-desc">请求依次经过提交、排队、预填充、首字产出、解码步 1 到 N 与结束；下方括弧标出 TTFT 与 TPOT。</desc>
+<desc id="rt-desc">请求依次经过提交、排队、预填充、首字产出、解码步 1 到 N 与结束；下方括弧标出 TTFT、请求级平均 TPOT 与步间瞬时 ITL。</desc>
 <style>
 text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
 .h{fill:#263238;font-size:16px;font-weight:700}
@@ -49,6 +49,6 @@ text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
 <text class="t1 m" x="220" y="200">TTFT = t_queue + t_prefill</text>
 <text class="s m" x="220" y="220">从提交到首字产出</text>
 <path class="br2" d="M414 156v16h320v-16M574 172v8"/>
-<text class="t3 m" x="574" y="200">TPOT = 相邻输出 token 间隔</text>
-<text class="s m" x="574" y="220">输出阶段每步解码间隔</text>
+<text class="t3 m" x="574" y="200">TPOT = (T_end − T_first) / (N − 1)</text>
+<text class="s m" x="574" y="220">请求级平均；相邻两步瞬时间隔为 ITL</text>
 </svg>

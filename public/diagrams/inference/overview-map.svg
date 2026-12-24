@@ -74,7 +74,7 @@
     <text x="782" y="324" class="station-number">4</text>
     <text x="810" y="330" class="station-title">调度与延迟</text>
     <text x="770" y="366" class="station-detail">首字要排队，出字被长请求打断</text>
-    <text x="770" y="392" class="station-detail">抢占 · PD 分离 · 扩缩容与限流</text>
+    <text x="770" y="392" class="station-detail">抢占 · PD 分离 · 限流</text>
     <text x="770" y="416" class="station-detail">隔离 TTFT 与 TPOT 的互相拖累</text>
   </g>
 

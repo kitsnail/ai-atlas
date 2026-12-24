@@ -28,4 +28,11 @@ sidebar:
 | 5 | [稳定性与容错](/explain/training/fault-tolerance/) | 千卡跑三周必然坏几次；三类故障怎么区分 |
 | 6 | [平台与调度](/explain/training/platform-and-scheduling/) | 作业为什么排不上、起不来、起来了跑不满 |
 
+延伸专题（按需深入）：
+
+| 专题 | 读完能说清 |
+| --- | --- |
+| [成组调度与队列](/explain/training/gang-scheduling-and-queues/) | 同起同落怎么避免死锁，队列准入怎么排 |
+| [配额与抢占](/explain/training/quota-and-preemption/) | 多租户配额怎么分，高优作业怎么抢占 |
+
 按顺序读，30–40 分钟。从零跑起一个多机作业，走[附录路线 A](/explain/training/appendix/)；只关心「作业跑不满」直接走路线 B，只关心「作业老是挂」走路线 C。推理集群那张地图见 [AI 推理集群怎么读](/explain/inference/)——同一块 GPU，两种读法。

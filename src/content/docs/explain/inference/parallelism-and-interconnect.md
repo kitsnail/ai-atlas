@@ -1,6 +1,6 @@
 ---
 title: 第 5 站 并行与互联
-description: 张量并行每层都要 all-reduce，只在 NVLink 域内划算；跨机切模型靠流水线并行，代价是流水线气泡。
+description: 张量并行每层要做 2 次 all-reduce，只在 NVLink 域内划算；跨机切模型靠流水线并行，代价是流水线气泡。
 stage: seedling
 sidebar:
   order: 5
@@ -13,7 +13,7 @@ sidebar:
   <figcaption>图 1　张量并行（TP）与流水线并行（PP）的切分边界与通信位置对比。</figcaption>
 </figure>
 
-**三件必须记住的事。** 一是张量并行（Tensor Parallelism，TP）切单层矩阵：一张卡只算半个矩阵，两边必须把部分和加齐才能进下一层，所以每层一次 all-reduce。一层只占整个模型 L 分之一的活，这段等待摊不进计算里，L 层就是 L 次串行的往返。于是它必须待在 NVLink/NVSwitch 域内——一张 HGX 机器正好 8 卡、NVSwitch 把 8 卡连成一片，所以甜点是单机 8 卡，不是 4 也不是 16。出域要过网卡，差距在同一口径下算：H100 的 NVLink 4 标称 900 GB/s 是双向，折成单向 450 GB/s；一张 NDR 网卡 400 Gb/s 折成 50 GB/s 单向；450 除以 50 是 9 倍，交换机的往返延迟还没算进去。二是流水线并行（Pipeline Parallelism，PP）按层切到多机，只在段与段之间的 P−1 个边界各传一次激活，每 token 也就 P−1 次，和 TP 的 L 次不是一个量级；但后段要等前段，填充和排空期间有 GPU 空转，空转占比约是「段数减一」除以「micro-batch 数加段数减一」，所以 micro-batch 越多气泡越小，代价是同时在飞的激活都占显存，占用反而越高。三是切法由拓扑决定，不由参数量决定：世界大小等于 TP 乘 PP（专家并行视实现），目标是让最频繁的通信留在最快的链路上，TP 走 NVLink，PP 走网络，顺序不能反。专家并行（Expert Parallelism，EP）用于混合专家（Mixture of Experts，MoE）模型，它的问题不是通信量，是负载不均——每个 token 只路由到少数几个专家，忙的专家排队、闲的干等，最慢的那个专家决定整批的速度。
+**三件必须记住的事。** 一是张量并行（Tensor Parallelism，TP）切单层矩阵：标准 Transformer 每层含 Attention 与 FFN 两个子层，Megatron 风格 TP 在每个子层末尾都要把部分和加齐再往下走，因此每生成一个 token，每层做 2 次 all-reduce，L 层共做 2L 次串行往返（32 层即 64 次，80 层即 160 次）。这段等待摊不进计算里，于是它必须待在 NVLink/NVSwitch 域内——一张 HGX 机器正好 8 卡、NVSwitch 把 8 卡连成一片，所以甜点是单机 8 卡，不是 4 也不是 16。出域要过网卡，差距在同一口径下算：H100 的 NVLink 4 标称 900 GB/s 是双向，折成单向 450 GB/s；一张 NDR 网卡 400 Gb/s 折成 50 GB/s 单向；450 除以 50 是 9 倍，交换机的往返延迟还没算进去。二是流水线并行（Pipeline Parallelism，PP）按层切到多机，只在段与段之间的 P−1 个边界各传一次激活，每 token 也就 P−1 次，和 TP 的 2L 次不是一个量级；但后段要等前段，填充和排空期间有 GPU 空转，空转占比约是「段数减一」除以「micro-batch 数加段数减一」，所以 micro-batch 越多气泡越小，代价是同时在飞的激活都占显存，占用反而越高。三是切法由拓扑决定，不由参数量决定：世界大小等于 TP 乘 PP（专家并行视实现），目标是让最频繁的通信留在最快的链路上，TP 走 NVLink，PP 走网络，顺序不能反。专家并行（Expert Parallelism，EP）用于混合专家（Mixture of Experts，MoE）模型，它的问题不是通信量，是负载不均——每个 token 只路由到少数几个专家，忙的专家排队、闲的干等，最慢的那个专家决定整批的速度。
 
 切法落没落到快链路上，看一眼就知道：
 
@@ -31,6 +31,6 @@ nvidia-smi topo -m
 
 **延伸阅读。**
 
-- [vLLM 文档：Distributed Inference](https://docs.vllm.ai/en/latest/) —— TP、PP、EP 各切什么、通信模式是什么；选切法前先看它。
+- [vLLM 文档：Distributed Inference](https://docs.vllm.ai/en/stable/serving/distributed_serving.html) —— TP、PP、EP 各切什么、通信模式是什么；选切法前先看它。
 - [nccl-tests](https://github.com/NVIDIA/nccl-tests) —— bus bandwidth 与 algbw 的定义；判断通信是否成为瓶颈时拿它对照。
 - [NVIDIA NVLink/NVSwitch](https://www.nvidia.com/en-us/data-center/nvlink/) —— 拓扑图与带宽数字；想弄清 TP 为什么止步 8 卡，看图就够。

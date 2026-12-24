@@ -1,42 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 360" role="img" aria-labelledby="gang-title gang-desc">
-<title id="gang-title">三处扣子的空间位置</title>
-<desc id="gang-desc">作业从左到右提交到运行，「一起」的判断可以落在绑定、准入、对象字段三处之一，失败后分别去看 Pod 事件、Workload 条件、PodGroup 状态；队列与配额排在后面。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 340" role="img" aria-labelledby="gang-title gang-desc">
+<title id="gang-title">成组调度与队列准入的两道门</title>
+<desc id="gang-desc">作业提交后先经上游队列配额准入（Kueue Workload，解除 suspend），再经下游节点成组绑定（Volcano / PodGroup minMember），凑齐后整组 Pod 同时运行。</desc>
 <style>
 text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
 .h{fill:#263238;font-size:16px;font-weight:700}
 .s{fill:#526069;font-size:12px}
 .box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
 .b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.b2{fill:#eefaf4;stroke:#1f8a5b;stroke-width:1.8}
 .t1{fill:#2878b5;font-size:13px;font-weight:700}
+.t2{fill:#1f8a5b;font-size:13px;font-weight:700}
+.ar{stroke:#526069;stroke-width:1.6;fill:none}
 .m{text-anchor:middle}
-@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}.t1{fill:#5aa3d8}}
+@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35;stroke:#5aa3d8}.b2{fill:#162b22;stroke:#47b881}.t1{fill:#5aa3d8}.t2{fill:#47b881}.ar{stroke:#8d9ca3}}
 </style>
-<rect x="30" y="92" width="510" height="64" class="box"/>
-<rect x="560" y="92" width="140" height="64" class="box"/>
-<rect x="44" y="106" width="150" height="36" class="b1"/>
-<rect x="214" y="106" width="150" height="36" class="b1"/>
-<rect x="384" y="106" width="150" height="36" class="b1"/>
-<rect x="44" y="184" width="150" height="86" class="box"/>
-<rect x="214" y="184" width="150" height="86" class="box"/>
-<rect x="384" y="184" width="150" height="86" class="box"/>
-<text x="364" y="36" class="h m">三处扣子在哪一层判断「一起」</text>
-<text x="364" y="60" class="s m">作业从提交到运行，自左向右</text>
-<text x="119" y="129" class="t1 m">① 物料绑定</text>
-<text x="289" y="129" class="t1 m">② 准入</text>
-<text x="459" y="129" class="t1 m">③ 对象字段</text>
-<text x="630" y="122" class="s m">队列与配额，</text>
-<text x="630" y="146" class="s m">排在后面</text>
-<line x1="119" y1="142" x2="119" y2="184" stroke="#2878b5" stroke-width="1.5"/>
-<line x1="289" y1="142" x2="289" y2="184" stroke="#2878b5" stroke-width="1.5"/>
-<line x1="459" y1="142" x2="459" y2="184" stroke="#2878b5" stroke-width="1.5"/>
-<text x="119" y="206" class="s m">去看 Pod 事件</text>
-<text x="119" y="228" class="s m">凑不齐，停在 Pending</text>
-<text x="119" y="250" class="s m">minCount</text>
-<text x="289" y="206" class="s m">去看 Workload 条件</text>
-<text x="289" y="228" class="s m">Pod 尚未创建</text>
-<text x="289" y="250" class="s m">podSets</text>
-<text x="459" y="206" class="s m">去看 PodGroup 状态</text>
-<text x="459" y="228" class="s m">成员都没被调度</text>
-<text x="459" y="250" class="s m">minMember</text>
-<text x="364" y="326" class="s m">三处都只解决「同时」，不管先后</text>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#526069"/>
+  </marker>
+</defs>
+<text x="364" y="34" class="h m">成组调度两道门：先队列准入，再节点绑定</text>
+<text x="364" y="56" class="s m">作业从提交到整组运行，自左向右</text>
+<rect x="20" y="92" width="102" height="58" rx="6" class="box"/>
+<text x="71" y="118" class="s m" font-weight="700">作业提交</text>
+<text x="71" y="136" class="s m">Job / PyTorchJob</text>
+<line x1="122" y1="121" x2="148" y2="121" class="ar" marker-end="url(#arr)"/>
+<rect x="150" y="84" width="184" height="74" rx="6" class="b1"/>
+<text x="242" y="108" class="t1 m">上游：队列配额准入</text>
+<text x="242" y="128" class="s m">Kueue ClusterQueue / Workload</text>
+<text x="242" y="146" class="s m">配额齐备 → suspend: false</text>
+<line x1="334" y1="121" x2="360" y2="121" class="ar" marker-end="url(#arr)"/>
+<rect x="362" y="84" width="196" height="74" rx="6" class="b1"/>
+<text x="460" y="108" class="t1 m">下游：调度绑定层</text>
+<text x="460" y="128" class="s m">Volcano / Coscheduling PodGroup</text>
+<text x="460" y="146" class="s m">按 minMember 整组选节点</text>
+<line x1="558" y1="121" x2="584" y2="121" class="ar" marker-end="url(#arr)"/>
+<rect x="586" y="92" width="122" height="58" rx="6" class="b2"/>
+<text x="647" y="118" class="t2 m">整组同时运行</text>
+<text x="647" y="136" class="s m">无半组占卡死锁</text>
+<line x1="242" y1="158" x2="242" y2="192" stroke="#2878b5" stroke-width="1.5"/>
+<rect x="150" y="192" width="184" height="86" rx="6" class="box"/>
+<text x="242" y="214" class="s m" font-weight="700">卡在这里怎么查</text>
+<text x="242" y="234" class="s m">Pod 尚未创建，看 Workload</text>
+<text x="242" y="252" class="s m">Admitted=False / 配额不足</text>
+<text x="242" y="270" class="s m">支持 podSets 与 minCount</text>
+<line x1="460" y1="158" x2="460" y2="192" stroke="#2878b5" stroke-width="1.5"/>
+<rect x="362" y="192" width="196" height="86" rx="6" class="box"/>
+<text x="460" y="214" class="s m" font-weight="700">卡在这里怎么查</text>
+<text x="460" y="234" class="s m">Pod 停在 Pending，看 PodGroup</text>
+<text x="460" y="252" class="s m">与调度事件，无半组绑定</text>
+<text x="460" y="270" class="s m">按 minMember 原子放行</text>
+<text x="364" y="316" class="s m">上游控配额与排队顺序，下游控节点物理成组绑定</text>
 </svg>

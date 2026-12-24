@@ -29,7 +29,6 @@
   </defs>
   <text x="550" y="36" class="title" text-anchor="middle">AI 训练集群：四个矛盾，六个站</text>
   <text x="550" y="62" class="subtitle" text-anchor="middle">从一次 step 的账本出发，展开四个核心矛盾，底部由平台与调度兜底</text>
-  <!-- station 1 -->
   <rect x="170" y="88" width="760" height="104" rx="18" class="center"/>
   <circle cx="206" cy="118" r="15" class="n1"/><text x="206" y="118" class="station-number">1</text>
   <text x="232" y="123" class="station-title">一次 step 的钱花在哪</text>
@@ -37,7 +36,6 @@
   <rect x="192" y="144" width="224" height="32" rx="10" class="chip"/><text x="304" y="165" class="chip-text" text-anchor="middle">6N FLOPs / token</text>
   <rect x="438" y="144" width="224" height="32" rx="10" class="chip"/><text x="550" y="165" class="chip-text" text-anchor="middle">16B 状态 / 参数</text>
   <rect x="684" y="144" width="224" height="32" rx="10" class="chip"/><text x="796" y="165" class="chip-text" text-anchor="middle">MFU 40% 是常态</text>
-  <!-- connectors: station 1 -> four contradictions -->
   <path class="link" d="M550,192 L550,222 M160,222 L940,222"/>
   <line class="link-arrow" x1="160" y1="222" x2="160" y2="250"/>
   <line class="link-arrow" x1="420" y1="222" x2="420" y2="250"/>
@@ -46,7 +44,7 @@
   <!-- station 2 -->
   <g>
     <rect x="42" y="252" width="236" height="220" rx="14" class="card"/>
-    <rect x="58" y="268" width="204" height="32" rx="10" class="chip"/><text x="160" y="289" class="chip-text" text-anchor="middle">装不下 · 显存三份账</text>
+    <rect x="58" y="268" width="204" height="32" rx="10" class="chip"/><text x="160" y="289" class="chip-text" text-anchor="middle">装不下 · 显存四份账</text>
     <circle cx="74" cy="332" r="15" class="n2"/><text x="74" y="332" class="station-number">2</text>
     <text x="100" y="337" class="station-title">并行与显存</text>
     <text x="58" y="374" class="station-detail">参数 · 梯度 · 优化器 · 激活</text>

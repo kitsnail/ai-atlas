@@ -37,7 +37,7 @@ sidebar:
 产出是一套故障处置顺序和一份 checkpoint 策略。
 
 1. **第 5 站**：先分三类故障——硬故障、慢节点、静默损坏，各要不同的证据。
-2. **第 6 站**：确认不是被抢占、也不是起不来。
+2. **第 6 站**：确认不是被抢占、也不是起不来——用 `kubectl describe workloads.kueue.x-k8s.io <作业名> -n <命名空间>` 核对准入与驱逐信号，细节见[成组调度与队列准入](/explain/training/gang-scheduling-and-queues/)和[共享配额借用与抢占](/explain/training/quota-and-preemption/)。
 3. **第 2 站**：恢复后 OOM，说明切法或 batch 没跟着世界大小调整。
 
 不看：第 3、4 站。通信和数据管线在恢复场景里排不上号。
@@ -77,4 +77,6 @@ sidebar:
 | 静默数据损坏 | 算错了却不报错，靠 loss 与校验和发现 | 5 |
 | checkpoint | 定期存下模型、优化器、数据位置和随机数状态 | 5 |
 | gang scheduling | 整组 Pod 一起起或一起不起，避免半组死锁 | 6 |
+| ClusterQueue / Cohort | Kueue 的集群队列与共享配额池，决定跨团队借用与抢占边界 | 6 |
+| PodGroup（minMember） | Volcano / Coscheduling 的成组对象，按最小成员数原子绑定节点 | 6 |
 | goodput | 有效训练时间占比，扣掉故障、恢复和等待 | 6 |

@@ -6,22 +6,22 @@ sidebar:
   order: 4
 ---
 
-**你在山腰的调度台。** 上一站说分摊会拉长等待，这一站把「慢」拆成两个能分别测量的数：首字延迟（Time To First Token，TTFT，从提交到第一个 token 出来）和每 token 延迟（Time Per Output Token，TPOT，输出阶段相邻两个 token 的间隔）。
+**你在山腰的调度台。** 上一站说分摊会拉长等待，这一站把「慢」拆成能分别测量的数：首字延迟（Time To First Token，TTFT，从提交到第一个 token 出来）、请求级平均每输出 token 耗时（Time Per Output Token，TPOT，即 `(T_end - T_first) / (N - 1)`）以及相邻两个输出 token 的步间瞬时间隔（Inter-Token Latency，ITL）。
 
 <figure class="atlas-figure">
-  <img src="/diagrams/inference/request-timeline.svg" alt="一次推理请求的时间线：提交后经排队与预填充产出首字（TTFT），随后进入解码步 1 到 N 直至结束（TPOT）" />
-  <figcaption>图 1　一次推理请求的时间线，拆出 TTFT 与 TPOT。</figcaption>
+  <img src="/diagrams/inference/request-timeline.svg" alt="一次推理请求的时间线：提交后经排队与预填充产出首字（TTFT），随后进入解码步 1 到 N 直至结束，标出请求级平均 TPOT 与步间瞬时 ITL" />
+  <figcaption>图 1　一次推理请求的时间线，拆出 TTFT、请求级平均 TPOT 与步间瞬时 ITL。</figcaption>
 </figure>
 
-**三件必须记住的事。** 一是 TTFT 由排队时间加预填充时间组成；排队时间约等于前面还积压多少 token 除以当前吞吐，所以首字慢先看积压量，而不是先看队列里有几个人——十个人各用一秒和一个用十秒，等的是同一个数；再看输入有多长，预填充随输入 token 数增长，两件事的修法完全不同。二是 TPOT 由每步解码时间加批内竞争组成；每步都要把权重读一遍，这笔读取由整批分摊，多进来一个请求只多读它自己那段 KV，所以批越大单步只是略长、不是成倍长，同一批里长短请求互相拖累也体现在这里。三是两个数必须分开测：只报平均延迟，等于把排队和模型速度混成一个数，任何优化都无法归因；线上至少要看 TTFT 和 TPOT 的 p50 与 p99。
+**三件必须记住的事。** 一是 TTFT 由排队时间加预填充时间组成；排队时间约等于前面还积压多少 token 除以当前吞吐，所以首字慢先看积压量，而不是先看队列里有几个人——十个人各用一秒和一个用十秒，等的是同一个数；再看输入有多长，预填充随输入 token 数增长，两件事的修法完全不同。二是 TPOT 与 ITL 要分清：TPOT 衡量整条请求的平均出字速度，ITL 衡量相邻两步的瞬时抖动——分块预填充插入长请求分块时，整条请求的 TPOT 可能变化不大，但单步 ITL 会出尖刺；在权重读取占主导的小批区间内，每步读一遍权重由整批分摊，多进来一个请求只多读它自己那段 KV，所以批越大单步只是略长、不是成倍长，同一批里长短请求互相拖累也体现在这里。三是这些数必须分开测：只报平均延迟，等于把排队和模型速度混成一个数，任何优化都无法归因；线上至少要看 TTFT、TPOT 与 ITL 的 p50 和 p99。
 
-两个数在引擎指标里是分开的（端口以实际部署为准）：
+引擎指标里它们各自独立（端口以实际部署为准）：
 
 ```bash
-curl -s localhost:8000/metrics | grep -E 'time_to_first_token|inter_token_latency'
+curl -s localhost:8000/metrics | grep -E 'time_to_first_token|time_per_output_token|inter_token_latency'
 ```
 
-看到两个直方图；`time_to_first_token` 对应 TTFT，`inter_token_latency` 对应 TPOT。TTFT 涨而 TPOT 稳，多半是排队；两个一起涨，才轮到查 KV 与带宽——预填充和解码读的是同一份显存，带宽一紧，两边一起慢。
+看到三个直方图：`vllm:time_to_first_token_seconds` 对应 TTFT，`vllm:time_per_output_token_seconds` 对应请求级 TPOT，`vllm:inter_token_latency_seconds` 对应步间 ITL。TTFT 涨而 TPOT/ITL 稳，多半是排队；一起涨，才轮到查 KV 与带宽——预填充和解码读的是同一份显存，带宽一紧，两边一起慢。
 
 **代价与征兆。** 抢占（preemption）在 KV 不够时把请求换出、稍后重算，保住新请求的 TTFT，代价是被抢占请求白算一遍，征兆是抢占计数上升、p99 出尖刺。预填充-解码分离（PD 分离）把两类负载放到不同实例、各按瓶颈扩容，代价是 KV 要在实例间传输、部署复杂度上升，征兆是 KV 传输成了新瓶颈、PD 比例怎么调都不对。限流保住服务等级目标（Service Level Objective，SLO），代价是拒绝或排队，征兆是 429 变多、排队时长上升。分块预填充把长预填充切碎，避免它整段堵住解码，代价是每步多一次调度，块切得太碎时开销可观。
 

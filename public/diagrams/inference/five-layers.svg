@@ -1,58 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" role="img" aria-labelledby="fl-title fl-desc">
-<title id="fl-title">用户请求穿过的五层推理平台架构</title>
-<desc id="fl-desc">自上而下展示用户请求经过网关与路由、调度与准入、推理引擎、GPU 硬件与业务可观测指标五层，以及每层的关注点与失败面。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 370" role="img" aria-labelledby="fl-title fl-desc">
+<title id="fl-title">推理平台分层架构：数据面、控制面与观测面</title>
+<desc id="fl-desc">左侧展示在线请求串行穿过的数据面管道（① 网关路由、③ 推理引擎、④ GPU 与节点）；右侧展示旁路控制面（② 调度与扩缩容）和旁路观测面（⑤ 端到端观测）及其失败面。</desc>
 <style>
 text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
 .h{fill:#263238;font-size:16px;font-weight:700}
 .s{fill:#526069;font-size:12px}
+.k{fill:#2878b5;font-size:12px;font-weight:700}
+.k2{fill:#3d7a64;font-size:12px;font-weight:700}
 .t1{fill:#2878b5;font-size:13px;font-weight:700}
-.note{fill:#a5650f;font-size:12px;font-weight:600}
+.t2{fill:#3d7a64;font-size:13px;font-weight:700}
+.note{fill:#a5650f;font-size:11.5px;font-weight:600}
+.plane{fill:#f4f9fd;stroke:#2878b5;stroke-width:1.4;stroke-dasharray:6 4}
+.side{fill:#f6faf8;stroke:#3d7a64;stroke-width:1.4;stroke-dasharray:6 4}
 .box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
-.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
-.chip{fill:#fef7ec;stroke:#e0c088;stroke-width:1.2}
-.ar{stroke:#8b989f;stroke-width:1.6;fill:none}
+.b1{fill:#fff;stroke:#2878b5;stroke-width:1.6}
+.chip{fill:#fef7ec;stroke:#e0c088;stroke-width:1.1}
+.ar{stroke:#2878b5;stroke-width:1.7;fill:none}
+.dar{stroke:#3d7a64;stroke-width:1.4;stroke-dasharray:4 3;fill:none}
 @media(prefers-color-scheme:dark){
-.h{fill:#eef2f3}
-.s{fill:#a8b6bc}
-.t1{fill:#5aa3d8}
-.note{fill:#d79a3c}
-.box{fill:#202526;stroke:#536168}
-.b1{fill:#1b2a35;stroke:#5aa3d8}
-.chip{fill:#2c2418;stroke:#7a5b2b}
-.ar{stroke:#6d7c83}
+.h{fill:#eef2f3}.s{fill:#a8b6bc}.k,.t1{fill:#5aa3d8}.k2,.t2{fill:#6cc29f}.note{fill:#d79a3c}
+.plane{fill:#16222c;stroke:#5aa3d8}.side{fill:#172621;stroke:#6cc29f}
+.box{fill:#202526;stroke:#536168}.b1{fill:#202526;stroke:#5aa3d8}
+.chip{fill:#2c2418;stroke:#7a5b2b}.ar{stroke:#5aa3d8}.dar{stroke:#6cc29f}
 }
 </style>
-<defs><marker id="fl-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b989f"/></marker></defs>
-<text class="h" x="28" y="30">一条用户请求穿过的五层</text>
-<text class="s" x="28" y="50">每层有独立的关注点与失败面，排查需按层取证，不能凭单层指标下结论。</text>
-<rect class="b1" x="28" y="68" width="704" height="48" rx="9"/>
-<text class="t1" x="44" y="97">① 网关与路由</text>
-<text class="s" x="196" y="97">选副本 · KV 感知路由（EPP）</text>
-<rect class="chip" x="524" y="78" width="194" height="28" rx="6"/>
-<text class="note" x="536" y="96">失败面：限流 429 / 路由降级</text>
-<path class="ar" marker-end="url(#fl-ar)" d="M106 116 L106 126"/>
-<rect class="box" x="28" y="128" width="704" height="48" rx="9"/>
-<text class="t1" x="44" y="157">② 调度与准入</text>
-<text class="s" x="196" y="157">GPU 配额 · 成组启动（gang scheduling）</text>
-<rect class="chip" x="524" y="138" width="194" height="28" rx="6"/>
-<text class="note" x="536" y="156">失败面：Pending 事件 / 配额拒</text>
-<path class="ar" marker-end="url(#fl-ar)" d="M106 176 L106 186"/>
-<rect class="box" x="28" y="188" width="704" height="48" rx="9"/>
-<text class="t1" x="44" y="217">③ 推理引擎</text>
-<text class="s" x="196" y="217">队列深度 · KV 使用率 · 连续批处理</text>
-<rect class="chip" x="524" y="198" width="194" height="28" rx="6"/>
-<text class="note" x="536" y="216">失败面：排队积压 / KV 打满</text>
-<path class="ar" marker-end="url(#fl-ar)" d="M106 236 L106 246"/>
-<rect class="box" x="28" y="248" width="704" height="48" rx="9"/>
-<text class="t1" x="44" y="277">④ GPU 硬件</text>
-<text class="s" x="196" y="277">算力 · 显存 · 互联链路（DCGM）</text>
-<rect class="chip" x="524" y="258" width="194" height="28" rx="6"/>
-<text class="note" x="536" y="276">失败面：显存溢出 / 链路错误</text>
-<path class="ar" marker-end="url(#fl-ar)" d="M106 296 L106 306"/>
-<rect class="box" x="28" y="308" width="704" height="48" rx="9"/>
-<text class="t1" x="44" y="337">⑤ 业务可观测指标</text>
-<text class="s" x="196" y="337">成功率 · 排队时长 · TTFT / TPOT 分位数</text>
-<rect class="chip" x="524" y="318" width="194" height="28" rx="6"/>
-<text class="note" x="536" y="336">失败面：尾延迟飙升 / 成功率跌</text>
-<text class="s" x="28" y="378">注：Pod Running 仅代表第 2 层通过，不代表模型就绪或已接入路由。</text>
+<defs>
+<marker id="fl-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2878b5"/></marker>
+<marker id="fl-dar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3d7a64"/></marker>
+</defs>
+<text class="h" x="24" y="28">推理平台五层：数据面管道与旁路控制 / 观测面</text>
+<text class="s" x="24" y="48">在线请求只穿行左侧数据面（①→③→④）；控制面供给实例，观测面旁路采集全链路信号。</text>
+<!-- Left: Data Plane -->
+<rect class="plane" x="24" y="64" width="424" height="272" rx="10"/>
+<text class="k" x="40" y="86">在线请求数据面（单次请求串行穿过）</text>
+<rect class="b1" x="40" y="98" width="392" height="62" rx="8"/>
+<text class="t1" x="54" y="120">① 网关路由</text>
+<text class="s" x="150" y="120">选副本 · KV 感知路由（EPP）</text>
+<rect class="chip" x="54" y="129" width="220" height="22" rx="5"/>
+<text class="note" x="64" y="144">失败面：限流 429 / 路由静默降级</text>
+<path class="ar" marker-end="url(#fl-ar)" d="M236 160 L236 176"/>
+<rect class="b1" x="40" y="178" width="392" height="62" rx="8"/>
+<text class="t1" x="54" y="200">③ 推理引擎</text>
+<text class="s" x="150" y="200">队列深度 · KV 使用率 · 连续批处理</text>
+<rect class="chip" x="54" y="209" width="220" height="22" rx="5"/>
+<text class="note" x="64" y="224">失败面：排队积压 / KV 打满抢占</text>
+<path class="ar" marker-end="url(#fl-ar)" d="M236 240 L236 256"/>
+<rect class="b1" x="40" y="258" width="392" height="62" rx="8"/>
+<text class="t1" x="54" y="280">④ GPU 与节点</text>
+<text class="s" x="150" y="280">算力 · 显存 · 互联链路（DCGM）</text>
+<rect class="chip" x="54" y="289" width="220" height="22" rx="5"/>
+<text class="note" x="64" y="304">失败面：显存溢出 / NVLink 链路错误</text>
+<!-- Right: Control & Observability -->
+<rect class="side" x="476" y="64" width="280" height="128" rx="10"/>
+<text class="k2" x="492" y="86">旁路控制面（供给实例）</text>
+<rect class="box" x="492" y="98" width="248" height="80" rx="8"/>
+<text class="t2" x="506" y="120">② 调度与扩缩容</text>
+<text class="s" x="506" y="140">K8s · DRA · gang · HPA / KEDA</text>
+<rect class="chip" x="506" y="149" width="218" height="22" rx="5"/>
+<text class="note" x="514" y="164">失败面：Pending / 配额拒 / 冷启动</text>
+<path class="dar" marker-end="url(#fl-dar)" d="M476 138 L448 138"/>
+<rect class="side" x="476" y="208" width="280" height="128" rx="10"/>
+<text class="k2" x="492" y="230">旁路观测面（采集全链路信号）</text>
+<rect class="box" x="492" y="242" width="248" height="80" rx="8"/>
+<text class="t2" x="506" y="264">⑤ 端到端观测</text>
+<text class="s" x="506" y="284">成功率 · TTFT / TPOT / ITL 分位数</text>
+<rect class="chip" x="506" y="293" width="218" height="22" rx="5"/>
+<text class="note" x="514" y="308">失败面：尾延迟飙升 / 指标名不兼容</text>
+<path class="dar" marker-end="url(#fl-dar)" d="M448 272 L476 272"/>
+<text class="s" x="24" y="356">注：Pod Running 仅代表旁路控制面（②）把容器拉起，不代表模型就绪或已接入网关数据面。</text>
 </svg>

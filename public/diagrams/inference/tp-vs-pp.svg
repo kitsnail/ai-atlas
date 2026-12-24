@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 330" role="img" aria-labelledby="tp-pp-title tp-pp-desc">
 <title id="tp-pp-title">张量并行（TP）与流水线并行（PP）的切法与通信位置对比</title>
-<desc id="tp-pp-desc">左侧张量并行留在机内 NVLink 域，每层切到卡 0 与卡 1 并做层内 all-reduce；右侧流水线并行按层跨机切分，仅在段间边界传激活，代价是流水线气泡。</desc>
+<desc id="tp-pp-desc">左侧张量并行留在机内 NVLink 域，每层 Attention 与 FFN 两个子层各做 1 次 all-reduce（L 层共 2L 次）；右侧流水线并行按层跨机切分，仅在段间边界传激活，代价是流水线气泡。</desc>
 <defs>
   <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
     <path d="M1,1 L9,5 L1,9 z" class="arr-fill"/>
@@ -53,26 +53,21 @@
 <text class="t-sub m" x="310" y="137">层 1（后半矩阵）</text>
 
 <line class="line" x1="164" y1="124" x2="248" y2="124" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<rect class="sync" x="172" y="113" width="68" height="22" rx="11"/>
-<text class="sync-t m" x="206" y="128">all-reduce</text>
-
+<rect class="sync" x="168" y="113" width="76" height="22" rx="11"/>
+<text class="sync-t m" x="206" y="128">2× all-reduce</text>
 <line class="line" x1="102" y1="146" x2="102" y2="174" marker-end="url(#arr)"/>
 <line class="line" x1="310" y1="146" x2="310" y2="174" marker-end="url(#arr)"/>
-
 <rect class="card" x="40" y="176" width="124" height="44" rx="6"/>
 <text class="t-main m" x="102" y="195">卡 0</text>
 <text class="t-sub m" x="102" y="211">层 2（前半矩阵）</text>
-
 <rect class="card" x="248" y="176" width="124" height="44" rx="6"/>
 <text class="t-main m" x="310" y="195">卡 1</text>
 <text class="t-sub m" x="310" y="211">层 2（后半矩阵）</text>
-
 <line class="line" x1="164" y1="198" x2="248" y2="198" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<rect class="sync" x="172" y="187" width="68" height="22" rx="11"/>
-<text class="sync-t m" x="206" y="202">all-reduce</text>
-
-<text class="s m" x="206" y="246">…… 共 L 层，每层算完同步一次再进下一层</text>
-<text class="s" x="40" y="294">通信：每 token L 次层内同步 · 出 NVLink 域即遇带宽断崖</text>
+<rect class="sync" x="168" y="187" width="76" height="22" rx="11"/>
+<text class="sync-t m" x="206" y="202">2× all-reduce</text>
+<text class="s m" x="206" y="246">…… 共 L 层，每层 Attn + FFN 各同步 1 次</text>
+<text class="s" x="40" y="294">通信：每 token 2L 次层内同步 · 出 NVLink 域即遇带宽断崖</text>
 
 <!-- Right: PP -->
 <rect class="p-pp" x="412" y="64" width="364" height="248" rx="8"/>

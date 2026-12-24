@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-labelledby="mb-title mb-desc">
-<title id="mb-title">单卡 80 GB 显存空间切分（以 7B FP16 为例）</title>
+<title id="mb-title">单卡 80 GB 显存空间切分（7B MHA FP16 算例）</title>
 <desc id="mb-desc">80 GB 显存条从左到右分为约 14 GB 固定权重、约 5 GB 激活与框架预留、约 1 GB 分页碎片，以及约 60 GB 的 KV 缓存可用池，按单请求 4 GB 估算约支持 15 并发。</desc>
 <style>
 text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
@@ -27,7 +27,7 @@ text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
 <defs>
 <clipPath id="bar-clip"><rect x="30" y="84" width="700" height="64" rx="6"/></clipPath>
 </defs>
-<text class="h" x="30" y="34">单卡 80 GB 显存空间切分（以 7B FP16 为例）</text>
+<text class="h" x="30" y="34">单卡 80 GB 显存空间切分（7B MHA FP16 算例）</text>
 <text class="s" x="30" y="54">先扣除权重、激活与碎片，剩余的 KV 缓存可用池直接决定并发上限</text>
 <text class="s" x="30" y="76">0 GB</text>
 <text class="s m" x="206" y="76">20 GB（固定与预留）</text>

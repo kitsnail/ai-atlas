@@ -20,10 +20,10 @@ sidebar:
 批当前有多少人，直接看引擎指标（端口以实际部署为准）：
 
 ```bash
-curl -s localhost:8000/metrics | grep -E 'num_requests_running|gpu_cache_usage'
+curl -s localhost:8000/metrics | grep -E 'num_requests_running|(kv|gpu)_cache_usage_perc'
 ```
 
-看到 `num_requests_running` 是当前 batch 里的请求数，`gpu_cache_usage` 是 KV 占用比例。前者升、后者逼近 1 时，吞吐已接近上限，再往上加压只会推高尾延迟。
+看到 `num_requests_running` 是当前 batch 里的请求数，`vllm:kv_cache_usage_perc`（vLLM v0.7+ / V1 引擎已由旧名 `vllm:gpu_cache_usage_perc` 更名）是 KV 占用比例。前者升、后者逼近 1 时，吞吐已接近上限，再往上加压只会推高尾延迟。
 
 **代价与征兆。** 批处理让吞吐升、单请求 TPOT 升，征兆是 p95/p99 随并发一起抬高。分块预填充在首字延迟（Time To First Token，TTFT）与每 token 输出时间（Time Per Output Token，TPOT）之间取舍，块太小调度开销大，块太大解码被拖，征兆是 TTFT 降了、TPOT 开始抖。投机解码（speculative decoding）用小模型草拟几个 token、大模型一次验证，提高每步的有效 token 数，代价是草稿算力和接受率（acceptance rate），经验上低于 0.5 收益就很薄，征兆是加速比不升反降。前缀缓存让相同前缀只做一次预填充，代价是查表和显存，命中率低时收益为零。
 
@@ -33,6 +33,6 @@ curl -s localhost:8000/metrics | grep -E 'num_requests_running|gpu_cache_usage'
 
 **延伸阅读。**
 
-- [vLLM 文档：Continuous Batching](https://docs.vllm.ai/en/latest/) —— iteration 级调度的最小定义；想确认 continuous 相对 static 改了什么，读这一页。
+- [Orca（OSDI'22）](https://www.usenix.org/conference/osdi22/presentation/yu) —— iteration 级连续批处理的出处；想确认 continuous 相对 static 改了什么，读 introduction 就够。
 - [Jay Mody：Speculative Decoding](https://jaykmody.com/blog/speculative-sampling/) —— 从接受率和草稿长度推出加速比；判断投机解码值不值得上时读。
 - [Sarathi-Serve（OSDI'24）](https://arxiv.org/abs/2403.02310) —— 长预填充如何阻塞解码、分块预填充怎么解；第 4 站会再用到它。
