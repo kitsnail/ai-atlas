@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="cluster-map-title cluster-map-desc">
+  <title id="cluster-map-title">集群领域地图：一块 GPU 到 Pod 能算的五道关口</title>
+  <desc id="cluster-map-desc">五张卡按编号从左到右排成一条主线，依次对应缺口链全貌、加速器四步接入、训练调度四处补丁、存储三道路径、可靠性三段闭环。底部一行给出判据：最先没通的那一道，决定卡住的位置与症状。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 22px; font-weight: 700; }
+    .subtitle, .label, .note { fill: #66727a; font-size: 13px; }
+    .label { font-weight: 600; }
+    .note { text-anchor: middle; }
+    .ctitle { fill: #263238; font-size: 15px; font-weight: 700; }
+    .cbody { fill: #526069; font-size: 13px; }
+    .criterion { fill: #263238; font-size: 18px; font-weight: 700; text-anchor: middle; }
+    .num { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .card, .box { fill: #fff; stroke: #c8d0d4; stroke-width: 1.5; }
+    .arrow { fill: none; stroke: #8b989f; stroke-width: 1.5; marker-end: url(#arrowhead); }
+    .a0 { fill: #607078; } .a1 { fill: #2878b5; } .a2 { fill: #c47a16; }
+    .a3 { fill: #7b55a5; } .a4 { fill: #bd4b4b; }
+    @media (prefers-color-scheme: dark) {
+      .title, .ctitle, .criterion { fill: #eef2f3; }
+      .subtitle, .label, .note, .cbody { fill: #b4c0c5; }
+      .card, .box { fill: #1e2428; stroke: #46535b; }
+      .arrow { stroke: #91a0a7; }
+    }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+  </defs>
+
+  <text x="550" y="40" class="title" text-anchor="middle">一块 GPU 到 Pod 能算，要过五道关口</text>
+  <text x="550" y="64" class="subtitle" text-anchor="middle">每道关口归不同组件管，每张卡对应本领域的一篇子页</text>
+  <text x="30" y="104" class="label">主线：从机箱里的一块卡，到 Pod 里能算</text>
+
+  <!-- arrows between cards -->
+  <path class="arrow" d="M226 152 L238 152"/>
+  <path class="arrow" d="M438 152 L450 152"/>
+  <path class="arrow" d="M650 152 L662 152"/>
+  <path class="arrow" d="M862 152 L874 152"/>
+
+  <!-- card 1 -->
+  <rect x="30" y="124" width="192" height="166" rx="14" class="card"/>
+  <rect x="30" y="124" width="192" height="5" rx="2.5" class="a0"/>
+  <circle cx="60" cy="152" r="15" class="a0"/>
+  <text x="60" y="152" class="num">1</text>
+  <text x="86" y="157" class="ctitle">缺口链全貌</text>
+  <text x="46" y="190" class="cbody">七道缺口，逐道跨过</text>
+  <text x="46" y="212" class="cbody">每道缺口归不同组件管</text>
+  <text x="46" y="234" class="cbody">断在哪道，决定症状</text>
+  <text x="46" y="256" class="cbody">与卡住的具体位置</text>
+
+  <!-- card 2 -->
+  <rect x="242" y="124" width="192" height="166" rx="14" class="card"/>
+  <rect x="242" y="124" width="192" height="5" rx="2.5" class="a1"/>
+  <circle cx="272" cy="152" r="15" class="a1"/>
+  <text x="272" y="152" class="num">2</text>
+  <text x="298" y="157" class="ctitle">加速器四步接入</text>
+  <text x="258" y="190" class="cbody">发现→报数→分配→进容器</text>
+  <text x="258" y="212" class="cbody">前两步定集群看得见几块</text>
+  <text x="258" y="234" class="cbody">后两步定容器用得上哪块</text>
+
+  <!-- card 3 -->
+  <rect x="454" y="124" width="192" height="166" rx="14" class="card"/>
+  <rect x="454" y="124" width="192" height="5" rx="2.5" class="a2"/>
+  <circle cx="484" cy="152" r="15" class="a2"/>
+  <text x="484" y="152" class="num">3</text>
+  <text x="510" y="157" class="ctitle">训练调度四处补丁</text>
+  <text x="470" y="190" class="cbody">配额 · 排队 · 成组 · 抢占</text>
+  <text x="470" y="212" class="cbody">默认调度按单个 Pod 找节点</text>
+  <text x="470" y="234" class="cbody">成组训练要在四处各补一道</text>
+
+  <!-- card 4 -->
+  <rect x="666" y="124" width="192" height="166" rx="14" class="card"/>
+  <rect x="666" y="124" width="192" height="5" rx="2.5" class="a3"/>
+  <circle cx="696" cy="152" r="15" class="a3"/>
+  <text x="696" y="152" class="num">4</text>
+  <text x="722" y="157" class="ctitle">存储三道路径</text>
+  <text x="682" y="190" class="cbody">供给 · 挂载 · 共享语义</text>
+  <text x="682" y="212" class="cbody">各定一件事</text>
+  <text x="682" y="234" class="cbody">决定快慢，也决定</text>
+  <text x="682" y="256" class="cbody">谁能同时读</text>
+
+  <!-- card 5 -->
+  <rect x="878" y="124" width="192" height="166" rx="14" class="card"/>
+  <rect x="878" y="124" width="192" height="5" rx="2.5" class="a4"/>
+  <circle cx="908" cy="152" r="15" class="a4"/>
+  <text x="908" y="152" class="num">5</text>
+  <text x="934" y="157" class="ctitle">可靠性三段闭环</text>
+  <text x="894" y="190" class="cbody">发现 · 摘除 · 恢复</text>
+  <text x="894" y="212" class="cbody">三段各归不同机制</text>
+  <text x="894" y="234" class="cbody">越靠近硬件证据越足</text>
+  <text x="894" y="256" class="cbody">越靠近调度决定权越大</text>
+
+  <!-- core criterion -->
+  <rect x="30" y="334" width="1040" height="96" rx="16" class="box"/>
+  <text x="550" y="372" class="criterion">最先没通的那一道，决定卡住的位置与症状</text>
+  <text x="550" y="400" class="note">先定位断点，再进入对应子页看机制</text>
+
+  <text x="550" y="490" class="note">编号即阅读顺序，五张卡对应本领域五篇子页</text>
+</svg>

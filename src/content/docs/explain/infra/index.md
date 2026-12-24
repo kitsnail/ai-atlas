@@ -7,6 +7,8 @@ sidebar:
 
 这个领域顺着一条主线展开：一块物理网卡或加速设备，如何跨过内核、运行时与 Kubernetes 控制面的层层边界，安全、可控地落进 Pod 里。建议从 Pod 网卡与多网卡基础读起，再进入硬件切分与设备分配，最后看 Operator 控制面、节点影响面与隔离治理。
 
+<figure class="atlas-figure"><img src="/diagrams/infra/overview-map.svg" alt="宿主机硬件经三条主线进入 Pod 的基础设施总览图" /><figcaption>图 1　容器多网络、硬件切分直通与设备治理三条主线汇流关系。</figcaption></figure>
+
 | 页 | 读完能说清 |
 | --- | --- |
 | [CNI 与网络命名空间](/explain/infra/what-is-cni/) | 网卡不是 kubelet 装的，而是容器运行时建 netns 并调用 CNI 插件搬进去的 |
@@ -24,3 +26,4 @@ sidebar:
 | [配置 VF 为什么要排水与重启节点](/explain/infra/why-sriov-config-drains-nodes/) | 改 VF 会打断在用 Pod 甚至触发内核或固件重载，排水与重启按改动类型与上限受控 |
 | [坏卡的证据与摘卡的判决](/explain/infra/device-observability/) | 采集、判定、动作三段各归其主，越靠近硬件证据越早，越靠近控制面判决越重 |
 | [多租户隔离的层次与边界](/explain/infra/tenant-isolation-boundaries/) | 控制面、网络、存储、沙箱与节点边界各自独立，跨层隔离不会自动成立 |
+| [附录：三条路线与术语速查](/explain/infra/appendix/) | 按排障问题分流到对应子页，附基础设施高频术语速查 |

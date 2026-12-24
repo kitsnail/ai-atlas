@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" role="img" aria-labelledby="infra-map-title infra-map-desc">
+  <title id="infra-map-title">基础设施领域总览：硬件经三条线汇入 Pod</title>
+  <desc id="infra-map-desc">左侧是宿主机的网卡与加速卡。三条并行主线分别处理容器多网络、硬件切分与直通、设备接入与治理，每条线四站（线 2 三站）从左到右推进，最终汇入右侧可调度、可隔离、可排障的 Pod 边界。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 22px; font-weight: 700; }
+    .subtitle { fill: #66727a; font-size: 13px; }
+    .lane-label { font-size: 13px; font-weight: 700; }
+    .l1 { fill: #2878b5; } .l2 { fill: #c47a16; } .l3 { fill: #7b55a5; }
+    .node-title { fill: #263238; font-size: 13px; font-weight: 700; }
+    .node-detail { fill: #526069; font-size: 12px; }
+    .host-title, .pod-title { fill: #263238; font-size: 15px; font-weight: 700; }
+    .host-detail, .pod-detail { fill: #526069; font-size: 12px; }
+    .card { fill: #fff; stroke-width: 1.5; }
+    .host, .pod { fill: #fff; stroke: #607078; stroke-width: 1.5; }
+    .box1 { stroke: #2878b5; } .box2 { stroke: #c47a16; } .box3 { stroke: #7b55a5; }
+    .flow { fill: none; stroke-width: 2; }
+    .arrow { fill: none; stroke: #8b989f; stroke-width: 1.5; marker-end: url(#arrowhead); }
+    .note { fill: #66727a; font-size: 13px; }
+    @media (prefers-color-scheme: dark) {
+      .title, .node-title, .host-title, .pod-title { fill: #eef2f3; }
+      .subtitle, .note, .node-detail, .host-detail, .pod-detail { fill: #b4c0c5; }
+      .card, .host, .pod { fill: #202526; stroke: #536168; }
+      .arrow { stroke: #91a0a7; }
+    }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+  </defs>
+  <text x="550" y="34" class="title" text-anchor="middle">基础设施：一块网卡或加速卡，怎样进入 Pod</text>
+  <text x="550" y="57" class="subtitle" text-anchor="middle">三条并行主线，各自跨过内核、运行时与控制面的一段边界，最终在 Pod 边界汇合</text>
+
+  <!-- host hardware -->
+  <rect x="30" y="130" width="190" height="380" rx="16" class="host"/>
+  <text x="125" y="170" class="host-title" text-anchor="middle">宿主机物理硬件</text>
+  <text x="125" y="200" class="host-detail" text-anchor="middle">网卡（PF）</text>
+  <text x="125" y="222" class="host-detail" text-anchor="middle">加速卡（GPU / NPU）</text>
+  <text x="125" y="318" class="host-detail" text-anchor="middle">三条线从这里分出</text>
+
+  <!-- lane 1: container multi-network -->
+  <text x="255" y="124" class="lane-label l1">线 1　容器多网络</text>
+  <rect x="255" y="138" width="130" height="64" rx="10" class="card box1"/>
+  <text x="265" y="160" class="node-title">CNI &amp; netns</text>
+  <text x="265" y="182" class="node-detail">建 netns、调插件</text>
+  <rect x="415" y="138" width="130" height="64" rx="10" class="card box1"/>
+  <text x="425" y="160" class="node-title">Multus &amp; NAD</text>
+  <text x="425" y="182" class="node-detail">委派附加网卡</text>
+  <rect x="575" y="138" width="130" height="64" rx="10" class="card box1"/>
+  <text x="585" y="160" class="node-title">附加网卡 IPAM</text>
+  <text x="585" y="182" class="node-detail">地址随容器发出</text>
+  <rect x="735" y="138" width="130" height="64" rx="10" class="card box1"/>
+  <text x="745" y="160" class="node-title">策略路由与回包</text>
+  <text x="745" y="182" class="node-detail">ip rule 选出口</text>
+
+  <!-- lane 2: hardware slicing and passthrough -->
+  <text x="255" y="274" class="lane-label l2">线 2　硬件切分与直通</text>
+  <rect x="255" y="288" width="130" height="64" rx="10" class="card box2"/>
+  <text x="265" y="310" class="node-title">SR-IOV · PF/VF</text>
+  <text x="265" y="332" class="node-detail">numVfs 决定 VF 数</text>
+  <rect x="415" y="288" width="130" height="64" rx="10" class="card box2"/>
+  <text x="425" y="310" class="node-title">IOMMU 组 &amp; VFIO</text>
+  <text x="425" y="332" class="node-detail">ACS 决定成组</text>
+  <rect x="575" y="288" width="130" height="64" rx="10" class="card box2"/>
+  <text x="585" y="310" class="node-title">SR-IOV Operator</text>
+  <text x="585" y="332" class="node-detail">排水与重启节点</text>
+
+  <!-- lane 3: device access and governance -->
+  <text x="255" y="424" class="lane-label l3">线 3　设备接入与治理</text>
+  <rect x="255" y="438" width="130" height="64" rx="10" class="card box3"/>
+  <text x="265" y="460" class="node-title">NFD 节点标签</text>
+  <text x="265" y="482" class="node-detail">硬件特征写标签</text>
+  <rect x="415" y="438" width="130" height="64" rx="10" class="card box3"/>
+  <text x="425" y="460" class="node-title">Device Plugin</text>
+  <text x="425" y="482" class="node-detail">扩展资源记账</text>
+  <rect x="575" y="438" width="130" height="64" rx="10" class="card box3"/>
+  <text x="585" y="460" class="node-title">CDI &amp; DRA</text>
+  <text x="585" y="482" class="node-detail">按属性申领设备</text>
+  <rect x="735" y="438" width="130" height="64" rx="10" class="card box3"/>
+  <text x="745" y="460" class="node-title">坏卡摘除 &amp; 隔离</text>
+  <text x="745" y="482" class="node-detail">多租户隔离边界</text>
+
+  <!-- flows: host to each lane -->
+  <path class="arrow" d="M220 170 L255 170"/>
+  <path class="arrow" d="M220 320 L255 320"/>
+  <path class="arrow" d="M220 470 L255 470"/>
+
+  <!-- flows: lane internal arrows -->
+  <path class="arrow" d="M385 170 L415 170"/>
+  <path class="arrow" d="M545 170 L575 170"/>
+  <path class="arrow" d="M705 170 L735 170"/>
+  <path class="arrow" d="M385 320 L415 320"/>
+  <path class="arrow" d="M545 320 L575 320"/>
+  <path class="arrow" d="M385 470 L415 470"/>
+  <path class="arrow" d="M545 470 L575 470"/>
+  <path class="arrow" d="M705 470 L735 470"/>
+
+  <!-- flows: lanes converge into the pod boundary -->
+  <path class="arrow" d="M865 170 L900 170"/>
+  <path class="arrow" d="M705 320 L900 320"/>
+  <path class="arrow" d="M865 470 L900 470"/>
+
+  <!-- pod boundary -->
+  <rect x="900" y="120" width="170" height="380" rx="16" class="pod"/>
+  <text x="985" y="280" class="pod-title" text-anchor="middle">可调度、可隔离、</text>
+  <text x="985" y="302" class="pod-title" text-anchor="middle">可排障的 Pod</text>
+
+  <text x="550" y="572" class="note" text-anchor="middle">阅读顺序：先看容器网络如何装配，再看硬件如何切分直通，最后看设备如何被上报、治理与隔离</text>
+</svg>
