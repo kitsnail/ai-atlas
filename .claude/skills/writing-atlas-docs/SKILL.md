@@ -26,7 +26,7 @@ description: Use when asked to write, add, or draft a page for the AI Atlas site
 
 ## 编排模式（用户要求「只负责规划调度」或指定子任务模型时）
 
-- 编排者只做：收集输入、规划、写 brief、读产出、决定返工、运行校验命令（`pnpm check:content`、`measure_doc.py`）、汇报。不亲自检索资料，不写或改任何文件，包括合并证据、改 frontmatter、把草稿挪进仓库；这些都派给子任务。
+- 编排者只做：收集输入、规划、写 brief、读产出、决定返工、运行校验命令（`pnpm check:content`、`pnpm check:links`、`pnpm build`）、汇报。不亲自检索资料，不写或改任何文件，包括合并证据、改 frontmatter、把草稿挪进仓库；这些都派给子任务。
 - 子任务用 Agent 工具，显式指定用户要求的模型（如 `model: "haiku"`）。模型不可用就停下报告，不换模型、不自己动手。
 - 中间产物放 `/tmp/atlas-<slug>/`，每次新建目录，不复用已有状态的目录。
 
@@ -81,8 +81,8 @@ grep -rnE '\bE[0-9]+\b' src/content/docs/   # 期望无输出
 
 ## 仓库硬约束
 
-- 路径：`src/content/docs/<kind>/<领域>/<slug>.md`，slug 用英文 kebab-case。领域目录先看已有的（目前为 `infra`），新建要说明理由。
-- frontmatter 只写本体裁的字段，不混入其他体裁的字段。`description` ≤160 字符。
+- 路径：`src/content/docs/<kind>/<领域>/<slug>.md`，slug 用英文 kebab-case。已有领域：`cluster`、`gpu`、`heterogeneous`、`inference`、`infra`、`network`、`ray`、`storage`、`supernode`、`training`；新建领域目录要说明理由，并同步更新 `astro.config.mjs` 与 `src/components/KindIndex.astro`。
+- frontmatter 只写本体裁的字段，不混入其他体裁的字段。`description` ≤160 字符；`stage`（`seedling` / `budding` / `evergreen`）对全部非索引正文必填。
 - **校验以 `pnpm check:content` 为准**；需要确认整页能构建时再运行 `pnpm build`。`dist/` 已不再入库，本地构建不会污染提交。
 - 不 commit、不 push；不读、不改工作区里别人的未跟踪文件。
 
@@ -92,8 +92,8 @@ grep -rnE '\bE[0-9]+\b' src/content/docs/   # 期望无输出
 
 - **术语首现**：领域缩写第一次出现写成「中文名（English Full Name，ABBR）」，如「虚拟功能（Virtual Function，VF）」；没有通行中文名的写「ABBR（English Full Name）」。同一缩写全文只展开一次。先定义后使用：不要用一个还没解释的词去解释下一个词。读者是工程师时，`CPU`、`HTTP`、`IP` 这类通用缩写不必展开；`SR-IOV`、`IOMMU`、`MMIO` 这类领域缩写必须展开。
 - **命令块只放命令**：``​```bash`` 围栏里只写能直接复制执行的行。预期输出不塞进命令块——以 `#` 开头的行会被渲染成 bash 注释，读者会当成命令的一部分。输出用行内代码，或单独的 ``​```text`` 块，再用一句话说明「看到什么、怎么判读」。
-- **图**：只用 ``​```text`` 围栏，框内保持纯 ASCII。中英混排会因字符宽度不同而错位。图注与图的内容必须同向；正文说「勿假定 X」时，图里就不能出现具体的 X。
-- **字数**：按源码里的 CJK 字符数统计，如 `python3 -I -c 'import re,sys;print(len(re.findall(r"[一-鿿]",open(sys.argv[1]).read())))' <文件>`。`measure_doc.py` 是为渲染后的 HTML 写的，量 .md 会把 Markdown 标记算进去，偏大。
+- **图**：用 SVG，放 `public/diagrams/<domain>/<name>.svg`，正文用 `<figure class="atlas-figure"><img src="/diagrams/<domain>/<name>.svg" alt="..." /><figcaption>图 N　...</figcaption></figure>` 引用（路径以 `/diagrams/` 开头，不写相对路径）；旧页面里的纯 ASCII 字符画逐步替换，不新增。图注与图的内容必须同向；正文说「勿假定 X」时，图里就不能出现具体的 X。
+- **字数**：按源码里的 CJK 字符数统计，如 `python3 -I -c 'import re,sys;print(len(re.findall(r"[一-鿿]",open(sys.argv[1]).read())))' <文件>`。
 - **段数**：超过体裁规定的段数，先合并相邻段；合并后仍超，再拆页，并向用户说明理由。
 
 ## 完成

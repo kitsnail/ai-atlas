@@ -28,8 +28,9 @@ Node 版本取自 `.nvmrc`（22.12.0），pnpm 版本取自 `package.json` 的 `
 
 ```text
 src/content/docs/<kind>/<domain>/<slug>.md   正文
-src/content/docs/<kind>/index.md             体裁索引页（不校验 frontmatter）
+src/content/docs/<kind>/index.mdx            体裁索引页（不校验 frontmatter）
 src/content/docs/<kind>/<domain>/index.md    领域索引页（不校验 frontmatter）
+research/<slug>.md                           工作研究笔记（不参与站点构建，成熟后拆入 src/content/docs/）
 public/diagrams/<domain>/<name>.svg          图，按领域分目录
 src/styles/custom.css                        站点样式，含 .atlas-figure
 scripts/check-content.mjs                    frontmatter 校验器
@@ -40,7 +41,7 @@ scripts/check-links.mjs                      链接校验器
 
 ## 内容约定
 
-**路径**：`src/content/docs/<kind>/<domain>/<slug>.md`，slug 用英文 kebab-case。新建领域目录要说明理由。
+**路径**：`src/content/docs/<kind>/<domain>/<slug>.md`，slug 用英文 kebab-case。新建领域目录要说明理由，并同步在 `astro.config.mjs` 与 `src/components/KindIndex.astro` 登记中文名称。
 
 **frontmatter**（`pnpm check:content` 强制）：
 
@@ -49,12 +50,12 @@ scripts/check-links.mjs                      链接校验器
 | 全部 | `title` | 必填，非空 |
 | 全部 | `description` | ≤160 字符；写结论，不写「本文介绍」 |
 | 全部 | `stage` | `seedling` / `budding` / `evergreen` |
-| operate | `appliesTo`、`verifiedAt`、`risk`、`minutes` | 全必填；`verifiedAt` 为 `YYYY-MM-DD` |
+| operate | `appliesTo`、`verified`、`verifiedAt`、`risk`、`minutes` | 全必填；`verified` 为布尔值（实机跑通 `true`，未实机跑通 `false`）；`verifiedAt` 为 `YYYY-MM-DD` |
 | decide | `status`、`verdict`、`decidedAt` | 全必填；`decidedAt` 为 `YYYY-MM-DD` |
 
 **三类体裁的骨架不同，不要混用**：
 
-- **explain**：正文不加二级标题，一条主线贯穿 5～8 段；标题形如「第 N 站 ……」「专题 ……」；页内用加粗引导句（`**你在哪。**`、`**三件必须记住的事。**`、`**容易走错的地方。**`、`**一句话复述。**`）。
+- **explain**：正文不加二级标题，一条主线贯穿 5～8 段；标题形如「第 N 站 ……」「专题 ……」；页内用加粗引导句（`**你在哪。**`、`**三件必须记住的事。**`、`**容易走错的地方。**`、`**一句话复述。**`）。各领域的 `appendix.md`（诊断路线与术语速查）允许使用二级标题。
 - **operate**：只用 5 个二级标题，顺序固定：`## 前置条件` / `## 步骤` / `## 验证` / `## 回滚` / `## 常见问题`。每步都有命令与单独的预期输出。
 - **decide**：结论由评估维度推出；`status` 在用户拍板前保持 `evaluating`。
 
@@ -105,7 +106,7 @@ pnpm build
 
 | 现象 | 原因 |
 | --- | --- |
-| `check:content` 报 operate 缺字段 | 漏了 `appliesTo` / `verifiedAt` / `risk` / `minutes` |
+| `check:content` 报 operate 缺字段 | 漏了 `appliesTo` / `verified` / `verifiedAt` / `risk` / `minutes` |
 | 构建时链接 404 | 引用的页面还没建，或 slug 拼错 |
 | 图不显示 | 用了相对路径；应以 `/diagrams/...` 开头 |
 | 术语前后不一致 | 没有统一词表；用 `grep -rn <词> src/content/docs/` 查变体 |

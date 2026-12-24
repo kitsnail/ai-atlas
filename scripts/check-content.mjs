@@ -1,11 +1,16 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import { parse } from 'yaml';
 
 const ROOT = 'src/content/docs';
 const KINDS = ['explain', 'operate', 'decide'];
+const STAGES = ['seedling', 'budding', 'evergreen'];
 const RISKS = ['low', 'medium', 'high'];
 const STATUSES = ['evaluating', 'decided', 'superseded'];
+const OPERATE_FIELDS = ['appliesTo', 'verified', 'verifiedAt', 'risk', 'minutes'];
+const DECIDE_FIELDS = ['status', 'verdict', 'decidedAt'];
+const OPERATE_H2 = ['前置条件', '步骤', '验证', '回滚', '常见问题'];
+const DECIDE_H2 = ['需求', '候选', '评估维度', '结论', '何时应当重新评估'];
 const errors = [];
 
 function walk(dir) {
@@ -15,11 +20,33 @@ function walk(dir) {
   });
 }
 
-const files = walk(ROOT).filter(
-  (f) => /\.mdx?$/.test(f)
-    && !f.split('/').pop().startsWith('_')
-    && !/^index\./i.test(f.split('/').pop()),
-);
+function isValidDate(val, rawFm, field) {
+  let str;
+  if (typeof val === 'string') {
+    str = val;
+  } else if (val instanceof Date && !Number.isNaN(val.getTime())) {
+    const m = rawFm.match(new RegExp(`^${field}\\s*:\\s*['"]?([^'"\\s#]+)['"]?`, 'm'));
+    str = m ? m[1] : val.toISOString().slice(0, 10);
+  } else {
+    return false;
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+  const [y, mo, d] = str.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() + 1 === mo && dt.getUTCDate() === d;
+}
+
+function checkH2(rel, kind, actual, expected) {
+  const same = actual.length === expected.length && actual.every((h, i) => h === expected[i]);
+  if (!same) {
+    errors.push(`${rel}: ${kind} 二级标题必须为 [${expected.join(' / ')}]，实际为 [${actual.join(' / ')}]`);
+  }
+}
+
+const files = walk(ROOT).filter((f) => {
+  const name = basename(f);
+  return /\.mdx?$/.test(name) && !name.startsWith('_') && !/^index\./i.test(name);
+});
 
 for (const file of files) {
   const rel = relative(ROOT, file);
@@ -27,7 +54,7 @@ for (const file of files) {
   if (!KINDS.includes(kind)) continue;
 
   const raw = readFileSync(file, 'utf8');
-  const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
   if (!m) {
     errors.push(`${rel}: 缺少 frontmatter`);
     continue;
@@ -44,8 +71,24 @@ for (const file of files) {
   if (typeof data.title !== 'string' || !data.title.trim()) {
     errors.push(`${rel}: title 必填`);
   }
-  if (data.description && String(data.description).length > 160) {
+  if (typeof data.description !== 'string' || !data.description.trim()) {
+    errors.push(`${rel}: description 必填且非空`);
+  } else if (data.description.length > 160) {
     errors.push(`${rel}: description 超过 160 字符`);
+  }
+  if (!STAGES.includes(data.stage)) {
+    errors.push(`${rel}: stage 必须是 ${STAGES.join(' / ')}`);
+  }
+
+  if (kind !== 'operate') {
+    for (const k of OPERATE_FIELDS) {
+      if (Object.hasOwn(data, k)) errors.push(`${rel}: ${kind} 禁止包含 operate 字段 ${k}`);
+    }
+  }
+  if (kind !== 'decide') {
+    for (const k of DECIDE_FIELDS) {
+      if (Object.hasOwn(data, k)) errors.push(`${rel}: ${kind} 禁止包含 decide 字段 ${k}`);
+    }
   }
 
   if (kind === 'operate') {
@@ -54,7 +97,10 @@ for (const file of files) {
         errors.push(`${rel}: operate 缺少 ${k}`);
       }
     }
-    if (!/^\d{4}-\d{2}-\d{2}/.test(String(data.verifiedAt ?? ''))) {
+    if (typeof data.verified !== 'boolean') {
+      errors.push(`${rel}: operate 缺少布尔类型的 verified（true / false）`);
+    }
+    if (!isValidDate(data.verifiedAt, m[1], 'verifiedAt')) {
       errors.push(`${rel}: operate 缺少合法的 verifiedAt（YYYY-MM-DD）`);
     }
     if (!RISKS.includes(data.risk)) {
@@ -72,10 +118,32 @@ for (const file of files) {
     if (!STATUSES.includes(data.status)) {
       errors.push(`${rel}: status 必须是 ${STATUSES.join(' / ')}`);
     }
-    if (!/^\d{4}-\d{2}-\d{2}/.test(String(data.decidedAt ?? ''))) {
+    if (!isValidDate(data.decidedAt, m[1], 'decidedAt')) {
       errors.push(`${rel}: decide 缺少合法的 decidedAt（YYYY-MM-DD）`);
     }
   }
+
+  if (raw.includes('[待核实')) {
+    errors.push(`${rel}: 正文禁止残留 [待核实] 草稿占位符`);
+  }
+
+  const rawBody = raw.slice(m[0].length);
+  if (/图\s*\d+[^\n]*\r?\n+\s*```(?:text|plain|ascii|)\r?\n/.test(rawBody)) {
+    errors.push(`${rel}: 禁止使用文本代码块充当图，请改用 /diagrams/ 下的 SVG 或 Markdown 表格`);
+  }
+  const body = rawBody.replace(/```[\s\S]*?```/g, '');
+  const h2s = [...body.matchAll(/^##\s+(.+)$/gm)].map((x) => x[1].trim());
+  if (kind === 'explain' && basename(file) !== 'appendix.md') {
+    if (/^#{2,6}\s+/m.test(body)) {
+      errors.push(`${rel}: explain 正文禁止出现二级及以上标题`);
+    }
+    const cjk = (rawBody.match(/[\u4e00-\u9fff]/g) || []).length;
+    if (cjk > 1200) {
+      errors.push(`${rel}: explain 正文汉字数 (${cjk}) 超过 1200 上限`);
+    }
+  }
+  if (kind === 'operate') checkH2(rel, 'operate', h2s, OPERATE_H2);
+  if (kind === 'decide') checkH2(rel, 'decide', h2s, DECIDE_H2);
 }
 
 if (errors.length) {

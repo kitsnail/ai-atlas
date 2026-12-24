@@ -11,7 +11,7 @@
     "build": "astro build",
     "build:deploy": "node scripts/prepare-deploy-history.mjs && pnpm build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "pnpm check:content && pnpm check:links",
     "check:content": "node scripts/check-content.mjs",
     "check:links": "node scripts/check-links.mjs",
     "prebuild": "pnpm check:content && pnpm check:links",

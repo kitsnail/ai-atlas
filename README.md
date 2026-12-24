@@ -49,6 +49,7 @@ src/content/docs/decide/infra/cni-calico-vs-cilium.md
 | 全部 | `description` | 填写时不超过 160 字符 |
 | 全部 | `stage` | 取值 `seedling` / `budding` / `evergreen`，缺省为 `seedling` |
 | operate | `appliesTo` | 必填，适用的环境或版本说明 |
+| operate | `verified` | 必填，布尔值（实机跑通填 `true`，基于文档推演未实机跑通填 `false`） |
 | operate | `verifiedAt` | 必填，格式 `YYYY-MM-DD` |
 | operate | `risk` | 必填，取值 `low` / `medium` / `high` |
 | operate | `minutes` | 必填，正整数 |
@@ -60,7 +61,7 @@ src/content/docs/decide/infra/cni-calico-vs-cilium.md
 
 ## 时效规则
 
-operate 文档的 `verifiedAt` 距今超过 90 天时，页面标题下方会显示过期提示，内容为该文档最后验证日期与已过去的天数。维护者应在复核操作步骤后更新 `verifiedAt`。
+operate 文档在 `verified: true` 且 `verifiedAt` 距今超过 90 天时，页面标题下方会显示过期提示，内容为该文档最后验证日期与已过去的天数。维护者应在复核操作步骤后更新 `verifiedAt`。
 
 ## 发布流程
 
