@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 330" role="img" aria-labelledby="tp-pp-title tp-pp-desc">
-<title id="tp-pp-title">张量并行（TP）与流水线并行（PP）的切法与通信位置对比</title>
-<desc id="tp-pp-desc">左侧张量并行留在机内 NVLink 域，每层 Attention 与 FFN 两个子层各做 1 次 all-reduce（L 层共 2L 次）；右侧流水线并行按层跨机切分，仅在段间边界传激活，代价是流水线气泡。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 385" role="img" aria-labelledby="tp-pp-title tp-pp-desc">
+<title id="tp-pp-title">并行切法与拓扑边界：DP 多副本优先，机内 TP 与跨机 PP / EP 对比</title>
+<desc id="tp-pp-desc">顶部展示三段决策边界：单卡装得下优先多副本 DP，破单卡 80 GB 在机内 NVLink 切 TP，破单机 640 GB 跨机走 EP（MoE）或 PP（稠密）。下方左栏展示机内 TP 每层 2 次 all-reduce（共 2L 次）；右栏对比跨机 RDMA 下的稠密模型 PP（段间传激活、含微批气泡）与 MoE 模型 EP（all-to-all 分发聚合、存在专家热点不均）。</desc>
 <defs>
   <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
     <path d="M1,1 L9,5 L1,9 z" class="arr-fill"/>
@@ -8,94 +8,98 @@
 </defs>
 <style>
   text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
-  .h{fill:#1f2933;font-size:15px;font-weight:700}
-  .s{fill:#526069;font-size:11.5px}
-  .p-tp{fill:#f4f9fd;stroke:#2878b5;stroke-width:1.5;stroke-dasharray:6 4}
-  .p-pp{fill:#faf8f4;stroke:#b86b1a;stroke-width:1.5;stroke-dasharray:6 4}
-  .pt-tp{fill:#206396;font-size:13px;font-weight:700}
-  .pt-pp{fill:#9c5812;font-size:13px;font-weight:700}
-  .card{fill:#ffffff;stroke:#bcc7ce;stroke-width:1.4}
-  .t-main{fill:#1f2933;font-size:12px;font-weight:600}
-  .t-sub{fill:#526069;font-size:11px}
-  .sync{fill:#e4f1fb;stroke:#2878b5;stroke-width:1.2}
-  .sync-t{fill:#1e5f91;font-size:10.5px;font-weight:600}
-  .net{fill:#fff2e2;stroke:#c4751f;stroke-width:1.2}
-  .net-t{fill:#9c5812;font-size:10.5px;font-weight:600}
-  .run{fill:#d9ecfa;stroke:#2878b5;stroke-width:1}
-  .bub{fill:#f3e8da;stroke:#c4751f;stroke-width:1;stroke-dasharray:3 2}
-  .line{stroke:#6b7a84;stroke-width:1.4;fill:none}
-  .arr-fill{fill:#6b7a84}
-  .m{text-anchor:middle}
+  .h{fill:#1f2933;font-size:15px;font-weight:700}.s{fill:#526069;font-size:11px}
+  .b-dp{fill:#eef8f2;stroke:#2a8a56;stroke-width:1.4}.b-tp{fill:#f0f7fd;stroke:#2878b5;stroke-width:1.4}.b-xn{fill:#fdf6ec;stroke:#b86b1a;stroke-width:1.4}
+  .t-dp{fill:#1f6e43;font-size:11px;font-weight:700}.t-tp{fill:#206396;font-size:11px;font-weight:700}.t-xn{fill:#9c5812;font-size:11px;font-weight:700}
+  .p-tp{fill:#f4f9fd;stroke:#2878b5;stroke-width:1.5;stroke-dasharray:6 4}.p-pp{fill:#faf8f4;stroke:#b86b1a;stroke-width:1.5;stroke-dasharray:6 4}
+  .pt-tp{fill:#206396;font-size:12.5px;font-weight:700}.pt-pp{fill:#9c5812;font-size:12.5px;font-weight:700}
+  .card{fill:#ffffff;stroke:#bcc7ce;stroke-width:1.4}.t-main{fill:#1f2933;font-size:11.5px;font-weight:600}
+  .t-sub{fill:#526069;font-size:10.5px}.t-xs{fill:#526069;font-size:9.5px}
+  .sync{fill:#e4f1fb;stroke:#2878b5;stroke-width:1.2}.sync-t{fill:#1e5f91;font-size:10px;font-weight:600}
+  .net{fill:#fff2e2;stroke:#c4751f;stroke-width:1.2}.net-t{fill:#9c5812;font-size:10px;font-weight:600}
+  .ep{fill:#f4effb;stroke:#7c4dab;stroke-width:1.2}.ep-t{fill:#5f358a;font-size:10px;font-weight:600}
+  .run{fill:#d9ecfa;stroke:#2878b5;stroke-width:1}.bub{fill:#f3e8da;stroke:#c4751f;stroke-width:1;stroke-dasharray:3 2}
+  .line{stroke:#6b7a84;stroke-width:1.4;fill:none}.div{stroke:#d8dee3;stroke-width:1;stroke-dasharray:4 3}
+  .arr-fill{fill:#6b7a84}.m{text-anchor:middle}.e{text-anchor:end}
   @media(prefers-color-scheme:dark){
-    .h{fill:#eef2f3}.s{fill:#9fb0b7}
+    .h{fill:#eef2f3}.s,.t-sub,.t-xs{fill:#9fb0b7}
+    .b-dp{fill:#162920;stroke:#52b780}.b-tp{fill:#162533;stroke:#5aa3d8}.b-xn{fill:#2b2116;stroke:#d9954c}
+    .t-dp{fill:#7cd4a3}.t-tp{fill:#7bbce8}.t-xn{fill:#e5a967}
     .p-tp{fill:#16222c;stroke:#5aa3d8}.p-pp{fill:#261f18;stroke:#d9954c}
     .pt-tp{fill:#7bbce8}.pt-pp{fill:#e5a967}
-    .card{fill:#202526;stroke:#536168}.t-main{fill:#eef2f3}.t-sub{fill:#a8b6bc}
+    .card{fill:#202526;stroke:#536168}.t-main{fill:#eef2f3}
     .sync{fill:#1b3142;stroke:#5aa3d8}.sync-t{fill:#8cc5eb}
     .net{fill:#33261a;stroke:#d9954c}.net-t{fill:#eab57a}
+    .ep{fill:#281f33;stroke:#b28ce0}.ep-t{fill:#ccaef0}
     .run{fill:#1d394d;stroke:#5aa3d8}.bub{fill:#33261a;stroke:#d9954c}
-    .line{stroke:#94a3ab}.arr-fill{fill:#94a3ab}
+    .line{stroke:#94a3ab}.div{stroke:#3d4a50}.arr-fill{fill:#94a3ab}
   }
 </style>
-<text class="h" x="24" y="28">两种模型切法：通信位置决定它该待在哪里</text>
-<text class="s" x="24" y="48">左：张量并行（TP）留在机内 NVLink 域 · 右：流水线并行（PP）按层跨机走网络</text>
+<text class="h" x="20" y="26">并行切法由拓扑决定：装得下先扩副本（DP），装不下再按链路切模型</text>
+<text class="s" x="20" y="45">先看单卡与单机显存边界，再按机内 NVLink 与跨机 RDMA 带宽匹配并行方式</text>
 
-<!-- Left: TP -->
-<rect class="p-tp" x="24" y="64" width="364" height="248" rx="8"/>
-<text class="pt-tp" x="40" y="88">张量并行（TP）· 机内 NVLink 域</text>
+<!-- Top: 3-tier decision ruler -->
+<rect class="b-dp" x="20" y="56" width="248" height="42" rx="8"/>
+<text class="t-dp m" x="144" y="73">① 单卡装得下（如 8B）</text>
+<text class="t-sub m" x="144" y="90">→ 多副本 DP（零卡间通信，线性扩吞吐）</text>
+<line class="line" x1="270" y1="77" x2="284" y2="77" marker-end="url(#arr)"/>
+<rect class="b-tp" x="286" y="56" width="248" height="42" rx="8"/>
+<text class="t-tp m" x="410" y="73">② 破单卡 80 GB（如 70B）</text>
+<text class="t-sub m" x="410" y="90">→ 机内 NVLink 切 TP（≤8 卡）</text>
+<line class="line" x1="536" y1="77" x2="550" y2="77" marker-end="url(#arr)"/>
+<rect class="b-xn" x="552" y="56" width="248" height="42" rx="8"/>
+<text class="t-xn m" x="676" y="73">③ 破单机 640 GB（如 671B）</text>
+<text class="t-sub m" x="676" y="90">→ 跨机网络切 EP（MoE）或 PP（稠密）</text>
 
-<rect class="card" x="40" y="102" width="124" height="44" rx="6"/>
-<text class="t-main m" x="102" y="121">卡 0</text>
-<text class="t-sub m" x="102" y="137">层 1（前半矩阵）</text>
+<!-- Left: Intra-node TP -->
+<rect class="p-tp" x="20" y="112" width="372" height="262" rx="8"/>
+<text class="pt-tp" x="36" y="136">张量并行（TP）· 机内 NVLink 域（如 70B 切 4/8 卡）</text>
+<rect class="card" x="36" y="152" width="120" height="44" rx="6"/>
+<text class="t-main m" x="96" y="171">卡 0</text><text class="t-sub m" x="96" y="187">层 1（前半矩阵）</text>
+<rect class="card" x="256" y="152" width="120" height="44" rx="6"/>
+<text class="t-main m" x="316" y="171">卡 1</text><text class="t-sub m" x="316" y="187">层 1（后半矩阵）</text>
+<line class="line" x1="158" y1="174" x2="254" y2="174" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<rect class="sync" x="167" y="163" width="78" height="22" rx="11"/><text class="sync-t m" x="206" y="178">2× all-reduce</text>
+<line class="line" x1="96" y1="196" x2="96" y2="224" marker-end="url(#arr)"/>
+<line class="line" x1="316" y1="196" x2="316" y2="224" marker-end="url(#arr)"/>
+<rect class="card" x="36" y="226" width="120" height="44" rx="6"/>
+<text class="t-main m" x="96" y="245">卡 0</text><text class="t-sub m" x="96" y="261">层 2（前半矩阵）</text>
+<rect class="card" x="256" y="226" width="120" height="44" rx="6"/>
+<text class="t-main m" x="316" y="245">卡 1</text><text class="t-sub m" x="316" y="261">层 2（后半矩阵）</text>
+<line class="line" x1="158" y1="248" x2="254" y2="248" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<rect class="sync" x="167" y="237" width="78" height="22" rx="11"/><text class="sync-t m" x="206" y="252">2× all-reduce</text>
+<text class="s m" x="206" y="298">…… 共 L 层，每层 Attn + FFN 各同步 1 次</text>
+<text class="t-main" x="36" y="336">通信：每 token 共 2L 次串行同步</text>
+<text class="s" x="36" y="356">边界：必须留在机内 NVLink 域，出机即遇带宽断崖</text>
 
-<rect class="card" x="248" y="102" width="124" height="44" rx="6"/>
-<text class="t-main m" x="310" y="121">卡 1</text>
-<text class="t-sub m" x="310" y="137">层 1（后半矩阵）</text>
-
-<line class="line" x1="164" y1="124" x2="248" y2="124" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<rect class="sync" x="168" y="113" width="76" height="22" rx="11"/>
-<text class="sync-t m" x="206" y="128">2× all-reduce</text>
-<line class="line" x1="102" y1="146" x2="102" y2="174" marker-end="url(#arr)"/>
-<line class="line" x1="310" y1="146" x2="310" y2="174" marker-end="url(#arr)"/>
-<rect class="card" x="40" y="176" width="124" height="44" rx="6"/>
-<text class="t-main m" x="102" y="195">卡 0</text>
-<text class="t-sub m" x="102" y="211">层 2（前半矩阵）</text>
-<rect class="card" x="248" y="176" width="124" height="44" rx="6"/>
-<text class="t-main m" x="310" y="195">卡 1</text>
-<text class="t-sub m" x="310" y="211">层 2（后半矩阵）</text>
-<line class="line" x1="164" y1="198" x2="248" y2="198" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<rect class="sync" x="168" y="187" width="76" height="22" rx="11"/>
-<text class="sync-t m" x="206" y="202">2× all-reduce</text>
-<text class="s m" x="206" y="246">…… 共 L 层，每层 Attn + FFN 各同步 1 次</text>
-<text class="s" x="40" y="294">通信：每 token 2L 次层内同步 · 出 NVLink 域即遇带宽断崖</text>
-
-<!-- Right: PP -->
-<rect class="p-pp" x="412" y="64" width="364" height="248" rx="8"/>
-<text class="pt-pp" x="428" y="88">流水线并行（PP）· 跨机走网络</text>
-
-<rect class="card" x="428" y="106" width="122" height="68" rx="6"/>
-<text class="t-main m" x="489" y="133">卡 0（段 1）</text>
-<text class="t-sub m" x="489" y="153">负责层 1–16</text>
-
-<rect class="card" x="638" y="106" width="122" height="68" rx="6"/>
-<text class="t-main m" x="699" y="133">卡 1（段 2）</text>
-<text class="t-sub m" x="699" y="153">负责层 17–32</text>
-
-<line class="line" x1="550" y1="140" x2="636" y2="140" marker-end="url(#arr)"/>
-<rect class="net" x="562" y="129" width="64" height="22" rx="11"/>
-<text class="net-t m" x="594" y="144">传激活</text>
-<text class="t-sub m" x="594" y="118">段间边界</text>
-
-<text class="t-sub" x="428" y="206">时间轴（流水线气泡示意）</text>
-<text class="t-sub" x="428" y="228">卡 0</text>
-<rect class="run" x="462" y="214" width="96" height="20" rx="3"/><text class="sync-t m" x="510" y="228">计算</text>
-<rect class="run" x="562" y="214" width="96" height="20" rx="3"/><text class="sync-t m" x="610" y="228">计算</text>
-<rect class="bub" x="662" y="214" width="96" height="20" rx="3"/><text class="net-t m" x="710" y="228">气泡（空转）</text>
-
-<text class="t-sub" x="428" y="256">卡 1</text>
-<rect class="bub" x="462" y="242" width="96" height="20" rx="3"/><text class="net-t m" x="510" y="256">气泡（空转）</text>
-<rect class="run" x="562" y="242" width="96" height="20" rx="3"/><text class="sync-t m" x="610" y="256">计算</text>
-<rect class="run" x="662" y="242" width="96" height="20" rx="3"/><text class="sync-t m" x="710" y="256">计算</text>
-
-<text class="s" x="428" y="294">通信：每 token P−1 次段间传输 · 代价是填充/排空期气泡</text>
+<!-- Right: Cross-node PP / EP -->
+<rect class="p-pp" x="408" y="112" width="392" height="262" rx="8"/>
+<text class="pt-pp" x="424" y="136">跨机并行（PP / EP）· 跨节点高速网络（RDMA）</text>
+<text class="t-main" x="424" y="156">稠密模型 · 流水线并行（PP）</text>
+<text class="t-sub e" x="784" y="156">按层分段 · 仅 P−1 边界传激活</text>
+<rect class="card" x="424" y="164" width="120" height="40" rx="6"/>
+<text class="t-main m" x="484" y="181">节点 0（段 1）</text><text class="t-sub m" x="484" y="197">负责层 1–60</text>
+<rect class="card" x="664" y="164" width="120" height="40" rx="6"/>
+<text class="t-main m" x="724" y="181">节点 1（段 2）</text><text class="t-sub m" x="724" y="197">负责层 61–120</text>
+<line class="line" x1="546" y1="184" x2="662" y2="184" marker-end="url(#arr)"/>
+<rect class="net" x="566" y="173" width="76" height="22" rx="11"/><text class="net-t m" x="604" y="188">段间传激活</text>
+<text class="t-xs" x="424" y="224">段 1</text>
+<rect class="run" x="456" y="212" width="104" height="16" rx="3"/><text class="sync-t m" x="508" y="224">计算</text>
+<rect class="run" x="564" y="212" width="104" height="16" rx="3"/><text class="sync-t m" x="616" y="224">计算</text>
+<rect class="bub" x="672" y="212" width="112" height="16" rx="3"/><text class="net-t m" x="728" y="224">微批气泡</text>
+<text class="t-xs" x="424" y="244">段 2</text>
+<rect class="bub" x="456" y="232" width="104" height="16" rx="3"/><text class="net-t m" x="508" y="244">微批气泡</text>
+<rect class="run" x="564" y="232" width="104" height="16" rx="3"/><text class="sync-t m" x="616" y="244">计算</text>
+<rect class="run" x="672" y="232" width="112" height="16" rx="3"/><text class="sync-t m" x="728" y="244">计算</text>
+<text class="t-sub" x="424" y="264">代价：单请求延迟不降，填充/排空期存在微批气泡</text>
+<line class="div" x1="424" y1="274" x2="784" y2="274"/>
+<text class="t-main" x="424" y="292">MoE 模型 · 专家并行（EP，如 DeepSeek-R1 671B）</text>
+<rect class="card" x="424" y="300" width="120" height="40" rx="6"/>
+<text class="t-main m" x="484" y="317">节点 0</text><text class="t-sub m" x="484" y="333">专家 E1–E128</text>
+<rect class="card" x="664" y="300" width="120" height="40" rx="6"/>
+<text class="t-main m" x="724" y="317">节点 1</text><text class="t-sub m" x="724" y="333">专家 E129–E256</text>
+<line class="line" x1="546" y1="320" x2="662" y2="320" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<rect class="ep" x="560" y="309" width="88" height="22" rx="11"/><text class="ep-t m" x="604" y="324">all-to-all</text>
+<text class="t-xs m" x="604" y="344">分发 / 聚合</text>
+<text class="t-sub" x="424" y="362">机制：按专家分卡路由 · 代价：专家热点导致负载不均</text>
 </svg>

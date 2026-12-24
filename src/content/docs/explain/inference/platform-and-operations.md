@@ -1,72 +1,80 @@
 ---
 title: 第 6 站 平台与运维
-description: 网关路由、调度准入、引擎、GPU、业务指标，每层有独立的失败模式；排查要按层取证，不能凭一个数字下结论。
+description: 推理平台分数据面、控制面与观测面五层；上 Kubernetes 需闯整组准入、百 GB 权重冷启动与流式排空三关，排障必须逐层取证。
 stage: budding
 sidebar:
   order: 6
 ---
 
 :::note[核心结论]
-平台不生产算力，它保证算力**按时到位、按量分配、坏了能被看见**。五层各有独立失败模式，线上排障必须按层取证，绝不能凭一个 `Running` 状态或 GPU 利用率下结论。
+平台不生产算力，只保证算力**按时到位、按量分配、坏了可见**。在线推理上 Kubernetes 最常死在整组准入、冷启动与流式排空三关，排障必须五层逐层取证。
 :::
 
 <figure class="atlas-figure">
-  <img src="/diagrams/inference/five-layers.svg" alt="推理平台分层架构：左侧为在线请求数据面（网关路由、推理引擎、GPU 与节点），右侧为旁路控制面（调度与扩缩容）和旁路观测面（端到端观测）" />
-  <figcaption>图 1　在线请求数据面（①→③→④）与旁路控制面（②）、观测面（⑤）的分工与失败面。</figcaption>
+  <img src="/diagrams/inference/five-layers.svg" alt="推理平台五层架构：左侧数据面三层，右侧旁路控制面与观测面" />
+  <figcaption>图 1　数据面（①→③→④）与旁路控制面（②）、观测面（⑤）的分工与失败面。</figcaption>
 </figure>
 
-## 五层分工与排障对照
+## 在线请求只走数据面三层，控制面与观测面在旁路兜底
 
-在线请求沿数据面穿过 **① 网关路由 → ③ 推理引擎 → ④ GPU 与节点**；**② 调度与扩缩容**在旁路控制面供给实例，**⑤ 端到端观测**在旁路采集全链路信号。误判最常发生在层与层的交界处：
+请求沿数据面依次穿过 **① 网关路由 → ③ 推理引擎 → ④ GPU 与节点**；**② 调度与扩缩容**在旁路供给副本，**⑤ 端到端观测**汇总真实体验：
 
 | 层 | 管什么（典型机制） | 排障查什么 | 常见假象 |
 | --- | --- | --- | --- |
-| **① 网关路由** | 转发、限流、按 KV 路由（EndPoint Picker，EPP） | 路由延迟、429 计数、后端健康状态 | 副本 `Running` 但未进后端列表 |
-| **② 调度与扩缩容** | 分配 GPU（Device Plugin / 动态资源分配 DRA）、整组调度（gang scheduling）、多机编排（LeaderWorkerSet）、按队列/KV 扩缩容（KEDA / Prometheus Adapter + HPA） | Pod `Pending` 原因、Events、Job `spec.suspend` | Pod `Running` 误以为模型已加载完成（`Ready` 仍为 `False`） |
-| **③ 推理引擎** | 连续批处理、KV 池管理、单请求执行 | 队列深度、KV 使用率、TTFT / TPOT | 引擎指标名升级后静默抓不到 |
-| **④ GPU 与节点** | 算力、HBM、卡间/节点互联 | DCGM（利用率、显存、链路错误） | `utilization.gpu` 高误以为服务健康 |
-| **⑤ 端到端观测** | 业务视角的真实体验 | 成功率、排队时长、TTFT 分位数 | 只看单层指标或平均值，漏掉 p99 |
+| **① 网关路由** | 转发、限流、端点选择器（Endpoint Picker，EPP）按 KV 水位与前缀缓存亲和选副本 | 路由延迟、429、后端池 | `Running` 未入池 |
+| **② 调度与扩缩容** | [扩展资源与 Device Plugin](/explain/infra/what-is-extended-resource/)、[动态资源分配（Dynamic Resource Allocation，DRA）](/explain/infra/dynamic-resource-allocation/)、整组调度（gang scheduling）、LeaderWorkerSet 多机编排、KEDA（Kubernetes Event-driven Autoscaling） / Prometheus Adapter + 水平 Pod 自动扩缩器（Horizontal Pod Autoscaler，HPA） | `Pending`、Events、`spec.suspend` | `Running` 当成已就绪（`Ready` 为 `False`） |
+| **③ 推理引擎** | 连续批处理、KV 池管理、单请求执行 | 队列深度、KV 使用率、TTFT/TPOT | 改指标名静默抓空 |
+| **④ GPU 与节点** | 算力、HBM、卡间与跨机互联 | DCGM 利用率、显存、链路错 | `utilization.gpu` 高当健康 |
+| **⑤ 端到端观测** | 业务视角体验 | 成功率、排队时长、TTFT 分位 | 只看单层或均值漏 p99 |
 
-> 注：Kubernetes 的 Horizontal Pod Autoscaler（HPA）原生只认 CPU、内存和 metrics API 已有指标，按队列深度或 KV 使用率扩缩容必须经 KEDA 或 Prometheus Adapter 注册外部指标。
+HPA 绝不能按 CPU 或 `utilization.gpu` 扩缩推理服务，必须经 KEDA 或 Prometheus Adapter 绑定第 3 站的队列深度与 KV 使用率指标。
 
-## 先查控制面有没有卡在 Pending
+## 推理上 Kubernetes 最常死在整组准入、百 GB 冷启动与流式断连三道关
 
-第 2 层不在监控指标里，排查是否卡在调度先看 Pending：
+- **第一关（分不到卡）——整组准入与配额死锁**：第 5 站的 671B 跨机实例需 16 卡同时就位，缺 gang scheduling 会两副本各占 8 卡死锁；排查除看 `Pending` Pod 的 `FailedScheduling` 事件，还要防 `ResourceQuota` 拦在 ReplicaSet 层或批队列控制器 Kueue 挂起 `spec.suspend`（连 Pod 都不建）。
+- **第二关（起不来）——百 GB 权重冷启动被探针误杀**：70B～671B 拉取加载权重加 CUDA Graph 编译耗 3～10 分钟，`Running` 时 `/health` 尚未就绪。短超时 `livenessProbe` 会在加载完前反复杀容器死循环；须用宽限 `startupProbe` 护航，再由 `readinessProbe` 挡住网关过早切流。
+- **第三关（缩容断流）——长流式输出（Server-Sent Events，SSE）被掐断**：32K Reasoning 生成常持续一两分钟，发布或缩容若套用常规 30 秒 `terminationGracePeriodSeconds` 强杀会大片报错；必须先网关摘流，待引擎在途请求 `num_requests_running` 归零再退出。
 
 ```bash
-kubectl get pods -A --field-selector=status.phase=Pending
+curl -s -o /dev/null -w 'HTTP=%{http_code} total=%{time_total}s\n' http://<gateway>/v1/models
+kubectl get pods -A -o wide | grep -E 'Pending|0/[1-9]|CrashLoopBackOff'
+kubectl get events -A --sort-by=.lastTimestamp | tail -n 20
 ```
 
-对单个 Pending Pod 执行 `kubectl describe pod <name>` 看 Events——GPU 不够、亲和性冲突会以 `FailedScheduling` 留在那里。注意两种漏网情况：
+先探网关返回码（`429` 限流 / `503` 无就绪后端）与端到端耗时，再筛异常 Pod 与最新事件抓 `FailedScheduling` 或 `Unhealthy` 杀容器记录。
 
-- **配额拦截无 Pod**：建 Pod 前就被 `ResourceQuota` 拒掉时，事件落在 ReplicaSet 或 Job 上，需 `describe` 上级对象。
-- **列表为空不等于过关**：被队列挂起的 Job 停在 `spec.suspend`，一个 Pod 都不会建；服务健康更不能靠这个列表证明。
+## 每项平台兜底机制都带新单点，指标断链就会静默退化
 
-## 平台能力的代价与失效信号
-
-| 机制 | 解决什么 | 代价 | 线上失效信号 |
+| 手段 | 作用 | 代价 | 线上失效信号 |
 | --- | --- | --- | --- |
-| **gang scheduling** | 避免多机/多卡半组占卡死锁 | 调度等待变长 | `Pending` 时间长、配额不足时整组一起等 |
-| **自动扩缩容** | 应对流量波峰 | 冷启动（拉镜像、拉权重、加载模型） | 扩容完成后 TTFT 仍然居高不下 |
-| **多租户限流** | 保护共享集群 SLO | 超额尾请求被拒 | 配额打满、429 变多 |
-| **按 KV 路由（EPP）** | 提升前缀缓存命中、均衡 KV 负载 | 网关成新单点，强依赖指标采集 | 网关延迟上升；引擎指标名变化时静默降级、路由失据 |
+| **gang scheduling** | 防多机多卡半组死锁 | 等待变长、难凑碎片 | 整组长期 `Pending`、缺额齐等 |
+| **按 KV/队列扩缩容** | 贴合推理水位抗波峰 | 受冷启动与指标链拖累 | 扩容后 TTFT 仍高；断链不扩 |
+| **权重缓存与优雅排空** | 加速冷启、保 SSE 不断 | 需本地缓存与更长宽限 | 启动反复杀或发布大片断流 |
+| **按 KV 亲和路由（EPP）** | 提缓存命中、均 KV 负载 | 网关成单点、强绑指标名 | 延迟升；引擎改指标名后 EPP 与 KEDA 静默失明 |
 
-:::caution[四个最容易踩的平台误判]
-- **Pod `Running` = 服务健康** → 只表示容器起来了，模型可能还在加载，网关也可能尚未切流。
-- **GPU 利用率高 = 状态好** → 高利用率可能正是队列排满或解码等带宽。
-- **扩了卡 = 扩容完成** → 冷启动路径不优化，扩容速度追不上突发流量。
-- **忽略引擎指标版本兼容** → 指标名一变，EPP 路由与自动扩缩容会静默失效且不报错。
+:::caution[四个容易踩的平台误判]
+- **Pod `Running` = 健康** → 权重可能仍在加载或未过 `readinessProbe`，网关尚未切流。
+- **GPU 利用率高 = 良好** → `utilization.gpu` 高常是排队或带宽瓶颈，切忌接入 HPA。
+- **扩出新卡 = 扩容完成** → 未优化冷启动或探针过短，追不上波峰反陷重启循环。
+- **升引擎不核指标名** → 指标名一变引擎不报错，EPP 与 KEDA 却静默失明。
 :::
 
-**自检：服务变慢了，你按什么顺序排查五层，哪一层的证据能最先排除问题？**  
-六站到这里结束：回到 [AI 推理集群阅读地图](/explain/inference/)，或直接按问题走 [附录三条路线](/explain/inference/appendix/)。
+**一句话复述。** 网关按 KV 选路、调度整组给卡、探针护住百 GB 冷启动、缩容排空长连接；五层逐层取证，永远别信单一的 Running 或 GPU 利用率。
+
+**自检：新上线的 70B 推理 Pod 状态一直是 Running，但每隔 2 分钟重启一次、网关持续报 503，你第一步查什么、多半是哪里配错了？**
+
+<details>
+<summary>核对思路</summary>
+
+先执行 `kubectl describe pod <pod-name>` 看 Events 里是否有 `Liveness probe failed` 导致容器被杀，再看容器日志停在加载权重还是捕获 CUDA Graph。根因通常是未配 `startupProbe`（或超时小于 140 GB 权重加载时长），被 `livenessProbe` 在就绪前误杀。
+
+</details>
+
+六站到这里全部走完：回到 [AI 推理集群阅读地图](/explain/inference/) 俯瞰全局，或遇到现场问题时直接查 [附录三条路线与术语速查](/explain/inference/appendix/)。
 
 **延伸阅读。**
 
-- [Kubernetes Device Plugin](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/) —— GPU 如何被声明、分配与隔离；Pod 卡在 Pending 时读。
-- [DRA](https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/) —— 按设备属性申请 GPU 的新模型；判断是否从 device plugin 迁移时读。
-- [Kueue](https://kueue.sigs.k8s.io/docs/concepts/) —— 队列、配额、准入顺序；配 gang scheduling 前读。
-- [Gateway API Inference Extension](https://gateway-api-inference-extension.sigs.k8s.io/) —— EPP 如何按 KV 等指标选后端；路由或扩容不生效时读。
-- [LeaderWorkerSet](https://github.com/kubernetes-sigs/lws) —— 多机推理最小抽象；多机服务起不来时读。
-- [vLLM Production Metrics](https://docs.vllm.ai/en/latest/usage/metrics.html) —— 引擎侧该看哪些数；搭监控时读。
-- [DCGM Exporter](https://github.com/NVIDIA/dcgm-exporter) —— GPU 侧指标来源；数值与预期对不上时读。
+- [Kubernetes Device Plugin](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/) / [DRA](https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/) —— GPU 分配。
+- [Kueue](https://kueue.sigs.k8s.io/docs/concepts/) / [LeaderWorkerSet](https://github.com/kubernetes-sigs/lws) —— 整组准入与多机编排。
+- [Gateway API Inference Extension](https://gateway-api-inference-extension.sigs.k8s.io/) —— EPP 按 KV 选路。
+- [vLLM Metrics](https://docs.vllm.ai/en/latest/usage/metrics.html) / [DCGM Exporter](https://github.com/NVIDIA/dcgm-exporter) —— 引擎与 GPU 指标。

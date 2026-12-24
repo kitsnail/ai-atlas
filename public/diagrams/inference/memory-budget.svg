@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-labelledby="mb-title mb-desc">
-<title id="mb-title">单卡 80 GB 显存空间切分（7B MHA FP16 算例）</title>
-<desc id="mb-desc">80 GB 显存条从左到右分为约 14 GB 固定权重、约 5 GB 激活与框架预留、约 1 GB 分页碎片，以及约 60 GB 的 KV 缓存可用池，按单请求 4 GB 估算约支持 15 并发。</desc>
+<title id="mb-title">单卡 80 GB 显存空间切分（8B GQA BF16 算例）</title>
+<desc id="mb-desc">80 GB 显存条从左到右分为约 16 GB 固定权重、约 3 GB 激活与 CUDA Graph 预留、约 1 GB 分页余量，以及约 60 GB 的 KV 缓存可用池，8B GQA 单 token KV 为 128 KiB，8K 上下文占 1 GB 约支持 60 并发，32K 长思维链占 4 GB 约支持 15 并发。</desc>
 <style>
 text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
 .h{fill:#263238;font-size:16px;font-weight:700}
@@ -27,34 +27,34 @@ text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
 <defs>
 <clipPath id="bar-clip"><rect x="30" y="84" width="700" height="64" rx="6"/></clipPath>
 </defs>
-<text class="h" x="30" y="34">单卡 80 GB 显存空间切分（7B MHA FP16 算例）</text>
-<text class="s" x="30" y="54">先扣除权重、激活与碎片，剩余的 KV 缓存可用池直接决定并发上限</text>
+<text class="h" x="30" y="34">单卡 80 GB 显存空间切分（8B GQA BF16 算例）</text>
+<text class="s" x="30" y="54">扣除权重、激活 / CUDA Graph 与分页余量后，剩余 60 GB KV 缓存池决定并发上限</text>
 <text class="s" x="30" y="76">0 GB</text>
-<text class="s m" x="206" y="76">20 GB（固定与预留）</text>
+<text class="s m" x="206" y="76">20 GB（固定开销）</text>
 <text class="s r" x="730" y="76">80 GB</text>
 <g clip-path="url(#bar-clip)">
-<rect class="w" x="30" y="84" width="123" height="64"/>
-<rect class="a" x="153" y="84" width="44" height="64"/>
-<rect class="f" x="197" y="84" width="9" height="64"/>
+<rect class="w" x="30" y="84" width="140" height="64"/>
+<rect class="a" x="170" y="84" width="26" height="64"/>
+<rect class="f" x="196" y="84" width="10" height="64"/>
 <rect class="kv" x="206" y="84" width="524" height="64"/>
 </g>
 <rect class="frame" x="30" y="84" width="700" height="64" rx="6"/>
-<text class="inv m" x="91" y="113">14 GB</text>
-<text class="invs m" x="91" y="131">固定权重</text>
-<text class="inv m" x="175" y="121">5</text>
+<text class="inv m" x="100" y="113">16 GB</text>
+<text class="invs m" x="100" y="131">固定权重</text>
+<text class="inv m" x="183" y="121">3</text>
 <text class="inv m" x="468" y="113">KV 缓存可用池 · 约 60 GB</text>
-<text class="invs m" x="468" y="133">60 GB ÷ 单请求 4 GB（8K 上下文）≈ 15 并发</text>
-<path class="ln" d="M91 148 V172"/>
-<text class="k" x="30" y="190">固定权重（约 14 GB）</text>
-<text class="s" x="30" y="208">参数量 × 每参数字节数</text>
-<path class="ln" d="M175 148 V234 H192"/>
-<text class="k" x="198" y="238">激活与框架预留（约 5 GB）</text>
-<text class="s" x="198" y="256">随 batch 与序列长度浮动</text>
-<path class="ln" d="M201 148 V186 H232"/>
-<text class="k" x="238" y="190">少量分页碎片（约 1 GB）</text>
-<text class="s" x="238" y="208">分页后仍留少量余量</text>
-<rect class="card" x="450" y="172" width="280" height="84" rx="6"/>
-<text class="t1" x="466" y="196">并发上限是一道除法</text>
-<text class="s" x="466" y="218">可用 KV 池（60 GB）÷ 单请求（4 GB）≈ 15</text>
-<text class="s" x="466" y="238">换用 GQA 或更短上下文，分母变小则并发翻倍</text>
+<text class="invs m" x="468" y="133">8K 日常（1 GB/请求）≈ 60 并发 ｜ 32K 长思维链（4 GB/请求）≈ 15 并发</text>
+<path class="ln" d="M100 148 V172"/>
+<text class="k" x="30" y="190">固定权重（约 16 GB）</text>
+<text class="s" x="30" y="208">8B 参数 × BF16 2 字节</text>
+<path class="ln" d="M183 148 V220"/>
+<text class="k" x="170" y="238">激活与 CUDA Graph（约 3 GB）</text>
+<text class="s" x="170" y="256">前向峰值激活 + 图捕获预留</text>
+<path class="ln" d="M201 148 V186 H224"/>
+<text class="k" x="230" y="190">分页余量（约 1 GB）</text>
+<text class="s" x="230" y="208">PagedAttention 页内尾块</text>
+<rect class="card" x="412" y="172" width="318" height="84" rx="6"/>
+<text class="t1" x="428" y="196">并发上限是一道除法</text>
+<text class="s" x="428" y="218">8B GQA 单 token KV = 128 KiB</text>
+<text class="s" x="428" y="238">8K 占 1 GB → 60 并发；32K 占 4 GB → 15 并发</text>
 </svg>

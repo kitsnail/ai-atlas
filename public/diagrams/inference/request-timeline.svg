@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 260" role="img" aria-labelledby="rt-title rt-desc">
 <title id="rt-title">一次推理请求的时间线</title>
-<desc id="rt-desc">请求依次经过提交、排队、预填充、首字产出、解码步 1 到 N 与结束；下方括弧标出 TTFT、请求级平均 TPOT 与步间瞬时 ITL。</desc>
+<desc id="rt-desc">请求依次经过提交、排队、预填充、首字产出、解码步 1 到 N−1（产出 token 2 至 N）与结束；下方括弧标出 TTFT、请求级平均 TPOT 与步间瞬时 ITL。</desc>
 <style>
 text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
 .h{fill:#263238;font-size:16px;font-weight:700}
@@ -41,8 +41,8 @@ text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
 <circle class="dot1" cx="394" cy="119" r="5"/>
 <text class="t1 m" x="394" y="74">首字产出</text>
 <rect class="b3" x="414" y="96" width="284" height="46" rx="6"/>
-<text class="t3 m" x="556" y="116">解码步 1 … N</text>
-<text class="s m" x="556" y="133">token 1 · token 2 · … · token N</text>
+<text class="t3 m" x="556" y="116">解码步 1 … N−1</text>
+<text class="s m" x="556" y="133">token 2 · token 3 · … · token N</text>
 <circle class="dot" cx="734" cy="119" r="4.5"/>
 <text class="s m" x="734" y="74">结束</text>
 <path class="br1" d="M46 156v16h348v-16M220 172v8"/>

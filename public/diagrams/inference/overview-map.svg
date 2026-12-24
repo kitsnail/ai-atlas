@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 740" role="img" aria-labelledby="inf-map-title inf-map-desc">
   <title id="inf-map-title">AI 推理集群六站地图：三个矛盾与六个站</title>
-  <desc id="inf-map-desc">中央第 1 站解释 decode 算力闲置的物理来源，分出三条矛盾分别指向第 2 站显存预算、第 3 站带宽与批处理、第 4 站调度与延迟；下方外圈由第 5 站并行与互联与第 6 站平台与运维兜底。</desc>
+  <desc id="inf-map-desc">中央第 1 站解释 Prefill 吃算力、Decode 吃带宽的物理来源，分出三条矛盾分别指向第 2 站显存预算（GQA/MLA、FP8 与前缀缓存）、第 3 站带宽与批处理（连续批处理、投机解码与 Goodput）、第 4 站调度与延迟（TTFT/TPOT/ITL、分块预填充与 PD 分离）；下方外圈由第 5 站并行与互联（DP/TP/PP/EP 拓扑法则）与第 6 站平台与运维兜底。</desc>
   <style>
     text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
     .title { fill: #263238; font-size: 22px; font-weight: 700; }
@@ -8,7 +8,7 @@
     .center-title { fill: #263238; font-size: 17px; font-weight: 700; }
     .chip-text { fill: #263238; font-size: 13px; font-weight: 600; }
     .station-title { fill: #263238; font-size: 15px; font-weight: 700; }
-    .station-detail { fill: #526069; font-size: 13px; }
+    .station-detail { fill: #526069; font-size: 12px; }
     .station-number { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
     .note { fill: #66727a; font-size: 13px; }
     .card { fill: #fff; stroke: #c8d0d4; stroke-width: 1.5; }
@@ -42,7 +42,7 @@
   <rect x="240" y="92" width="620" height="126" rx="20" class="center"/>
   <circle cx="276" cy="126" r="16" class="n1"/>
   <text x="276" y="126" class="station-number">1</text>
-  <text x="304" y="132" class="center-title">三个矛盾的物理来源（decode 算力闲置）</text>
+  <text x="304" y="132" class="center-title">三个矛盾的物理来源（Prefill 吃算力 · Decode 吃带宽）</text>
   <rect x="266" y="160" width="178" height="38" rx="12" class="chip"/>
   <text x="355" y="184" class="chip-text" text-anchor="middle">装不下 · 显存容量</text>
   <rect x="461" y="160" width="178" height="38" rx="12" class="chip"/>
@@ -55,27 +55,27 @@
     <circle cx="72" cy="324" r="16" class="n2"/>
     <text x="72" y="324" class="station-number">2</text>
     <text x="100" y="330" class="station-title">显存预算</text>
-    <text x="60" y="366" class="station-detail">显存装不下「权重 + KV 缓存」</text>
-    <text x="60" y="392" class="station-detail">量化 · GQA/MLA · PagedAttention</text>
-    <text x="60" y="416" class="station-detail">前缀缓存 · KV 缓存卸载</text>
+    <text x="56" y="366" class="station-detail">可用 KV 池 ÷ 单请求 KV = 并发上限</text>
+    <text x="56" y="392" class="station-detail">GQA / MLA · FP8 量化 · PagedAttention</text>
+    <text x="56" y="416" class="station-detail">前缀缓存 · 长输出霸占 KV 池</text>
   </g>
   <g>
     <rect x="395" y="290" width="310" height="145" rx="14" class="card"/>
     <circle cx="427" cy="324" r="16" class="n3"/>
     <text x="427" y="324" class="station-number">3</text>
     <text x="455" y="330" class="station-title">带宽与批处理</text>
-    <text x="415" y="366" class="station-detail">每生成 1 token 都要把权重搬一遍</text>
-    <text x="415" y="392" class="station-detail">连续批处理 · 分块预填充 · 投机解码</text>
-    <text x="415" y="416" class="station-detail">提高算术强度，分摊显存带宽</text>
+    <text x="411" y="366" class="station-detail">单步重读全部权重，batch=B 把强度推向 B</text>
+    <text x="411" y="392" class="station-detail">连续批处理 · 投机解码</text>
+    <text x="411" y="416" class="station-detail">在 SLO 约束下做高有效吞吐（Goodput）</text>
   </g>
   <g>
     <rect x="750" y="290" width="310" height="145" rx="14" class="card"/>
     <circle cx="782" cy="324" r="16" class="n4"/>
     <text x="782" y="324" class="station-number">4</text>
     <text x="810" y="330" class="station-title">调度与延迟</text>
-    <text x="770" y="366" class="station-detail">首字要排队，出字被长请求打断</text>
-    <text x="770" y="392" class="station-detail">抢占 · PD 分离 · 限流</text>
-    <text x="770" y="416" class="station-detail">隔离 TTFT 与 TPOT 的互相拖累</text>
+    <text x="766" y="366" class="station-detail">拆开 TTFT（首字）、TPOT（平均）与 ITL（尖刺）</text>
+    <text x="766" y="392" class="station-detail">分块预填充 · PD 分离 · 抢占与限流</text>
+    <text x="766" y="416" class="station-detail">消除长 Prefill 对 Decode 的同卡阻塞</text>
   </g>
 
   <!-- Outer fallback ring: Stations 5 & 6 -->
@@ -86,16 +86,16 @@
     <circle cx="102" cy="568" r="16" class="n5"/>
     <text x="102" y="568" class="station-number">5</text>
     <text x="130" y="574" class="station-title">并行与互联</text>
-    <text x="90" y="610" class="station-detail">机内 TP（NVLink）切分单层计算</text>
-    <text x="90" y="636" class="station-detail">跨机 PP（流水线），通信代价高一个数量级</text>
+    <text x="90" y="610" class="station-detail">装得下先扩多副本（DP）；破单卡机内 NVLink 切 TP</text>
+    <text x="90" y="636" class="station-detail">破单机：稠密模型走 PP，MoE 模型走 EP</text>
   </g>
   <g>
     <rect x="570" y="534" width="460" height="122" rx="14" class="card"/>
     <circle cx="602" cy="568" r="16" class="n6"/>
     <text x="602" y="568" class="station-number">6</text>
     <text x="630" y="574" class="station-title">平台与运维</text>
-    <text x="590" y="610" class="station-detail">从提交服务到用户拿到首字，每一层都会坏</text>
-    <text x="590" y="636" class="station-detail">Kubernetes · 网关 · 观测与排障兜底</text>
+    <text x="590" y="610" class="station-detail">数据面（网关→引擎→GPU）与旁路控制/观测面</text>
+    <text x="590" y="636" class="station-detail">整组调度 · 权重冷启动探针 · 流式优雅排空</text>
   </g>
 
   <text x="550" y="716" class="note" text-anchor="middle">编号即推荐阅读顺序</text>

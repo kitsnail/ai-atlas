@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 340" role="img" aria-labelledby="gp-title gp-desc">
+<title id="gp-title">吞吐与单用户速度的帕累托边界：为什么只盯极限吞吐会毁掉体验</title>
+<desc id="gp-desc">横轴为单请求 TPOT（越左越快、越右越慢），纵轴为单卡总吞吐。竖直红虚线标出 TPOT SLO 红线，左侧为 Goodput 达标区，右侧为超标区。下方实线为 BF16 基准曲线，标出 batch=1、最大 Goodput 工作点与 batch 过大饱和段；上方虚线为优化后外推前沿，箭头表示 FP8 量化与投机解码将整条曲线向左上外推。</desc>
+<defs>
+  <marker id="ar-ax" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0 1 L7 4 L0 7 Z" class="ax-fill"/>
+  </marker>
+  <marker id="ar-up" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto">
+    <path d="M0 1 L7 4 L0 7 Z" class="up-fill"/>
+  </marker>
+</defs>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:15.5px;font-weight:700}
+.s{fill:#526069;font-size:11.5px}
+.ax-lbl{fill:#334148;font-size:12px;font-weight:700}
+.tk{fill:#5a6972;font-size:11px}
+.z-ok{fill:#f2faf5}
+.z-bad{fill:#fff5f2}
+.grid{stroke:#dce4e8;stroke-width:1}
+.ax{stroke:#64737b;stroke-width:1.5;fill:none}
+.ax-fill{fill:#64737b}
+.slo{stroke:#c9402a;stroke-width:1.8;stroke-dasharray:5 4}
+.slo-t{fill:#b53420;font-size:11.5px;font-weight:700}
+.c-base{stroke:#2878b5;stroke-width:2.5;fill:none}
+.c-opt{stroke:#2a8552;stroke-width:2.5;stroke-dasharray:7 4;fill:none}
+.ar{stroke:#2a8552;stroke-width:2;fill:none}
+.up-fill{fill:#2a8552}
+.lead{stroke:#7a878d;stroke-width:1.1;fill:none}
+.d-base{fill:#2878b5;stroke:#fff;stroke-width:1.6}
+.d-opt{fill:#2a8552;stroke:#fff;stroke-width:1.6}
+.d-bad{fill:#c9402a;stroke:#fff;stroke-width:1.6}
+.halo{fill:#2878b5;fill-opacity:.18;stroke:#2878b5;stroke-width:1.2}
+.t-ok{fill:#1e663d;font-size:11.5px;font-weight:700}
+.t-bad{fill:#b53420;font-size:11.5px;font-weight:700}
+.t-b{fill:#1f5f8f;font-size:11.5px;font-weight:700}
+.m{text-anchor:middle}
+.e{text-anchor:end}
+@media(prefers-color-scheme:dark){
+  .h{fill:#eef2f3}.s{fill:#a8b6bc}.ax-lbl{fill:#d5dfe4}.tk{fill:#9aa9b0}
+  .z-ok{fill:#14271d}.z-bad{fill:#2c1916}.grid{stroke:#2b363c}
+  .ax{stroke:#8c9aa0}.ax-fill{fill:#8c9aa0}.lead{stroke:#8c9aa0}
+  .slo{stroke:#ef7964}.slo-t{fill:#f39280}.t-bad{fill:#f39280}
+  .c-base{stroke:#5aa3d8}.t-b{fill:#7bbce8}.d-base{fill:#5aa3d8;stroke:#141b1f}
+  .halo{fill:#5aa3d8;fill-opacity:.22;stroke:#5aa3d8}
+  .c-opt{stroke:#4eb378}.ar{stroke:#4eb378}.up-fill{fill:#4eb378}.t-ok{fill:#72cc96}
+  .d-opt{fill:#4eb378;stroke:#141b1f}.d-bad{fill:#ef7964;stroke:#141b1f}
+}
+</style>
+<text class="h" x="24" y="22">吞吐与单用户速度的帕累托边界：为什么只盯极限吞吐会毁掉体验</text>
+<text class="s" x="24" y="40">调大 batch 是在同一条曲线上拿延迟换吞吐；FP8 量化与投机解码是把整条曲线向左上外推</text>
+<rect class="z-ok" x="84" y="56" width="336" height="230"/>
+<rect class="z-bad" x="420" y="56" width="328" height="230"/>
+<line class="grid" x1="84" y1="114" x2="748" y2="114"/>
+<line class="grid" x1="84" y1="172" x2="748" y2="172"/>
+<line class="grid" x1="84" y1="230" x2="748" y2="230"/>
+<text class="t-ok m" x="252" y="74">SLO 达标区（有效吞吐 Goodput）</text>
+<text class="t-bad m" x="584" y="74">超标区（排队/重算，无效吞吐）</text>
+<line class="ax" x1="84" y1="286" x2="84" y2="52" marker-end="url(#ar-ax)"/>
+<line class="ax" x1="84" y1="286" x2="754" y2="286" marker-end="url(#ar-ax)"/>
+<text class="ax-lbl m" transform="rotate(-90 26 172)" x="26" y="172">单卡总吞吐（tokens/s/GPU）</text>
+<text class="tk e" x="76" y="72">高</text>
+<text class="tk e" x="76" y="176">中</text>
+<text class="tk e" x="76" y="282">低</text>
+<text class="tk m" x="124" y="302">~5 ms</text>
+<text class="slo-t m" x="420" y="302">50 ms</text>
+<text class="tk m" x="640" y="302">100+ ms</text>
+<text class="ax-lbl m" x="416" y="324">单请求 TPOT（ms/token，越左越快 → 越右越慢）</text>
+<line class="slo" x1="420" y1="56" x2="420" y2="286"/>
+<text class="slo-t" x="428" y="274">TPOT SLO 红线（如 50 ms/tok）</text>
+<path class="c-opt" d="M112 222 C188 172 298 136 420 122 C526 110 622 103 732 99"/>
+<path class="c-base" d="M124 262 C198 228 302 198 420 186 C524 174 620 163 732 158"/>
+<line class="ar" x1="242" y1="212" x2="218" y2="177" marker-end="url(#ar-up)"/>
+<line class="ar" x1="334" y1="191" x2="306" y2="147" marker-end="url(#ar-up)"/>
+<text class="t-ok" x="100" y="110">FP8 量化 / 投机解码</text>
+<text class="s" x="100" y="126">不牺牲 TPOT，把整条前沿推高</text>
+<text class="t-ok" x="434" y="137">优化后前沿（外推曲线）</text>
+<text class="t-b e" x="738" y="148">BF16 常规解码（基准）</text>
+<text class="t-b" x="214" y="246">调大 batch ↗</text>
+<circle class="d-opt" cx="420" cy="122" r="4.5"/>
+<circle class="d-base" cx="124" cy="262" r="4.8"/>
+<text class="t-b" x="150" y="266">batch=1</text>
+<text class="s" x="150" y="281">TPOT 最快（~5 ms），总吞吐最低</text>
+<circle class="halo" cx="420" cy="186" r="9.5"/>
+<circle class="d-base" cx="420" cy="186" r="5"/>
+<line class="lead" x1="412" y1="194" x2="394" y2="210"/>
+<text class="t-b e" x="410" y="222">最大 Goodput 工作点</text>
+<text class="s e" x="410" y="237">batch=32~64</text>
+<circle class="d-bad" cx="640" cy="163" r="5"/>
+<text class="t-bad m" x="640" y="195">batch 过大</text>
+<text class="s m" x="640" y="210">逼近带宽/KV 上限，吞吐几乎不涨</text>
+<text class="s m" x="640" y="225">TPOT 暴涨并触发抢占</text>
+</svg>

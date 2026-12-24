@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 340" role="img" aria-labelledby="rf-title rf-desc">
+<title id="rf-title">H100 推理屋顶线（Roofline）：为什么解码卡在带宽，预填充卡在算力</title>
+<desc id="rf-desc">对数示意双轴 Roofline 图：左侧斜坡代表 HBM 带宽墙 3.35 TB/s，在算术强度约 148 FLOP/byte 处转为 BF16 稠密算力平顶 494.5 TFLOPS；图中标出单请求 Decode、Batch Decode 与长输入 Prefill 的落点。</desc>
+<defs>
+  <marker id="ax" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1 1.5L7 4L1 6.5" fill="none" stroke="context-stroke" stroke-width="1.4"/>
+  </marker>
+  <marker id="ar1" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1 1.5L7 4L1 6.5" fill="none" stroke="context-stroke" stroke-width="1.6"/>
+  </marker>
+</defs>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:15.5px;font-weight:700}
+.s{fill:#526069;font-size:11.5px}
+.sm{fill:#526069;font-size:10.5px}
+.zn{fill:#6a7880;font-size:10.5px;font-weight:600}
+.z-bw{fill:#f2faf5;fill-opacity:.7}
+.z-cp{fill:#fff8ee;fill-opacity:.65}
+.ax{stroke:#7a878d;stroke-width:1.4;fill:none}
+.gd{stroke:#a7b4ba;stroke-width:1.1;stroke-dasharray:4 3;fill:none}
+.rg{stroke:#7a878d;stroke-width:1.3;stroke-dasharray:4 3;fill:none}
+.rf-bw{stroke:#2a8552;stroke-width:2.6;fill:none}
+.rf-cp{stroke:#c87a19;stroke-width:2.6;fill:none}
+.climb{stroke:#2878b5;stroke-width:2.4;fill:none}
+.ld1{stroke:#2878b5;stroke-width:1.2;stroke-dasharray:3 2;fill:none}
+.ld2{stroke:#c87a19;stroke-width:1.2;stroke-dasharray:3 2;fill:none}
+.ld3{stroke:#2a8552;stroke-width:1.2;stroke-dasharray:3 2;fill:none}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.5}
+.b2{fill:#fff8ee;stroke:#c87a19;stroke-width:1.5}
+.b3{fill:#f2faf5;stroke:#2a8552;stroke-width:1.5}
+.t1{fill:#1f5f8f;font-size:11.5px;font-weight:700}
+.t2{fill:#9a5b0c;font-size:11.5px;font-weight:700}
+.t3{fill:#1e663d;font-size:11.5px;font-weight:700}
+.d0{fill:#263238}.d1{fill:#2878b5}.d2{fill:#c87a19}.d3{fill:#2a8552}
+.m{text-anchor:middle}.r{text-anchor:end}
+@media(prefers-color-scheme:dark){
+  .h{fill:#eef2f3}.s,.sm{fill:#a8b6bc}.zn{fill:#9aa8ae}
+  .z-bw{fill:#192e22;fill-opacity:.45}.z-cp{fill:#332615;fill-opacity:.4}
+  .ax,.rg{stroke:#8c9aa0}.gd{stroke:#5d6c73}.d0{fill:#eef2f3}
+  .rf-bw,.ld3{stroke:#4eb378}.d3{fill:#4eb378}
+  .rf-cp,.ld2{stroke:#e09a3e}.d2{fill:#e09a3e}
+  .climb,.ld1{stroke:#5aa3d8}.d1{fill:#5aa3d8}
+  .b1{fill:#1b2a35;stroke:#5aa3d8}.t1{fill:#7bbce8}
+  .b2{fill:#332615;stroke:#e09a3e}.t2{fill:#f0b868}
+  .b3{fill:#192e22;stroke:#4eb378}.t3{fill:#72cc96}
+}
+</style>
+<text class="h" x="28" y="28">H100 推理屋顶线（Roofline）：为什么解码卡在带宽，预填充卡在算力</text>
+<text class="s" x="28" y="48">HBM 带宽 3.35 TB/s（斜坡） · BF16 稠密峰值 494.5 TFLOPS（平顶） · 算力拐点 ≈ 148 FLOP/byte</text>
+<polygon class="z-bw" points="88,270 424,102 424,270"/>
+<rect class="z-cp" x="424" y="102" width="312" height="168"/>
+<line class="gd" x1="88" y1="102" x2="424" y2="102"/>
+<line class="gd" x1="88" y1="246" x2="136" y2="246"/>
+<line class="gd" x1="136" y1="246" x2="136" y2="270"/>
+<line class="rg" x1="424" y1="102" x2="424" y2="270"/>
+<line class="ax" x1="88" y1="270" x2="88" y2="76" marker-end="url(#ax)"/>
+<line class="ax" x1="88" y1="270" x2="746" y2="270" marker-end="url(#ax)"/>
+<path class="ax" d="M84 102h4M84 246h4M136 270v5M296 270v5M424 270v5M592 270v5"/>
+<text class="sm m" x="88" y="69">可达算力 (TFLOPS)</text>
+<text class="sm r" x="80" y="100">494.5</text>
+<text class="sm r" x="80" y="113">TFLOPS</text>
+<text class="sm r" x="80" y="249">3.35</text>
+<text class="sm m" x="136" y="286">1</text>
+<text class="sm m" x="296" y="286">16</text>
+<text class="sm m" x="424" y="286">148（拐点）</text>
+<text class="sm m" x="592" y="286">512+</text>
+<text class="s m" x="424" y="305">算术强度（FLOP/byte，对数示意）</text>
+<line class="rf-bw" x1="88" y1="270" x2="424" y2="102"/>
+<line class="rf-cp" x1="424" y1="102" x2="736" y2="102"/>
+<line class="climb" x1="302" y1="158" x2="404" y2="107" marker-end="url(#ar1)"/>
+<circle class="d0" cx="424" cy="102" r="4"/>
+<circle class="d3" cx="136" cy="246" r="5"/>
+<circle class="d1" cx="296" cy="166" r="5"/>
+<circle class="d2" cx="592" cy="102" r="5"/>
+<text class="s r" x="416" y="88">拐点 ≈ 148 FLOP/byte</text>
+<text class="t2" x="440" y="88">平顶 = BF16 稠密算力墙 494.5 TFLOPS</text>
+<text class="t3 m" style="font-size:10.5px" transform="translate(318 172) rotate(-26.565)">斜坡 = HBM 带宽墙 3.35 TB/s</text>
+<text class="zn r" x="414" y="204">← 带宽受限区</text>
+<text class="zn" x="434" y="204">算力受限区 →</text>
+<line class="ld3" x1="142" y1="246" x2="196" y2="246"/>
+<rect class="b3" x="196" y="219" width="224" height="44" rx="6"/>
+<text class="t3 m" x="308" y="237">单请求 Decode（~3.4 TFLOPS）</text>
+<text class="sm m" x="308" y="254">每读 2 byte 权重做 2 FLOP，99% 算力闲置</text>
+<line class="ld1" x1="298" y1="132" x2="350" y2="132"/>
+<rect class="b1" x="96" y="110" width="202" height="44" rx="6"/>
+<text class="t1 m" x="197" y="128">Batch Decode (batch=16~64)</text>
+<text class="sm m" x="197" y="145">批处理共享权重读取，沿斜坡向右爬升</text>
+<line class="ld2" x1="592" y1="108" x2="592" y2="136"/>
+<rect class="b2" x="478" y="136" width="240" height="46" rx="6"/>
+<text class="t2 m" x="598" y="155">长输入 Prefill（&gt;148 FLOP/byte）</text>
+<text class="sm m" x="598" y="172">大矩阵乘吃满 Tensor Core，卡在算力平顶</text>
+<text class="sm" x="28" y="327">注：厂商表 989 TFLOPS 含 2:4 稀疏，稠密推理取一半（494.5 TFLOPS）。</text>
+</svg>
