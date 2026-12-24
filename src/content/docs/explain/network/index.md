@@ -14,27 +14,10 @@ AI 网络的敌人不是平均带宽，是「所有卡在同一毫秒说话」�
 
 图 1 是六个站的位置。
 
-```text
-  根：一个 step，所有 GPU 在同一毫秒发送
-   |
-   v
-[1] 流量形状     incast / AllReduce / AllGather / AllToAll
-   |
-   v
-[2] 协议         IB / RoCEv2 / 普通以太
-   |
-   v
-[3] 拓扑         fat-tree / rail / N:1 收敛比
-   |
-   v
-[4] 拥塞         PFC / ECN / DCQCN / PFC 反压
-   |
-   v
-[5] 集合通信路径  NCCL：发现拓扑 -> 选 ring 或 tree
-   |
-   v
-[6] 排障         误码 / link flap / CRC / perftest
-```
+<figure class="atlas-figure">
+  <img src="/diagrams/network/overview-map.svg" alt="AI 网络六站地图：从所有 GPU 在同一毫秒发送的根因出发，顺次串联流量形状、协议、拓扑、拥塞、集合通信路径与排障六个站。" />
+  <figcaption>图 1　AI 网络六个站：从同一毫秒发送到排障的主线位置。</figcaption>
+</figure>
 
 六站与地图一一对应。
 

@@ -15,9 +15,9 @@ sidebar:
 
 Core 只提供任务、actor 和对象，不知道什么叫一次训练、一个模型服务。训练要知道哪份 checkpoint 能接着用，搜索要知道哪些试验该停，服务要知道请求从哪里进，数据要知道怎么切块。这些都不属于 Core 的语义，于是每个库在 Core 之上补一层约定。四个库没有各自的运行时，它们都用 task 与 actor 调度，结果放进同一个对象存储，因此共享的是同一批资源。
 
-**三件必须记住的事。** 一是 Train 管多机训练能否重来。截至文档当前版本，Train V2 是 Ray 2.51 的默认版本，V1 将在 Ray 3.0 移除。V2 能恢复 worker 进程失败、节点失败（含抢占）和 driver 失败，办法是关停全部 worker、重建 worker group，再从最近一次上报的 checkpoint 继续。但容错有一个开关：worker 容错的默认值是 `max_failures=0`（允许的 worker 失败次数上限，0 即不容错），不显式打开就没有恢复。训练函数里若没有存取 checkpoint 的逻辑，重启后只能从零开始。复用同一个 run name 时，系统会加载旧 run 的状态，而不是全新开始。截至文档当前版本，`Trainer.restore` 与 `resume_from_checkpoint` 自 Ray 2.43 起已废弃，旧教程要换掉。
+**三件必须记住的事。** 一是 Train 管多机训练能否重来。Train V2 是 Ray 2.51 的默认版本，V1 将在 Ray 3.0 移除。V2 能恢复 worker 进程失败、节点失败（含抢占）和 driver 失败，办法是关停全部 worker、重建 worker group，再从最近一次上报的 checkpoint 继续。但容错有一个开关：worker 容错的默认值是 `max_failures=0`（允许的 worker 失败次数上限，0 即不容错），不显式打开就没有恢复。训练函数里若没有存取 checkpoint 的逻辑，重启后只能从零开始。复用同一个 run name 时，系统会加载旧 run 的状态，而不是全新开始。`Trainer.restore` 与 `resume_from_checkpoint` 自 Ray 2.43 起已废弃，旧教程要换掉。
 
-二是 Tune 与 Serve。Tune 做超参搜索，把一组试验当作一批 task 或 actor 并行地跑，搜索和调度决定哪些试验继续、哪些提前停。Serve 做在线推理 API 的服务化，由三类 actor 组成：Controller 管应用状态与扩缩容，proxy 接收 HTTP 请求并转发，replica 持有模型并执行调用。截至文档当前版本，默认只有一个 HTTP proxy，运行在 head 节点上，入口因此是单点。模型组合调用可以经由 DeploymentHandle（直接调用另一个 deployment 的句柄，不经过入口 proxy）直达目标。
+二是 Tune 与 Serve。Tune 做超参搜索，把一组试验当作一批 task 或 actor 并行地跑，搜索和调度决定哪些试验继续、哪些提前停。Serve 做在线推理 API 的服务化，由三类 actor 组成：Controller 管应用状态与扩缩容，proxy 接收 HTTP 请求并转发，replica 持有模型并执行调用。默认只有一个 HTTP proxy，运行在 head 节点上，入口因此是单点。模型组合调用可以经由 DeploymentHandle（直接调用另一个 deployment 的句柄，不经过入口 proxy）直达目标。
 
 三是 Data 管数据怎么流过集群。executor 调度 task 与 actor，数据以 block 为单位，传递的是 block 的引用，所以超过集群内存的数据集也能流式处理。典型症状是内存不足（Out Of Memory，OOM）：对象存储占用过高会挤占 worker 执行用户函数的内存，导致 worker 被杀；超大的单行（如大图）无法再切分，block 的大小也就失去控制。
 

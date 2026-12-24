@@ -12,27 +12,10 @@ sidebar:
 
 图 1 是六个站的位置。
 
-```text
-第 1 站  一次 step 的钱花在哪：前向 + 反向 + 更新，为什么 MFU 只有 40%
-   │
-   ├─ 装不下（显存三份账）  参数 · 梯度 · 优化器状态 · 激活
-   │      DP/TP/PP/EP · ZeRO/FSDP · 重计算 · 卸载
-   │      → 第 2 站  并行与显存
-   │
-   ├─ 传不动（每步同步）    AllReduce · AllGather · ReduceScatter · AllToAll
-   │      NVLink 机内 / IB 机间 · 拓扑感知 · 通信重叠 · NCCL
-   │      → 第 3 站  通信与拓扑
-   │
-   ├─ 喂不上（数据管线）    tokenize · 打包 · DataLoader · 存储带宽
-   │      → 第 4 站  数据与存储
-   │
-   └─ 跑不断（几周长跑）    硬件故障 · 慢节点 · 静默数据损坏
-          checkpoint · 弹性训练 · 故障率算术
-          → 第 5 站  稳定性与容错
-
-一群机器的组织方式，交给平台：
-   第 6 站  平台与调度    gang scheduling · 拓扑感知调度 · 三层可观测
-```
+<figure class="atlas-figure">
+  <img src="/diagrams/training/overview-map.svg" alt="AI 训练集群六站地图：从第 1 站一次 step 的钱花在哪出发，展开装不下、传不动、喂不上、跑不断四个矛盾到第 2 至 5 站，底部由第 6 站平台与调度兜底" />
+  <figcaption>图 1　AI 训练集群的四个矛盾与六个站点。</figcaption>
+</figure>
 
 六站与地图一一对应。
 

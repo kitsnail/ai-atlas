@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 280" role="img" aria-labelledby="dp-title dp-desc">
+<title id="dp-title">训练数据供给管线的四段与瓶颈归属</title>
+<desc id="dp-desc">训练样本送入 GPU 前依次经过读取、解码、切词 Tokenize、序列打包四段，任一段断供都会导致 GPU 出现锯齿空转。</desc>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M1 1 L9 5 L1 9 Z" class="ar"/>
+</marker>
+</defs>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:11.5px}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.bw{fill:#fff8ee;stroke:#d97706;stroke-width:1.6}
+.bg{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.t{fill:#263238;font-size:13px;font-weight:700}
+.tw{fill:#b45309;font-size:13px;font-weight:700}
+.tg{fill:#2878b5;font-size:13px;font-weight:700}
+.tag{fill:#526069;font-size:11px;font-weight:600}
+.tagw{fill:#b45309;font-size:11px;font-weight:600}
+.ln{stroke:#7a878d;stroke-width:1.6;fill:none}
+.ar{fill:#7a878d}
+.foot{fill:#f6f8f9;stroke:#dce2e6;stroke-width:1}
+.m{text-anchor:middle}
+@media(prefers-color-scheme:dark){
+.h{fill:#eef2f3}.s{fill:#a8b6bc}.t{fill:#eef2f3}
+.box{fill:#202526;stroke:#536168}
+.bw{fill:#2d2416;stroke:#f59e0b}.tw,.tagw{fill:#fbbf24}
+.bg{fill:#1b2a35;stroke:#5aa3d8}.tg{fill:#5aa3d8}
+.tag{fill:#a8b6bc}.ln{stroke:#8d9ca3}.ar{fill:#8d9ca3}
+.foot{fill:#1c2123;stroke:#3c474d}
+}
+</style>
+<text class="h" x="24" y="32">训练样本送入 GPU 前的四段供给管线</text>
+<text class="s" x="24" y="52">四段串联供给，任何一段跟不上都会让 GPU 停下来等待</text>
+<rect class="box" x="24" y="76" width="142" height="136" rx="8"/>
+<text class="t m" x="95" y="102">① 读取</text>
+<text class="s m" x="95" y="126">对象存储 / 本地盘</text>
+<text class="s m" x="95" y="144">并行文件系统</text>
+<text class="tag m" x="95" y="176">小文件先打大分片</text>
+<text class="tag m" x="95" y="194">保顺序读带宽</text>
+<line class="ln" x1="166" y1="144" x2="181" y2="144" marker-end="url(#arr)"/>
+<rect class="box" x="184" y="76" width="126" height="136" rx="8"/>
+<text class="t m" x="247" y="102">② 解码</text>
+<text class="s m" x="247" y="132">图像 / 音频 / 文本</text>
+<text class="tagw m" x="247" y="184">瓶颈：吃 CPU</text>
+<line class="ln" x1="310" y1="144" x2="325" y2="144" marker-end="url(#arr)"/>
+<rect class="bw" x="328" y="76" width="148" height="136" rx="8"/>
+<text class="tw m" x="402" y="102">③ 切词 Tokenize</text>
+<text class="s m" x="402" y="126">应前置到离线</text>
+<text class="s m" x="402" y="144">预处理落盘</text>
+<text class="tagw m" x="402" y="176">放训练循环</text>
+<text class="tagw m" x="402" y="194">必堵 CPU</text>
+<line class="ln" x1="476" y1="144" x2="491" y2="144" marker-end="url(#arr)"/>
+<rect class="box" x="494" y="76" width="136" height="136" rx="8"/>
+<text class="t m" x="562" y="102">④ 序列打包</text>
+<text class="s m" x="562" y="130">padding 浪费算力</text>
+<text class="s m" x="562" y="150">vs pack 拼接</text>
+<text class="tag m" x="562" y="184">决定有效算力占比</text>
+<line class="ln" x1="630" y1="144" x2="645" y2="144" marker-end="url(#arr)"/>
+<rect class="bg" x="648" y="76" width="148" height="136" rx="8"/>
+<text class="tg m" x="722" y="102">GPU 计算</text>
+<text class="s m" x="722" y="132">硬件全绿却等数据</text>
+<text class="tagw m" x="722" y="176">任一段断供</text>
+<text class="tagw m" x="722" y="194">即现锯齿空转</text>
+<rect class="foot" x="24" y="228" width="772" height="36" rx="6"/>
+<text class="s m" x="410" y="250">瓶颈归属：① 顺序读带宽 · ②③ CPU 算力（切词须离线落盘） · ④ 有效计算占比（pack 减 padding） → 断供即锯齿</text>
+</svg>

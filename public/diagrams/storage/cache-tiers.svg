@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" role="img" aria-labelledby="ct-title ct-desc">
+<title id="ct-title">训练数据缓存层级：空间、容量与共享边界</title>
+<desc id="ct-desc">自上而下展示客户端内存、节点本地 NVMe 盘、可选独立共享缓存层与远端源存储的容量量级、共享边界和回源路径。</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:12px}
+.t1{fill:#2878b5;font-size:13px;font-weight:700}
+.t2{fill:#263238;font-size:13px;font-weight:700}
+.note{fill:#a5650f;font-size:12px;font-weight:600}
+.mu{fill:#7b8a91;font-size:11px}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.bopt{fill:#fff;stroke:#7b55a5;stroke-width:1.5;stroke-dasharray:6 4}
+.bsrc{fill:#fdf8f0;stroke:#d4a259;stroke-width:1.5}
+.chip{fill:#f6f8f9;stroke:#c8d0d4;stroke-width:1.3}
+.ar{stroke:#8b989f;stroke-width:1.6;fill:none}
+@media(prefers-color-scheme:dark){
+.h{fill:#eef2f3}
+.s{fill:#a8b6bc}
+.t1{fill:#5aa3d8}
+.t2{fill:#eef2f3}
+.note{fill:#d79a3c}
+.mu{fill:#8d9aa0}
+.box{fill:#202526;stroke:#536168}
+.b1{fill:#1b2a35;stroke:#5aa3d8}
+.bopt{fill:#221e29;stroke:#a98bcb}
+.bsrc{fill:#2a2319;stroke:#b8863b}
+.chip{fill:#1c2122;stroke:#465257}
+.ar{stroke:#6d7c83}
+}
+</style>
+<defs>
+<marker id="ct-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b989f"/></marker>
+</defs>
+<text class="h" x="24" y="28">训练数据缓存层级：空间、容量与共享边界</text>
+<text class="s" x="24" y="48">自上而下依次回源；命中越靠上，省去的跨网重复搬运越多。</text>
+<rect class="chip" x="24" y="68" width="120" height="126" rx="8"/>
+<text class="t2" x="84" y="124" text-anchor="middle">每节点独占</text>
+<text class="mu" x="84" y="144" text-anchor="middle">单机本地可见</text>
+<rect class="chip" x="24" y="212" width="120" height="54" rx="8"/>
+<text class="t2" x="84" y="236" text-anchor="middle">集群全局一份</text>
+<text class="mu" x="84" y="254" text-anchor="middle">跨节点共享</text>
+<rect class="chip" x="24" y="284" width="120" height="54" rx="8"/>
+<text class="note" x="84" y="308" text-anchor="middle">远端源存储</text>
+<text class="mu" x="84" y="326" text-anchor="middle">不可变源数据</text>
+<rect class="b1" x="164" y="68" width="444" height="54" rx="9"/>
+<text class="t1" x="180" y="91">客户端内存</text>
+<text class="s" x="180" y="110">每节点独占 · 仅容纳少量分片 · 离 GPU 最近</text>
+<rect class="box" x="164" y="140" width="444" height="54" rx="9"/>
+<text class="t1" x="180" y="163">节点本地 NVMe 盘</text>
+<text class="s" x="180" y="182">每节点一份 · TB 级 · PCIe 4.0×4 约 7.9 GB/s</text>
+<rect class="bopt" x="164" y="212" width="444" height="54" rx="9"/>
+<text class="t1" x="180" y="235">独立共享缓存层（可选）</text>
+<text class="s" x="180" y="254">集群全局一份 · 跨节点多作业复用</text>
+<rect class="bsrc" x="164" y="284" width="444" height="54" rx="9"/>
+<text class="note" x="180" y="307">远端源存储：并行文件系统 / 对象存储</text>
+<text class="s" x="180" y="326">不可变源数据 · 缓存命中即省去跨网重复搬运</text>
+<path class="ar" marker-end="url(#ct-ar)" d="M386 122 L386 138"/>
+<path class="ar" marker-end="url(#ct-ar)" d="M386 194 L386 210"/>
+<path class="ar" marker-end="url(#ct-ar)" d="M386 266 L386 282"/>
+<text class="mu" x="684" y="84" text-anchor="middle">更近 · 更贵</text>
+<text class="mu" x="684" y="100" text-anchor="middle">容量更小</text>
+<path class="ar" marker-end="url(#ct-ar)" d="M684 112 L684 294"/>
+<text class="mu" x="684" y="314" text-anchor="middle">更远 · 更省</text>
+<text class="mu" x="684" y="330" text-anchor="middle">共享范围更大</text>
+</svg>

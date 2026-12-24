@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 330" role="img" aria-labelledby="tp-pp-title tp-pp-desc">
+<title id="tp-pp-title">张量并行（TP）与流水线并行（PP）的切法与通信位置对比</title>
+<desc id="tp-pp-desc">左侧张量并行留在机内 NVLink 域，每层切到卡 0 与卡 1 并做层内 all-reduce；右侧流水线并行按层跨机切分，仅在段间边界传激活，代价是流水线气泡。</desc>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M1,1 L9,5 L1,9 z" class="arr-fill"/>
+  </marker>
+</defs>
+<style>
+  text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+  .h{fill:#1f2933;font-size:15px;font-weight:700}
+  .s{fill:#526069;font-size:11.5px}
+  .p-tp{fill:#f4f9fd;stroke:#2878b5;stroke-width:1.5;stroke-dasharray:6 4}
+  .p-pp{fill:#faf8f4;stroke:#b86b1a;stroke-width:1.5;stroke-dasharray:6 4}
+  .pt-tp{fill:#206396;font-size:13px;font-weight:700}
+  .pt-pp{fill:#9c5812;font-size:13px;font-weight:700}
+  .card{fill:#ffffff;stroke:#bcc7ce;stroke-width:1.4}
+  .t-main{fill:#1f2933;font-size:12px;font-weight:600}
+  .t-sub{fill:#526069;font-size:11px}
+  .sync{fill:#e4f1fb;stroke:#2878b5;stroke-width:1.2}
+  .sync-t{fill:#1e5f91;font-size:10.5px;font-weight:600}
+  .net{fill:#fff2e2;stroke:#c4751f;stroke-width:1.2}
+  .net-t{fill:#9c5812;font-size:10.5px;font-weight:600}
+  .run{fill:#d9ecfa;stroke:#2878b5;stroke-width:1}
+  .bub{fill:#f3e8da;stroke:#c4751f;stroke-width:1;stroke-dasharray:3 2}
+  .line{stroke:#6b7a84;stroke-width:1.4;fill:none}
+  .arr-fill{fill:#6b7a84}
+  .m{text-anchor:middle}
+  @media(prefers-color-scheme:dark){
+    .h{fill:#eef2f3}.s{fill:#9fb0b7}
+    .p-tp{fill:#16222c;stroke:#5aa3d8}.p-pp{fill:#261f18;stroke:#d9954c}
+    .pt-tp{fill:#7bbce8}.pt-pp{fill:#e5a967}
+    .card{fill:#202526;stroke:#536168}.t-main{fill:#eef2f3}.t-sub{fill:#a8b6bc}
+    .sync{fill:#1b3142;stroke:#5aa3d8}.sync-t{fill:#8cc5eb}
+    .net{fill:#33261a;stroke:#d9954c}.net-t{fill:#eab57a}
+    .run{fill:#1d394d;stroke:#5aa3d8}.bub{fill:#33261a;stroke:#d9954c}
+    .line{stroke:#94a3ab}.arr-fill{fill:#94a3ab}
+  }
+</style>
+<text class="h" x="24" y="28">两种模型切法：通信位置决定它该待在哪里</text>
+<text class="s" x="24" y="48">左：张量并行（TP）留在机内 NVLink 域 · 右：流水线并行（PP）按层跨机走网络</text>
+
+<!-- Left: TP -->
+<rect class="p-tp" x="24" y="64" width="364" height="248" rx="8"/>
+<text class="pt-tp" x="40" y="88">张量并行（TP）· 机内 NVLink 域</text>
+
+<rect class="card" x="40" y="102" width="124" height="44" rx="6"/>
+<text class="t-main m" x="102" y="121">卡 0</text>
+<text class="t-sub m" x="102" y="137">层 1（前半矩阵）</text>
+
+<rect class="card" x="248" y="102" width="124" height="44" rx="6"/>
+<text class="t-main m" x="310" y="121">卡 1</text>
+<text class="t-sub m" x="310" y="137">层 1（后半矩阵）</text>
+
+<line class="line" x1="164" y1="124" x2="248" y2="124" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<rect class="sync" x="172" y="113" width="68" height="22" rx="11"/>
+<text class="sync-t m" x="206" y="128">all-reduce</text>
+
+<line class="line" x1="102" y1="146" x2="102" y2="174" marker-end="url(#arr)"/>
+<line class="line" x1="310" y1="146" x2="310" y2="174" marker-end="url(#arr)"/>
+
+<rect class="card" x="40" y="176" width="124" height="44" rx="6"/>
+<text class="t-main m" x="102" y="195">卡 0</text>
+<text class="t-sub m" x="102" y="211">层 2（前半矩阵）</text>
+
+<rect class="card" x="248" y="176" width="124" height="44" rx="6"/>
+<text class="t-main m" x="310" y="195">卡 1</text>
+<text class="t-sub m" x="310" y="211">层 2（后半矩阵）</text>
+
+<line class="line" x1="164" y1="198" x2="248" y2="198" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<rect class="sync" x="172" y="187" width="68" height="22" rx="11"/>
+<text class="sync-t m" x="206" y="202">all-reduce</text>
+
+<text class="s m" x="206" y="246">…… 共 L 层，每层算完同步一次再进下一层</text>
+<text class="s" x="40" y="294">通信：每 token L 次层内同步 · 出 NVLink 域即遇带宽断崖</text>
+
+<!-- Right: PP -->
+<rect class="p-pp" x="412" y="64" width="364" height="248" rx="8"/>
+<text class="pt-pp" x="428" y="88">流水线并行（PP）· 跨机走网络</text>
+
+<rect class="card" x="428" y="106" width="122" height="68" rx="6"/>
+<text class="t-main m" x="489" y="133">卡 0（段 1）</text>
+<text class="t-sub m" x="489" y="153">负责层 1–16</text>
+
+<rect class="card" x="638" y="106" width="122" height="68" rx="6"/>
+<text class="t-main m" x="699" y="133">卡 1（段 2）</text>
+<text class="t-sub m" x="699" y="153">负责层 17–32</text>
+
+<line class="line" x1="550" y1="140" x2="636" y2="140" marker-end="url(#arr)"/>
+<rect class="net" x="562" y="129" width="64" height="22" rx="11"/>
+<text class="net-t m" x="594" y="144">传激活</text>
+<text class="t-sub m" x="594" y="118">段间边界</text>
+
+<text class="t-sub" x="428" y="206">时间轴（流水线气泡示意）</text>
+<text class="t-sub" x="428" y="228">卡 0</text>
+<rect class="run" x="462" y="214" width="96" height="20" rx="3"/><text class="sync-t m" x="510" y="228">计算</text>
+<rect class="run" x="562" y="214" width="96" height="20" rx="3"/><text class="sync-t m" x="610" y="228">计算</text>
+<rect class="bub" x="662" y="214" width="96" height="20" rx="3"/><text class="net-t m" x="710" y="228">气泡（空转）</text>
+
+<text class="t-sub" x="428" y="256">卡 1</text>
+<rect class="bub" x="462" y="242" width="96" height="20" rx="3"/><text class="net-t m" x="510" y="256">气泡（空转）</text>
+<rect class="run" x="562" y="242" width="96" height="20" rx="3"/><text class="sync-t m" x="610" y="256">计算</text>
+<rect class="run" x="662" y="242" width="96" height="20" rx="3"/><text class="sync-t m" x="710" y="256">计算</text>
+
+<text class="s" x="428" y="294">通信：每 token P−1 次段间传输 · 代价是填充/排空期气泡</text>
+</svg>

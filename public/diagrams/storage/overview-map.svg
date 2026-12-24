@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 680" role="img" aria-labelledby="storage-map-title storage-map-desc">
+  <title id="storage-map-title">AI 存储六站地图：存储的三问、一笔隐藏写账与六个站点</title>
+  <desc id="storage-map-desc">左侧是存储回答的三个问题（每 GB 多少钱、每秒读多少、几万客户端并发）与第四问隐藏写账（写多快，与读抢同一块盘）；右侧是六个站点的归属关系：问题一对应站 6，问题二对应站 1、2、4，问题三对应站 5，第四问对应站 3。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 22px; font-weight: 700; }
+    .subtitle { fill: #66727a; font-size: 13px; }
+    .q-title { fill: #263238; font-size: 15px; font-weight: 700; }
+    .q-detail { fill: #526069; font-size: 13px; }
+    .station-title { fill: #263238; font-size: 15px; font-weight: 700; }
+    .station-detail { fill: #526069; font-size: 13px; }
+    .station-number { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .note { fill: #66727a; font-size: 13px; }
+    .card { fill: #fff; stroke: #c8d0d4; stroke-width: 1.5; }
+    .q-card { fill: #f4f7f8; stroke: #607078; stroke-width: 1.6; }
+    .q-hidden { fill: #fff; stroke: #bd4b4b; stroke-width: 1.6; stroke-dasharray: 6 4; }
+    .link { fill: none; stroke: #8b989f; stroke-width: 1.5; stroke-dasharray: 6 5; marker-end: url(#storage-arrow); }
+    .n1 { fill: #2878b5; } .n2 { fill: #2878b5; } .n4 { fill: #2878b5; }
+    .n5 { fill: #7b55a5; } .n6 { fill: #c47a16; } .n3 { fill: #bd4b4b; }
+    @media (prefers-color-scheme: dark) {
+      .title, .q-title, .station-title { fill: #eef2f3; }
+      .subtitle, .note, .q-detail, .station-detail { fill: #b4c0c5; }
+      .card, .q-card, .q-hidden { fill: #202526; stroke: #536168; }
+      .q-hidden { stroke: #d66a6a; }
+      .link { stroke: #91a0a7; }
+    }
+  </style>
+  <defs>
+    <marker id="storage-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+  </defs>
+
+  <text x="550" y="36" class="title" text-anchor="middle">AI 存储：三个问题，一笔隐藏写账，六个站</text>
+  <text x="550" y="62" class="subtitle" text-anchor="middle">左侧是存储要回答的问题，右侧是对应的六个站点；编号 1–6 为推荐阅读顺序</text>
+
+  <!-- connectors -->
+  <line class="link" x1="390" y1="137" x2="498" y2="137"/>
+  <line class="link" x1="390" y1="293" x2="498" y2="227"/>
+  <line class="link" x1="390" y1="313" x2="498" y2="313"/>
+  <line class="link" x1="390" y1="333" x2="498" y2="399"/>
+  <line class="link" x1="390" y1="489" x2="498" y2="489"/>
+  <line class="link" x1="390" y1="579" x2="498" y2="579"/>
+
+  <!-- left: 3 questions + 1 hidden write question -->
+  <g><rect x="40" y="100" width="350" height="74" rx="14" class="q-card"/>
+    <text x="64" y="130" class="q-title">问题一：每 GB 多少钱</text>
+    <text x="64" y="156" class="q-detail">同样容量放哪一层、保留多久</text></g>
+  <g><rect x="40" y="260" width="350" height="106" rx="14" class="q-card"/>
+    <text x="64" y="298" class="q-title">问题二：每秒读多少</text>
+    <text x="64" y="324" class="q-detail">落多少字节、走哪条路、能否共用搬运</text>
+    <text x="64" y="348" class="q-detail">决定 GPU 会不会等数据</text></g>
+  <g><rect x="40" y="452" width="350" height="74" rx="14" class="q-card"/>
+    <text x="64" y="482" class="q-title">问题三：几万客户端并发</text>
+    <text x="64" y="508" class="q-detail">同时 open 与列举，名字服务扛不扛得住</text></g>
+  <g><rect x="40" y="542" width="350" height="74" rx="14" class="q-hidden"/>
+    <text x="64" y="572" class="q-title">第四问（隐藏写账）：写多快</text>
+    <text x="64" y="598" class="q-detail">不宣传但必付，与读抢同一块盘</text></g>
+
+  <!-- right: 6 stations -->
+  <g><rect x="500" y="100" width="560" height="74" rx="14" class="card"/>
+    <circle cx="534" cy="137" r="16" class="n6"/><text x="534" y="137" class="station-number">6</text>
+    <text x="564" y="132" class="station-title">容量、分层与成本</text>
+    <text x="564" y="156" class="station-detail">分层、保留期、成本</text></g>
+  <g><rect x="500" y="190" width="560" height="74" rx="14" class="card"/>
+    <circle cx="534" cy="227" r="16" class="n1"/><text x="534" y="227" class="station-number">1</text>
+    <text x="564" y="222" class="station-title">数据形态</text>
+    <text x="564" y="246" class="station-detail">有用的字节 / 盘上的字节</text></g>
+  <g><rect x="500" y="276" width="560" height="74" rx="14" class="card"/>
+    <circle cx="534" cy="313" r="16" class="n2"/><text x="534" y="313" class="station-number">2</text>
+    <text x="564" y="308" class="station-title">读路径与零拷贝</text>
+    <text x="564" y="332" class="station-detail">盘 → 主机 → 显存</text></g>
+  <g><rect x="500" y="362" width="560" height="74" rx="14" class="card"/>
+    <circle cx="534" cy="399" r="16" class="n4"/><text x="534" y="399" class="station-number">4</text>
+    <text x="564" y="394" class="station-title">多作业共享缓存</text>
+    <text x="564" y="418" class="station-detail">同一份字节，多个作业</text></g>
+  <g><rect x="500" y="452" width="560" height="74" rx="14" class="card"/>
+    <circle cx="534" cy="489" r="16" class="n5"/><text x="534" y="489" class="station-number">5</text>
+    <text x="564" y="484" class="station-title">元数据与一致性</text>
+    <text x="564" y="508" class="station-detail">名字、列举、一致性</text></g>
+  <g><rect x="500" y="542" width="560" height="74" rx="14" class="card"/>
+    <circle cx="534" cy="579" r="16" class="n3"/><text x="534" y="579" class="station-number">3</text>
+    <text x="564" y="574" class="station-title">存档写路径与写放大</text>
+    <text x="564" y="598" class="station-detail">写路径、写放大</text></g>
+
+  <text x="550" y="656" class="note" text-anchor="middle">实线卡片为存储三问，虚线红框为与读抢盘的隐藏写账</text>
+</svg>

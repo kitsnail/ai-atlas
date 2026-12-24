@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" role="img" aria-labelledby="net-map-title net-map-desc">
+  <title id="net-map-title">AI 网络六站地图：从同一毫秒发送到排障</title>
+  <desc id="net-map-desc">顶部是根因：一个 step 所有 GPU 在同一毫秒发送，引发拥塞与 p99 尾延迟。下方顺次串联六个站：1 流量形状、2 协议、3 拓扑、4 拥塞、5 集合通信路径、6 排障。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 22px; font-weight: 700; }
+    .subtitle { fill: #66727a; font-size: 13px; }
+    .center-title { fill: #263238; font-size: 17px; font-weight: 700; }
+    .chip-text { fill: #263238; font-size: 13px; }
+    .station-title { fill: #263238; font-size: 15px; font-weight: 700; }
+    .station-detail { fill: #526069; font-size: 13px; }
+    .station-number { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .note { fill: #66727a; font-size: 13px; }
+    .card { fill: #fff; stroke: #c8d0d4; stroke-width: 1.5; }
+    .center { fill: #fff; stroke: #607078; stroke-width: 2; }
+    .chip { fill: #f4f7f8; stroke: #c8d0d4; stroke-width: 1.2; }
+    .link { fill: none; stroke: #8b989f; stroke-width: 1.6; stroke-dasharray: 6 5; marker-end: url(#net-arrow); }
+    .n1 { fill: #2878b5; } .n2 { fill: #2878b5; }
+    .n3 { fill: #7b55a5; } .n4 { fill: #c47a16; }
+    .n5 { fill: #2b8a6e; } .n6 { fill: #bd4b4b; }
+    @media (prefers-color-scheme: dark) {
+      .title, .center-title, .chip-text, .station-title { fill: #eef2f3; }
+      .subtitle, .note, .station-detail { fill: #b4c0c5; }
+      .card, .center, .chip { fill: #202526; stroke: #536168; }
+      .link { stroke: #91a0a7; }
+    }
+  </style>
+  <defs>
+    <marker id="net-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+  </defs>
+
+  <text x="550" y="36" class="title" text-anchor="middle">AI 网络：一张地图，六个站</text>
+  <text x="550" y="62" class="subtitle" text-anchor="middle">从「同一毫秒发送」这个根因出发，顺次查清拥塞、选路与误码</text>
+
+  <!-- root cause -->
+  <rect x="200" y="88" width="700" height="90" rx="18" class="center"/>
+  <text x="550" y="119" class="center-title" text-anchor="middle">根因：一个 step，所有 GPU 在同一毫秒发送</text>
+  <rect x="250" y="132" width="600" height="32" rx="10" class="chip"/>
+  <text x="550" y="153" class="chip-text" text-anchor="middle">同步通信挤爆端口缓冲 → 拥塞与 p99 尾延迟（带宽买得到，尾延迟买不到）</text>
+
+  <!-- sequential connectors -->
+  <path class="link" d="M550,178 L550,198 L195,198 L195,218"/>
+  <line class="link" x1="340" y1="285" x2="401" y2="285"/>
+  <line class="link" x1="695" y1="285" x2="756" y2="285"/>
+  <path class="link" d="M905,350 L905,382 L195,382 L195,413"/>
+  <line class="link" x1="340" y1="480" x2="401" y2="480"/>
+  <line class="link" x1="695" y1="480" x2="756" y2="480"/>
+
+  <!-- station 1 -->
+  <g>
+    <rect x="50" y="220" width="290" height="130" rx="14" class="card"/>
+    <circle cx="80" cy="252" r="16" class="n1"/><text x="80" y="252" class="station-number">1</text>
+    <text x="108" y="258" class="station-title">流量形状</text>
+    <text x="70" y="294" class="station-detail">incast / 集合通信</text>
+    <text x="70" y="318" class="station-detail">AllReduce · AllGather · AllToAll</text>
+  </g>
+  <g>
+    <rect x="405" y="220" width="290" height="130" rx="14" class="card"/>
+    <circle cx="435" cy="252" r="16" class="n2"/><text x="435" y="252" class="station-number">2</text>
+    <text x="463" y="258" class="station-title">协议</text>
+    <text x="425" y="294" class="station-detail">IB / RoCEv2 / 普通以太</text>
+    <text x="425" y="318" class="station-detail">各把「不丢包」放在哪一层</text>
+  </g>
+  <g>
+    <rect x="760" y="220" width="290" height="130" rx="14" class="card"/>
+    <circle cx="790" cy="252" r="16" class="n3"/><text x="790" y="252" class="station-number">3</text>
+    <text x="818" y="258" class="station-title">拓扑</text>
+    <text x="780" y="294" class="station-detail">fat-tree / rail / N:1 收敛比</text>
+    <text x="780" y="318" class="station-detail">跨 pod 折损与少一跳路径</text>
+  </g>
+  <g>
+    <rect x="50" y="415" width="290" height="130" rx="14" class="card"/>
+    <circle cx="80" cy="447" r="16" class="n4"/><text x="80" y="447" class="station-number">4</text>
+    <text x="108" y="453" class="station-title">拥塞</text>
+    <text x="70" y="489" class="station-detail">PFC / ECN / DCQCN</text>
+    <text x="70" y="513" class="station-detail">反压传染停摆与何时刹车</text>
+  </g>
+  <g>
+    <rect x="405" y="415" width="290" height="130" rx="14" class="card"/>
+    <circle cx="435" cy="447" r="16" class="n5"/><text x="435" y="447" class="station-number">5</text>
+    <text x="463" y="453" class="station-title">集合通信路径</text>
+    <text x="425" y="489" class="station-detail">NCCL：ring / tree</text>
+    <text x="425" y="513" class="station-detail">发现拓扑并挑选通信算法</text>
+  </g>
+  <g>
+    <rect x="760" y="415" width="290" height="130" rx="14" class="card"/>
+    <circle cx="790" cy="447" r="16" class="n6"/><text x="790" y="447" class="station-number">6</text>
+    <text x="818" y="453" class="station-title">排障</text>
+    <text x="780" y="489" class="station-detail">误码 / link flap / CRC / perftest</text>
+    <text x="780" y="513" class="station-detail">用计数器找出拖慢整组卡的坏链路</text>
+  </g>
+
+  <text x="550" y="592" class="note" text-anchor="middle">编号即推荐阅读顺序：从流量形状一路查到误码</text>
+</svg>

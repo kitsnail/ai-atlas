@@ -8,19 +8,18 @@ sidebar:
 
 **你在半山腰。** 上一站算出 7B 的训练状态要 112 GB，这一站回答两件事：一张 80 GB 的卡为什么装不下，切开之后代价落在哪。
 
-图 1 是同一份状态被切开的几种切法。
+以 7B 混合精度 Adam 为例，各切法省下的状态与通信代价：
 
-```text
- 7B 模型，混合精度 Adam
-   单卡     参数 14 + 梯度 14 + 优化器 84 = 112 GB，激活另计
-   DP       每卡存全份，只切 batch              显存不变，通信 = 梯度 AllReduce
-   ZeRO-1   切优化器状态                        84 GB 摊到 N 张卡（N 为卡数）
-   ZeRO-2   再切梯度
-   ZeRO-3   再切参数，用时 AllGather
-   TP       切单层矩阵                          每层两次 AllReduce
-   PP       切层                                边界传激活，有气泡
-   EP       切专家                              AllToAll，负载不均
-```
+| 方案 | 切分或存储方式 | 显存与通信代价 |
+| --- | --- | --- |
+| 单卡 | 参数 14 + 梯度 14 + 优化器 84 GB | 共 112 GB，激活另计 |
+| DP | 每卡存全份，只切 batch | 显存不变，梯度 AllReduce |
+| ZeRO-1 | 切优化器状态 | 84 GB 摊到 N 卡 |
+| ZeRO-2 | 再切梯度 | 梯度与优化器摊到 N 卡 |
+| ZeRO-3 | 再切参数，用时 AllGather | 状态全摊到 N 卡 |
+| TP | 切单层矩阵 | 每层两次 AllReduce |
+| PP | 切层 | 边界传激活，有气泡 |
+| EP | 切专家 | AllToAll，易负载不均 |
 
 **三件必须记住的事。** 一是训练显存是四份账：参数、梯度、优化器状态、激活。前三份等于参数量乘 16 字节——参数与梯度各 2 字节，优化器状态 12 字节，后者含一份 fp32 主权重——与 batch 无关：7B 是 14 加 14 加 84，共 112 GB，这 112 GB 是常量。激活不在这 112 GB 之内，也没有固定值，随 batch、序列长度和层数线性涨：短序列时二十几 GB，长序列时能超过前三份，它也是四份里唯一能被重计算砍掉的。DP 是唯一不省显存的维度：它让每张卡各存一整份状态，只把 batch 切开——单卡装得下，才是 DP 的前提。二是四个维度各切一样东西：数据并行（Data Parallelism，DP）切 batch、每步 AllReduce 梯度；张量并行（Tensor Parallelism，TP）切层内的矩阵、每层都要通信；流水线并行（Pipeline Parallelism，PP）切层、只在边界传激活；专家并行（Expert Parallelism，EP）切混合专家（Mixture of Experts，MoE）的专家、走 AllToAll。切什么决定通信有多频繁。还有一个常被绑在 TP 上用的切法：序列并行（Sequence Parallelism，SP）沿序列切激活，省的是激活，不是权重。三是零冗余优化器（Zero Redundancy Optimizer，ZeRO）不是第五个维度，是 DP 的存法：ZeRO-1 切优化器状态、ZeRO-2 再切梯度、ZeRO-3 再切参数，每升一级都要在用到时把分片收回来；框架里的全分片数据并行（Fully Sharded Data Parallel，FSDP）就是 ZeRO-3。
 

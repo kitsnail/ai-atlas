@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 260" role="img" aria-labelledby="rt-title rt-desc">
+<title id="rt-title">一次推理请求的时间线</title>
+<desc id="rt-desc">请求依次经过提交、排队、预填充、首字产出、解码步 1 到 N 与结束；下方括弧标出 TTFT 与 TPOT。</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:12px}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.6}
+.b2{fill:#fff8ee;stroke:#c87a19;stroke-width:1.6}
+.b3{fill:#f2faf5;stroke:#2a8552;stroke-width:1.6}
+.t1{fill:#1f5f8f;font-size:13px;font-weight:700}
+.t2{fill:#9a5b0c;font-size:13px;font-weight:700}
+.t3{fill:#1e663d;font-size:13px;font-weight:700}
+.ln{stroke:#7a878d;stroke-width:1.6;fill:none}
+.br1{stroke:#2878b5;stroke-width:1.6;fill:none}
+.br2{stroke:#2a8552;stroke-width:1.6;fill:none}
+.dot{fill:#263238}
+.dot1{fill:#2878b5}
+.m{text-anchor:middle}
+@media(prefers-color-scheme:dark){
+  .h{fill:#eef2f3}.s{fill:#a8b6bc}.ln{stroke:#8c9aa0}.dot{fill:#eef2f3}
+  .b1{fill:#1b2a35;stroke:#5aa3d8}.t1{fill:#7bbce8}.br1{stroke:#5aa3d8}.dot1{fill:#5aa3d8}
+  .b2{fill:#332615;stroke:#e09a3e}.t2{fill:#f0b868}
+  .b3{fill:#192e22;stroke:#4eb378}.t3{fill:#72cc96}.br2{stroke:#4eb378}
+}
+</style>
+<text class="h" x="30" y="34">一次推理请求的时间线</text>
+<line class="ln" x1="46" y1="119" x2="62" y2="119"/>
+<line class="ln" x1="204" y1="119" x2="220" y2="119"/>
+<line class="ln" x1="374" y1="119" x2="414" y2="119"/>
+<line class="ln" x1="698" y1="119" x2="734" y2="119"/>
+<circle class="dot" cx="46" cy="119" r="4.5"/>
+<text class="s m" x="46" y="74">提交</text>
+<rect class="b1" x="62" y="96" width="142" height="46" rx="6"/>
+<text class="t1 m" x="133" y="116">排队</text>
+<text class="s m" x="133" y="133">t_queue</text>
+<rect class="b2" x="220" y="96" width="154" height="46" rx="6"/>
+<text class="t2 m" x="297" y="116">预填充</text>
+<text class="s m" x="297" y="133">t_prefill</text>
+<line class="br1" x1="394" y1="84" x2="394" y2="152" stroke-dasharray="4 3"/>
+<circle class="dot1" cx="394" cy="119" r="5"/>
+<text class="t1 m" x="394" y="74">首字产出</text>
+<rect class="b3" x="414" y="96" width="284" height="46" rx="6"/>
+<text class="t3 m" x="556" y="116">解码步 1 … N</text>
+<text class="s m" x="556" y="133">token 1 · token 2 · … · token N</text>
+<circle class="dot" cx="734" cy="119" r="4.5"/>
+<text class="s m" x="734" y="74">结束</text>
+<path class="br1" d="M46 156v16h348v-16M220 172v8"/>
+<text class="t1 m" x="220" y="200">TTFT = t_queue + t_prefill</text>
+<text class="s m" x="220" y="220">从提交到首字产出</text>
+<path class="br2" d="M414 156v16h320v-16M574 172v8"/>
+<text class="t3 m" x="574" y="200">TPOT = 相邻输出 token 间隔</text>
+<text class="s m" x="574" y="220">输出阶段每步解码间隔</text>
+</svg>

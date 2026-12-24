@@ -8,14 +8,10 @@ sidebar:
 
 **你在山腰的调度台。** 上一站说分摊会拉长等待，这一站把「慢」拆成两个能分别测量的数：首字延迟（Time To First Token，TTFT，从提交到第一个 token 出来）和每 token 延迟（Time Per Output Token，TPOT，输出阶段相邻两个 token 的间隔）。
 
-图 1 是一次请求的时间线。
-
-```text
- 提交 ──排队──▶ 预填充 ──▶ 首字 ──解码 × N──▶ 结束
-        t_queue    t_prefill   TTFT        TPOT
-
- TTFT = t_queue + t_prefill      TPOT = 相邻两个输出 token 的间隔
-```
+<figure class="atlas-figure">
+  <img src="/diagrams/inference/request-timeline.svg" alt="一次推理请求的时间线：提交后经排队与预填充产出首字（TTFT），随后进入解码步 1 到 N 直至结束（TPOT）" />
+  <figcaption>图 1　一次推理请求的时间线，拆出 TTFT 与 TPOT。</figcaption>
+</figure>
 
 **三件必须记住的事。** 一是 TTFT 由排队时间加预填充时间组成；排队时间约等于前面还积压多少 token 除以当前吞吐，所以首字慢先看积压量，而不是先看队列里有几个人——十个人各用一秒和一个用十秒，等的是同一个数；再看输入有多长，预填充随输入 token 数增长，两件事的修法完全不同。二是 TPOT 由每步解码时间加批内竞争组成；每步都要把权重读一遍，这笔读取由整批分摊，多进来一个请求只多读它自己那段 KV，所以批越大单步只是略长、不是成倍长，同一批里长短请求互相拖累也体现在这里。三是两个数必须分开测：只报平均延迟，等于把排队和模型速度混成一个数，任何优化都无法归因；线上至少要看 TTFT 和 TPOT 的 p50 与 p99。
 

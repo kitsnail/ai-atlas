@@ -22,13 +22,13 @@ sidebar:
 | Pod 调度 | kube-scheduler，或 Volcano、YuniKorn、Kai、scheduler-plugins | Pod 落到哪个节点，gang 在这一层实现 | 作业是否被准入 |
 | 任务放置 | Ray 调度器（DEFAULT／SPREAD） | task 与 actor 在已有节点上的位置 | Pod 何时启动 |
 
-**为什么列表里没有 Kueue。** Kueue 管的是配额、排队与准入，决定作业何时被允许启动，而不是 Pod 怎么调度。官方原话是「Kueue does not replace any existing Kubernetes components」，kube-scheduler 与控制器仍各司其职。配额预留不等于 Pod 调度：Kueue 放行之后，Pod 仍要由某个调度器绑定到节点。`batchScheduler` 填的是 `schedulerName`，只能是 Pod 调度器，所以 Kueue 不在它的取值里。换一种说法：Kueue 回答的是「这一批作业现在该不该占用配额」，Pod 调度器回答的是「这一组 Pod 放到哪几个节点上才能同时跑起来」，两个问题的输入、输出与失败方式都不同。Kueue 放行后若 Pod 仍然 Pending，问题多半出在第三层的节点容量或 gang 条件上，而不是准入本身。
+**为什么列表里没有 Kueue。** Kueue 管配额、排队与准入，决定作业何时启动，不负责 Pod 调度。官方原话是「Kueue does not replace any existing Kubernetes components」，放行后 Pod 仍由调度器绑定节点。`batchScheduler` 填的是 `schedulerName`，只能选 Pod 调度器，因此不含 Kueue。Kueue 放行后若 Pod 仍 Pending，问题多在第三层的节点容量或 gang 条件。
 
 **四个取值各自做什么。**
 
 | 取值 | 做什么 | 版本与限制 |
 | --- | --- | --- |
-| volcano | 写 schedulerName=volcano，建 PodGroup（一组 Pod 共享的调度分组，名为 `ray-<name>-pg`），minMember 为期望副本数加 1 | 需先装 Volcano；RayJob 1.6+；RayService 代码与文档冲突 `[待核实]`，代码只处理 RayCluster 与 RayJob |
+| volcano | 写 schedulerName=volcano，建 PodGroup（名为 `ray-<name>-pg`），minMember 为期望副本数加 1 | 需先装 Volcano；RayJob 1.6+；上游文档曾提及 RayService，但 KubeRay Volcano 插件控制器仅调谐 RayCluster 与 RayJob，RayService 需在其底层 RayCluster 层验证而非直接依赖顶层注解 |
 | yunikorn | 靠 RayCluster 标签 `ray.io/gang-scheduling-enabled=true` 与队列标签，创建占位 Pod 做 gang | 1.2.2+，alpha；RayJob gang 需 1.6+；文档未写 Pod 的 schedulerName |
 | kai-scheduler | PodGrouper 自动做 gang；RayCluster 必须带 `kai.scheduler/queue` 标签 | 1.6+；缺标签则 Pod 一直 Pending；RayJob K8sJobMode 不支持 |
 | scheduler-plugins | Pod 带 `scheduling.x-k8s.io/pod-group` 标签，由 PodGroup 实现 gang | 仅 single scheduler mode，1.4.0+；文档只写 RayCluster |
@@ -46,24 +46,24 @@ sidebar:
 4. 实测创建三种 Ray 资源，均未被拦截或挂起。
 5. 结论：**有 webhook ≠ 已启用 Ray 集成。**
 
-**怎么选。** 下表是按层推导的，不是官方推荐；官方没有 Kueue + Volcano 组合方案，这一行只是层次上的推论。选型时先问清楚哪一层真的缺能力：缺配额与排队，就补 Kueue；缺整组同时调度，就补 Pod 调度器；两者都缺，才需要两层叠加，并在测试集群里验证它们的交互。
+**怎么选。** 下表按层推导，非官方推荐；官方无 Kueue + Volcano 组合方案。先问哪一层缺能力：缺配额与排队补 Kueue，缺整组调度补 Pod 调度器，两者都缺再叠加并在测试集群验证交互。
 
 | 约束 | 先配什么 | 理由 |
 | --- | --- | --- |
 | 只要配额与排队，不要整组起 | Kueue 加队列标签，batchScheduler 留默认 | 准入归 Kueue，不需要 Pod 调度器 |
 | 需要 head 与 worker 整组同时起 | Kueue 加 Volcano 或 Kai | 准入归 Kueue，gang 归 Pod 调度器；官方无此组合方案 |
 | 只要 gang，不要 Kueue 配额 | batchScheduler 选 volcano、kai-scheduler 等 | 只解决 Pod 层的整组调度 |
-| RayService 要 gang | 先核实 Volcano 的 RayService 支持 `[待核实]` | 代码与文档对此不一致，不能直接照文档配 |
+| RayService 要 gang | 在底层 RayCluster 层验证 Volcano 配置 | 插件控制器仅调谐 RayCluster 与 RayJob，不能直接依赖顶层注解 |
 | 已有 Volcano 或 Kai 队列 | 先复用现有队列与优先级 | 避免两套配额语义并存 |
 
 **容易走错的地方。**
 
-- 把 Kueue 当成 batchScheduler 的一个取值，写进 schedulerName。
-- 看见 webhook 就认为 Ray 已经受 Kueue 管理，应以队列标签与 Workload 状态为准。
-- RayCluster 闲置时仍占配额，忘了删除，别的作业就排不进去。
-- 只读文档，就假定 Volcano 支持 RayService；代码侧的限制要一并看。
-- 把 Kueue 的配额数字当成节点数字。配额说的是可准入的资源上限，节点上是否放得下，要看 Pod 调度器与节点的实际容量。
-- 忘了 RayJob 的 `shutdownAfterJobFinishes` 要设为 true，Kueue 管理下的作业会不符合限制而无法按预期收尾。
+- 把 Kueue 当成 batchScheduler 的取值写进 schedulerName。
+- 看见 webhook 就认为 Ray 已受 Kueue 管理，应以队列标签与 Workload 状态为准。
+- RayCluster 闲置仍占配额，忘了删除会阻塞其他作业。
+- 直接照文档给 RayService 配 Volcano 顶层注解，忽略控制器仅调谐 RayCluster 与 RayJob。
+- 把 Kueue 配额当成节点容量，节点放不放得下要看 Pod 调度器。
+- 忘了将 RayJob 的 `shutdownAfterJobFinishes` 设为 true，导致无法按预期收尾。
 
 **一句话检验：** 一个已设队列标签的 RayJob 已经被 Kueue 放行，但 Pod 仍 Pending，先查哪一层，并说明为什么。
 

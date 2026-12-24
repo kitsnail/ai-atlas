@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" role="img" aria-labelledby="fl-title fl-desc">
+<title id="fl-title">用户请求穿过的五层推理平台架构</title>
+<desc id="fl-desc">自上而下展示用户请求经过网关与路由、调度与准入、推理引擎、GPU 硬件与业务可观测指标五层，以及每层的关注点与失败面。</desc>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.s{fill:#526069;font-size:12px}
+.t1{fill:#2878b5;font-size:13px;font-weight:700}
+.note{fill:#a5650f;font-size:12px;font-weight:600}
+.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.chip{fill:#fef7ec;stroke:#e0c088;stroke-width:1.2}
+.ar{stroke:#8b989f;stroke-width:1.6;fill:none}
+@media(prefers-color-scheme:dark){
+.h{fill:#eef2f3}
+.s{fill:#a8b6bc}
+.t1{fill:#5aa3d8}
+.note{fill:#d79a3c}
+.box{fill:#202526;stroke:#536168}
+.b1{fill:#1b2a35;stroke:#5aa3d8}
+.chip{fill:#2c2418;stroke:#7a5b2b}
+.ar{stroke:#6d7c83}
+}
+</style>
+<defs><marker id="fl-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b989f"/></marker></defs>
+<text class="h" x="28" y="30">一条用户请求穿过的五层</text>
+<text class="s" x="28" y="50">每层有独立的关注点与失败面，排查需按层取证，不能凭单层指标下结论。</text>
+<rect class="b1" x="28" y="68" width="704" height="48" rx="9"/>
+<text class="t1" x="44" y="97">① 网关与路由</text>
+<text class="s" x="196" y="97">选副本 · KV 感知路由（EPP）</text>
+<rect class="chip" x="524" y="78" width="194" height="28" rx="6"/>
+<text class="note" x="536" y="96">失败面：限流 429 / 路由降级</text>
+<path class="ar" marker-end="url(#fl-ar)" d="M106 116 L106 126"/>
+<rect class="box" x="28" y="128" width="704" height="48" rx="9"/>
+<text class="t1" x="44" y="157">② 调度与准入</text>
+<text class="s" x="196" y="157">GPU 配额 · 成组启动（gang scheduling）</text>
+<rect class="chip" x="524" y="138" width="194" height="28" rx="6"/>
+<text class="note" x="536" y="156">失败面：Pending 事件 / 配额拒</text>
+<path class="ar" marker-end="url(#fl-ar)" d="M106 176 L106 186"/>
+<rect class="box" x="28" y="188" width="704" height="48" rx="9"/>
+<text class="t1" x="44" y="217">③ 推理引擎</text>
+<text class="s" x="196" y="217">队列深度 · KV 使用率 · 连续批处理</text>
+<rect class="chip" x="524" y="198" width="194" height="28" rx="6"/>
+<text class="note" x="536" y="216">失败面：排队积压 / KV 打满</text>
+<path class="ar" marker-end="url(#fl-ar)" d="M106 236 L106 246"/>
+<rect class="box" x="28" y="248" width="704" height="48" rx="9"/>
+<text class="t1" x="44" y="277">④ GPU 硬件</text>
+<text class="s" x="196" y="277">算力 · 显存 · 互联链路（DCGM）</text>
+<rect class="chip" x="524" y="258" width="194" height="28" rx="6"/>
+<text class="note" x="536" y="276">失败面：显存溢出 / 链路错误</text>
+<path class="ar" marker-end="url(#fl-ar)" d="M106 296 L106 306"/>
+<rect class="box" x="28" y="308" width="704" height="48" rx="9"/>
+<text class="t1" x="44" y="337">⑤ 业务可观测指标</text>
+<text class="s" x="196" y="337">成功率 · 排队时长 · TTFT / TPOT 分位数</text>
+<rect class="chip" x="524" y="318" width="194" height="28" rx="6"/>
+<text class="note" x="536" y="336">失败面：尾延迟飙升 / 成功率跌</text>
+<text class="s" x="28" y="378">注：Pod Running 仅代表第 2 层通过，不代表模型就绪或已接入路由。</text>
+</svg>

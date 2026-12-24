@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 340" role="img" aria-labelledby="obs-title obs-desc">
+<title id="obs-title">三层可观测与三种等待的证据对应</title>
+<desc id="obs-desc">左侧为作业层、节点层、集群层三层可观测指标，右侧为排不上、起不来、跑不满三种等待与对应证据，连线标明每类等待应到哪一层找证据。</desc>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M1 1 L9 5 L1 9 Z" fill="#2878b5"/>
+</marker>
+</defs>
+<style>
+text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+.h{fill:#263238;font-size:16px;font-weight:700}
+.col{fill:#526069;font-size:13px;font-weight:700}
+.s{fill:#526069;font-size:12px}
+.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.6}
+.b2{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+.t1{fill:#2878b5;font-size:13px;font-weight:700}
+.t2{fill:#263238;font-size:13px;font-weight:700}
+.ln{fill:none;stroke:#2878b5;stroke-width:1.5;marker-end:url(#arr)}
+.m{text-anchor:middle}
+@media(prefers-color-scheme:dark){
+.h,.t2{fill:#eef2f3}
+.col,.s{fill:#a8b6bc}
+.b1{fill:#1b2a35;stroke:#5aa3d8}
+.b2{fill:#202526;stroke:#536168}
+.t1{fill:#5aa3d8}
+.ln{stroke:#5aa3d8}
+}
+</style>
+<text x="410" y="30" class="h m">三层可观测与三种等待的证据对应</text>
+<text x="190" y="64" class="col m">三层可观测（缺一层就看不见对应故障）</text>
+<text x="630" y="64" class="col m">三种等待与证据</text>
+<rect x="30" y="80" width="320" height="62" rx="6" class="b1"/>
+<text x="48" y="104" class="t1">作业层</text>
+<text x="48" y="126" class="s">排队时长 · 启动耗时 · step time · goodput</text>
+<rect x="30" y="160" width="320" height="62" rx="6" class="b1"/>
+<text x="48" y="184" class="t1">节点层</text>
+<text x="48" y="206" class="s">GPU · 网卡 · XID · ECC</text>
+<rect x="30" y="240" width="320" height="62" rx="6" class="b1"/>
+<text x="48" y="264" class="t1">集群层</text>
+<text x="48" y="286" class="s">配额 · 碎片 · 拓扑</text>
+<rect x="470" y="80" width="320" height="62" rx="6" class="b2"/>
+<text x="488" y="104" class="t2">排不上</text>
+<text x="488" y="126" class="s">证据：队列准入结果（配额 / 队列 / 拓扑）</text>
+<rect x="470" y="160" width="320" height="62" rx="6" class="b2"/>
+<text x="488" y="184" class="t2">起不来</text>
+<text x="488" y="206" class="s">证据：容器事件与日志（镜像 / 权重 / 通信组）</text>
+<rect x="470" y="240" width="320" height="62" rx="6" class="b2"/>
+<text x="488" y="264" class="t2">跑不满</text>
+<text x="488" y="286" class="s">证据：step time 分布与慢节点硬件错误</text>
+<path d="M350 271 C405 271, 415 111, 466 111" class="ln"/>
+<path d="M350 111 C405 111, 415 191, 466 191" class="ln"/>
+<path d="M350 122 C410 122, 410 262, 466 262" class="ln"/>
+<path d="M350 191 C410 191, 410 280, 466 280" class="ln"/>
+<text x="410" y="326" class="s m">排障顺序：作业层发现现象 → 节点层定位坏件 → 集群层解释准入与位置</text>
+</svg>

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 660" role="img" aria-labelledby="train-map-title train-map-desc">
+  <title id="train-map-title">AI 训练集群六站地图：四个矛盾与六个站</title>
+  <desc id="train-map-desc">起点是第 1 站一次 step 的钱花在哪（6N FLOPs、16B 状态、MFU 40%），展开四个矛盾：装不下指向第 2 站并行与显存，传不动指向第 3 站通信与拓扑，喂不上指向第 4 站数据与存储，跑不断指向第 5 站稳定性与容错；底部是第 6 站平台与调度，以成组调度、拓扑感知与三层可观测兜底。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 22px; font-weight: 700; }
+    .subtitle, .note { fill: #66727a; font-size: 13px; }
+    .station-title { fill: #263238; font-size: 15px; font-weight: 700; }
+    .station-detail { fill: #526069; font-size: 12.5px; }
+    .chip-text { fill: #263238; font-size: 12.5px; font-weight: 600; }
+    .station-number { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .card { fill: #fff; stroke: #c8d0d4; stroke-width: 1.5; }
+    .center { fill: #fff; stroke: #607078; stroke-width: 2; }
+    .chip { fill: #f4f7f8; stroke: #c8d0d4; stroke-width: 1.2; }
+    .link, .link-arrow { fill: none; stroke: #8b989f; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .link-arrow { marker-end: url(#train-arrow); }
+    .n1, .n2 { fill: #2878b5; } .n3 { fill: #7b55a5; } .n4 { fill: #c47a16; } .n5 { fill: #bd4b4b; } .n6 { fill: #2e8b6e; }
+    @media (prefers-color-scheme: dark) {
+      .title, .station-title, .chip-text { fill: #eef2f3; }
+      .subtitle, .note, .station-detail { fill: #b4c0c5; }
+      .card, .center, .chip { fill: #202526; stroke: #536168; }
+      .link, .link-arrow { stroke: #91a0a7; }
+    }
+  </style>
+  <defs>
+    <marker id="train-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#8b989f"/>
+    </marker>
+  </defs>
+  <text x="550" y="36" class="title" text-anchor="middle">AI 训练集群：四个矛盾，六个站</text>
+  <text x="550" y="62" class="subtitle" text-anchor="middle">从一次 step 的账本出发，展开四个核心矛盾，底部由平台与调度兜底</text>
+  <!-- station 1 -->
+  <rect x="170" y="88" width="760" height="104" rx="18" class="center"/>
+  <circle cx="206" cy="118" r="15" class="n1"/><text x="206" y="118" class="station-number">1</text>
+  <text x="232" y="123" class="station-title">一次 step 的钱花在哪</text>
+  <text x="410" y="123" class="station-detail">前向 + 反向 + 优化器更新，算力受限是常态</text>
+  <rect x="192" y="144" width="224" height="32" rx="10" class="chip"/><text x="304" y="165" class="chip-text" text-anchor="middle">6N FLOPs / token</text>
+  <rect x="438" y="144" width="224" height="32" rx="10" class="chip"/><text x="550" y="165" class="chip-text" text-anchor="middle">16B 状态 / 参数</text>
+  <rect x="684" y="144" width="224" height="32" rx="10" class="chip"/><text x="796" y="165" class="chip-text" text-anchor="middle">MFU 40% 是常态</text>
+  <!-- connectors: station 1 -> four contradictions -->
+  <path class="link" d="M550,192 L550,222 M160,222 L940,222"/>
+  <line class="link-arrow" x1="160" y1="222" x2="160" y2="250"/>
+  <line class="link-arrow" x1="420" y1="222" x2="420" y2="250"/>
+  <line class="link-arrow" x1="680" y1="222" x2="680" y2="250"/>
+  <line class="link-arrow" x1="940" y1="222" x2="940" y2="250"/>
+  <!-- station 2 -->
+  <g>
+    <rect x="42" y="252" width="236" height="220" rx="14" class="card"/>
+    <rect x="58" y="268" width="204" height="32" rx="10" class="chip"/><text x="160" y="289" class="chip-text" text-anchor="middle">装不下 · 显存三份账</text>
+    <circle cx="74" cy="332" r="15" class="n2"/><text x="74" y="332" class="station-number">2</text>
+    <text x="100" y="337" class="station-title">并行与显存</text>
+    <text x="58" y="374" class="station-detail">参数 · 梯度 · 优化器 · 激活</text>
+    <text x="58" y="402" class="station-detail">DP / TP / PP / EP 四维切分</text>
+    <text x="58" y="430" class="station-detail">ZeRO / FSDP · 重计算 · 卸载</text>
+  </g>
+  <!-- station 3 -->
+  <g>
+    <rect x="302" y="252" width="236" height="220" rx="14" class="card"/>
+    <rect x="318" y="268" width="204" height="32" rx="10" class="chip"/><text x="420" y="289" class="chip-text" text-anchor="middle">传不动 · 每步同步</text>
+    <circle cx="334" cy="332" r="15" class="n3"/><text x="334" y="332" class="station-number">3</text>
+    <text x="360" y="337" class="station-title">通信与拓扑</text>
+    <text x="318" y="374" class="station-detail">AllReduce · AllGather · AllToAll</text>
+    <text x="318" y="402" class="station-detail">NVLink 机内 / IB 机间</text>
+    <text x="318" y="430" class="station-detail">拓扑感知 · 通信重叠 · NCCL</text>
+  </g>
+  <!-- station 4 -->
+  <g>
+    <rect x="562" y="252" width="236" height="220" rx="14" class="card"/>
+    <rect x="578" y="268" width="204" height="32" rx="10" class="chip"/><text x="680" y="289" class="chip-text" text-anchor="middle">喂不上 · 数据管线</text>
+    <circle cx="594" cy="332" r="15" class="n4"/><text x="594" y="332" class="station-number">4</text>
+    <text x="620" y="337" class="station-title">数据与存储</text>
+    <text x="578" y="374" class="station-detail">tokenize · 样本打包</text>
+    <text x="578" y="402" class="station-detail">DataLoader · 预取与缓存</text>
+    <text x="578" y="430" class="station-detail">共享存储带宽与 IOPS</text>
+  </g>
+  <!-- station 5 -->
+  <g>
+    <rect x="822" y="252" width="236" height="220" rx="14" class="card"/>
+    <rect x="838" y="268" width="204" height="32" rx="10" class="chip"/><text x="940" y="289" class="chip-text" text-anchor="middle">跑不断 · 几周长跑</text>
+    <circle cx="854" cy="332" r="15" class="n5"/><text x="854" y="332" class="station-number">5</text>
+    <text x="880" y="337" class="station-title">稳定性与容错</text>
+    <text x="838" y="374" class="station-detail">硬件故障 · 慢节点 · 静默错误</text>
+    <text x="838" y="402" class="station-detail">checkpoint · 弹性训练</text>
+    <text x="838" y="430" class="station-detail">千卡故障率算术</text>
+  </g>
+  <!-- connectors: platform base -> four stations -->
+  <line class="link-arrow" x1="160" y1="510" x2="160" y2="474"/>
+  <line class="link-arrow" x1="420" y1="510" x2="420" y2="474"/>
+  <line class="link-arrow" x1="680" y1="510" x2="680" y2="474"/>
+  <line class="link-arrow" x1="940" y1="510" x2="940" y2="474"/>
+  <!-- station 6 -->
+  <rect x="42" y="510" width="1016" height="98" rx="16" class="center"/>
+  <circle cx="78" cy="542" r="15" class="n6"/><text x="78" y="542" class="station-number">6</text>
+  <text x="104" y="547" class="station-title">平台与调度</text>
+  <text x="200" y="547" class="station-detail">一群机器的组织方式，给四个矛盾兜底</text>
+  <rect x="64" y="564" width="308" height="30" rx="10" class="chip"/><text x="218" y="584" class="chip-text" text-anchor="middle">成组调度（Gang Scheduling）</text>
+  <rect x="396" y="564" width="308" height="30" rx="10" class="chip"/><text x="550" y="584" class="chip-text" text-anchor="middle">拓扑感知调度</text>
+  <rect x="728" y="564" width="308" height="30" rx="10" class="chip"/><text x="882" y="584" class="chip-text" text-anchor="middle">三层可观测</text>
+  <text x="550" y="638" class="note" text-anchor="middle">编号即推荐阅读顺序</text>
+</svg>

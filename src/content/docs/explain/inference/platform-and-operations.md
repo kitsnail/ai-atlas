@@ -8,17 +8,10 @@ sidebar:
 
 **你到山顶了。** 前五站都在一台机器或一个引擎里，这一站把机器连起来，看一次请求穿过平台时会在哪里坏。
 
-图 1 是一条请求要穿过的五层。
-
-```text
- 用户请求
-   │
-   ├─ 1 网关与路由     选哪个副本、要不要限流
-   ├─ 2 调度与准入     GPU 有没有、整组能不能一起起
-   ├─ 3 引擎           队列、KV、批处理
-   ├─ 4 GPU            算力、显存、链路
-   └─ 5 业务指标       成功率、排队时长、首字时间
-```
+<figure class="atlas-figure">
+  <img src="/diagrams/inference/five-layers.svg" alt="一条用户请求穿过的五层推理平台架构：网关与路由、调度与准入、推理引擎、GPU 硬件与业务可观测指标" />
+  <figcaption>图 1　一条请求要穿过的五层与每层的关注点及失败面。</figcaption>
+</figure>
 
 **三件必须记住的事。** 一是每一层有独立的失败模式：Pod 是 Running，只说明第 2 层过了、容器进程起来了，模型可能还在加载（Ready 仍是 False），路由可能还没把这个副本加进后端，层与层之间正是误判发生的地方。二是平台管的是资源和生命周期：设备插件或动态资源分配（Dynamic Resource Allocation，DRA）分配 GPU，gang scheduling 保证整组一起起，LeaderWorkerSet 管多机，KEDA 或 Prometheus Adapter 把队列深度、KV 使用率注册成外部指标，Horizontal Pod Autoscaler（HPA）才按这个值增减副本 —— HPA 自己只认 CPU、内存和 metrics API 里已有的指标。三是可观测要同时看四类指标：GPU（利用率、显存、链路错误，由 Data Center GPU Manager 即 DCGM 采集）、引擎（队列深度、KV 使用率，以及单请求的首字时间 TTFT 与每个输出 token 的耗时 TPOT）、网关（路由、限流）、业务（成功率、排队时长、首字时间的分位数）；第 2 层不在指标里，它看 Pending 原因和事件。
 
