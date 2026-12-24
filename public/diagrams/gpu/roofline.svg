@@ -61,10 +61,10 @@
   <text x="169" y="318" text-anchor="middle" class="small">在 SM 内</text>
 
   <rect x="302" y="224" width="190" height="112" rx="10" class="layer-shared"/>
-  <text x="397" y="251" text-anchor="middle" class="strong">共享内存 / L1</text>
-  <text x="397" y="275" text-anchor="middle" class="label">228 KB / SM</text>
-  <text x="397" y="297" text-anchor="middle" class="small">同一 SM 共享</text>
-  <text x="397" y="318" text-anchor="middle" class="small">片上缓存</text>
+  <text x="397" y="251" text-anchor="middle" class="strong">L1 / 共享内存</text>
+  <text x="397" y="275" text-anchor="middle" class="label">256 KB / SM</text>
+  <text x="397" y="297" text-anchor="middle" class="small">共享内存最高 228 KB</text>
+  <text x="397" y="318" text-anchor="middle" class="small">全卡约 33 MB</text>
 
   <rect x="530" y="224" width="190" height="112" rx="10" class="layer-l2"/>
   <text x="625" y="251" text-anchor="middle" class="strong">L2</text>
@@ -84,8 +84,8 @@
   <text x="68" y="478" class="section">下半部　Roofline：算术强度决定性能上限</text>
   <text x="68" y="501" class="small">横轴是每搬一个 byte 做多少 FLOP；纵轴是可达性能</text>
 
-  <rect x="76" y="530" width="624" height="330" class="band-bw"/>
-  <rect x="700" y="530" width="300" height="330" class="band-compute"/>
+  <rect x="76" y="530" width="638" height="330" class="band-bw"/>
+  <rect x="714" y="530" width="282" height="330" class="band-compute"/>
   <g class="grid">
     <line x1="76" y1="530" x2="76" y2="860"/><line x1="260" y1="530" x2="260" y2="860"/><line x1="444" y1="530" x2="444" y2="860"/><line x1="628" y1="530" x2="628" y2="860"/><line x1="812" y1="530" x2="812" y2="860"/><line x1="996" y1="530" x2="996" y2="860"/>
     <line x1="76" y1="860" x2="996" y2="860"/><line x1="76" y1="781" x2="996" y2="781"/><line x1="76" y1="702" x2="996" y2="702"/><line x1="76" y1="623" x2="996" y2="623"/><line x1="76" y1="544" x2="996" y2="544"/>
@@ -96,11 +96,11 @@
   <text x="536" y="910" text-anchor="middle" class="label">算术强度（FLOP/byte）</text>
   <text x="24" y="700" text-anchor="middle" class="label" transform="rotate(-90 24 700)">可达性能（TFLOPS）</text>
 
-  <path class="bw" d="M76,808 L686,530"/>
-  <path class="roof" d="M686,530 L996,530"/>
-  <line class="knee-guide" x1="686" y1="530" x2="686" y2="860"/>
-  <circle class="dot-knee" cx="686" cy="530" r="5"/>
-  <text x="700" y="552" class="strong">拐点 ≈295 FLOP/byte</text>
+  <path class="bw" d="M76,808 L714,530"/>
+  <path class="roof" d="M714,530 L996,530"/>
+  <line class="knee-guide" x1="714" y1="530" x2="714" y2="860"/>
+  <circle class="dot-knee" cx="714" cy="530" r="5"/>
+  <text x="724" y="552" class="strong">拐点 ≈295 FLOP/byte</text>
 
   <line class="guide" x1="260" y1="742" x2="260" y2="860"/><line class="guide" x1="260" y1="742" x2="76" y2="742"/>
   <circle class="dot-decode" cx="260" cy="742" r="5"/>

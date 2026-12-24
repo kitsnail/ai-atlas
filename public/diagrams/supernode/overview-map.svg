@@ -66,43 +66,13 @@
   <text x="647" y="388" class="station-detail" text-anchor="middle">加整柜交付</text>
 
   <!-- left stations -->
-  <g>
-    <rect x="36" y="196" width="250" height="96" rx="14" class="card"/>
-    <circle cx="66" cy="228" r="16" class="n1"/>
-    <text x="66" y="228" class="station-number">1</text>
-    <text x="94" y="234" class="station-title">scale-up 域</text>
-    <text x="56" y="270" class="station-detail">一柜一域买到了什么</text>
-  </g>
-  <g>
-    <rect x="36" y="334" width="250" height="96" rx="14" class="card"/>
-    <circle cx="66" cy="366" r="16" class="n2"/>
-    <text x="66" y="366" class="station-number">2</text>
-    <text x="94" y="372" class="station-title">铜与光的长度税</text>
-    <text x="56" y="408" class="station-detail">铜拉多长，换光谁付账</text>
-  </g>
-  <g>
-    <rect x="36" y="472" width="250" height="96" rx="14" class="card"/>
-    <circle cx="66" cy="504" r="16" class="n3"/>
-    <text x="66" y="504" class="station-number">3</text>
-    <text x="94" y="510" class="station-title">域内拓扑</text>
-    <text x="56" y="546" class="station-detail">一层/两层交换，全归约步数</text>
-  </g>
+  <g><rect x="36" y="196" width="250" height="96" rx="14" class="card"/><circle cx="66" cy="228" r="16" class="n1"/><text x="66" y="228" class="station-number">1</text><text x="94" y="234" class="station-title">scale-up 域</text><text x="56" y="270" class="station-detail">一柜一域买到了什么</text></g>
+  <g><rect x="36" y="334" width="250" height="96" rx="14" class="card"/><circle cx="66" cy="366" r="16" class="n2"/><text x="66" y="366" class="station-number">2</text><text x="94" y="372" class="station-title">铜与光的长度税</text><text x="56" y="408" class="station-detail">铜拉多长，换光谁付账</text></g>
+  <g><rect x="36" y="472" width="250" height="96" rx="14" class="card"/><circle cx="66" cy="504" r="16" class="n3"/><text x="66" y="504" class="station-number">3</text><text x="94" y="510" class="station-title">域内拓扑</text><text x="56" y="546" class="station-detail">一层/两层交换，全归约步数</text></g>
 
   <!-- right stations -->
-  <g>
-    <rect x="814" y="264" width="250" height="96" rx="14" class="card"/>
-    <circle cx="844" cy="296" r="16" class="n4"/>
-    <text x="844" y="296" class="station-number">4</text>
-    <text x="872" y="302" class="station-title">功率与液冷</text>
-    <text x="834" y="338" class="station-detail">机柜功率与液冷底线</text>
-  </g>
-  <g>
-    <rect x="814" y="424" width="250" height="96" rx="14" class="card"/>
-    <circle cx="844" cy="456" r="16" class="n5"/>
-    <text x="844" y="456" class="station-number">5</text>
-    <text x="872" y="462" class="station-title">交付与运维</text>
-    <text x="834" y="498" class="station-detail">整柜交付与单卡故障</text>
-  </g>
+  <g><rect x="814" y="264" width="250" height="96" rx="14" class="card"/><circle cx="844" cy="296" r="16" class="n4"/><text x="844" y="296" class="station-number">4</text><text x="872" y="302" class="station-title">功率与液冷</text><text x="834" y="338" class="station-detail">机柜功率与液冷底线</text></g>
+  <g><rect x="814" y="424" width="250" height="96" rx="14" class="card"/><circle cx="844" cy="456" r="16" class="n5"/><text x="844" y="456" class="station-number">5</text><text x="872" y="462" class="station-title">交付与运维</text><text x="834" y="498" class="station-detail">整柜交付与托盘级故障</text></g>
 
   <text x="550" y="612" class="note" text-anchor="middle">编号即推荐阅读顺序</text>
 </svg>

@@ -1,29 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 630" role="img" aria-labelledby="het-map-title het-map-desc">
-  <title id="het-map-title">异构算力六站地图：从标称峰值到有效吞吐的六道关卡</title>
-  <desc id="het-map-desc">标称峰值是买不到的理想值。你的模型依次穿过六道关卡：1 编程模型与编译栈、2 算子覆盖与回落、3 卡间互联与多机扩展、4 框架后端适配、5 性能可移植性口径、6 驱动/编译器/框架版本窗口，最终得到有效吞吐与生命周期。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" role="img" aria-labelledby="het-map-title het-map-desc">
+  <title id="het-map-title">异构算力六站地图：底座准入门禁、三道执行关卡与性能可移植性标尺</title>
+  <desc id="het-map-desc">底部是底座准入门禁（第 4 站框架后端适配、第 6 站驱动/编译器/框架版本窗口）；中间是运行时三道执行关卡（第 1 站编程模型与编译栈、第 2 站算子覆盖与回落、第 3 站卡间互联与多机扩展）；顶部是全局评估标尺（第 5 站性能可移植性的对比口径）与不可达的标称峰值。</desc>
   <style>
     text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
     .title { fill: #263238; font-size: 22px; font-weight: 700; }
     .subtitle { fill: #66727a; font-size: 13px; }
-    .center-title { fill: #263238; font-size: 16px; font-weight: 700; }
-    .chip-text { fill: #526069; font-size: 13px; }
+    .band-label { fill: #66727a; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
     .station-title { fill: #263238; font-size: 15px; font-weight: 700; }
     .station-detail { fill: #526069; font-size: 13px; }
     .station-number { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
     .note { fill: #66727a; font-size: 13px; }
+    .band { fill: #f7f9fa; stroke: #d7dfe3; stroke-width: 1.2; stroke-dasharray: 5 4; }
     .card { fill: #fff; stroke: #c8d0d4; stroke-width: 1.5; }
-    .center { fill: #fff; stroke: #607078; stroke-width: 2; }
     .chip { fill: #f4f7f8; stroke: #c8d0d4; stroke-width: 1.2; }
     .link { fill: none; stroke: #8b989f; stroke-width: 1.6; marker-end: url(#het-arrow); }
     .broken { fill: none; stroke: #bd4b4b; stroke-width: 1.5; stroke-dasharray: 6 5; }
     .cross { fill: #bd4b4b; font-size: 16px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
-    .n1 { fill: #2878b5; } .n2 { fill: #2878b5; }
-    .n3 { fill: #7b55a5; } .n4 { fill: #c47a16; }
-    .n5 { fill: #bd4b4b; } .n6 { fill: #2e8b57; }
+    .n1, .n2 { fill: #2878b5; } .n3 { fill: #7b55a5; }
+    .n4 { fill: #c47a16; } .n5 { fill: #bd4b4b; } .n6 { fill: #2e8b57; }
     @media (prefers-color-scheme: dark) {
-      .title, .center-title, .station-title { fill: #eef2f3; }
-      .subtitle, .note, .chip-text, .station-detail { fill: #b4c0c5; }
-      .card, .center, .chip { fill: #202526; stroke: #536168; }
+      .title, .station-title { fill: #eef2f3; }
+      .subtitle, .band-label, .note, .station-detail { fill: #b4c0c5; }
+      .band { fill: #181c1d; stroke: #3c484e; }
+      .card, .chip { fill: #202526; stroke: #536168; }
       .link { stroke: #91a0a7; }
     }
   </style>
@@ -33,73 +32,74 @@
     </marker>
   </defs>
 
-  <text x="550" y="36" class="title" text-anchor="middle">异构算力：从标称峰值到有效吞吐的六道关卡</text>
-  <text x="550" y="62" class="subtitle" text-anchor="middle">任何一处回落都按乘法打折，决定账单的不是峰值，而是穿过六站后留下的有效吞吐</text>
+  <text x="550" y="34" class="title" text-anchor="middle">异构算力：从底座门禁到有效吞吐的六站地图</text>
+  <text x="550" y="58" class="subtitle" text-anchor="middle">底座过不了门禁根本跑不起来；跑起来后，三道执行关卡按乘法打折，横向选型统一用第 5 站标尺</text>
 
-  <!-- top row: entry model & unreachable peak -->
-  <rect x="40" y="90" width="310" height="56" rx="14" class="center"/>
-  <text x="195" y="124" class="center-title" text-anchor="middle">你的模型</text>
-
-  <rect x="395" y="90" width="170" height="56" rx="12" class="chip"/>
-  <text x="480" y="123" class="chip-text" text-anchor="middle">标称峰值</text>
-  <line class="broken" x1="565" y1="118" x2="665" y2="118"/>
-  <text x="615" y="118" class="cross">✕</text>
-  <rect x="665" y="90" width="395" height="56" rx="12" class="chip"/>
-  <text x="862" y="123" class="chip-text" text-anchor="middle">买不到的理想值（满带宽 · 纯矩阵乘 · 不同步）</text>
-
-  <!-- connectors -->
-  <line class="link" x1="195" y1="146" x2="195" y2="184"/>
-  <line class="link" x1="350" y1="244" x2="393" y2="244"/>
-  <line class="link" x1="705" y1="244" x2="748" y2="244"/>
-  <path class="link" d="M905,302 L905,328 L195,328 L195,354"/>
-  <line class="link" x1="350" y1="414" x2="393" y2="414"/>
-  <line class="link" x1="705" y1="414" x2="748" y2="414"/>
-  <line class="link" x1="905" y1="472" x2="905" y2="512"/>
-
-  <!-- row 1: stations 1-3 -->
+  <!-- top band: global ruler (Station 5) & unreachable peak -->
+  <rect x="30" y="76" width="1040" height="122" rx="16" class="band"/>
+  <text x="52" y="98" class="band-label">全局评估标尺（跨平台横向选型）</text>
   <g>
-    <rect x="40" y="186" width="310" height="116" rx="14" class="card"/>
-    <circle cx="70" cy="220" r="16" class="n1"/><text x="70" y="220" class="station-number">1</text>
-    <text x="98" y="226" class="station-title">编程模型与编译栈</text>
-    <text x="60" y="266" class="station-detail">代码能否翻译成卡上指令</text>
+    <rect x="50" y="110" width="490" height="74" rx="14" class="card"/>
+    <circle cx="80" cy="147" r="16" class="n5"/><text x="80" y="147" class="station-number">5</text>
+    <text x="108" y="141" class="station-title">性能可移植性的对比口径</text>
+    <text x="108" y="165" class="station-detail">跨平台比效率调和平均；最差平台定分，一个跑不动记零</text>
+  </g>
+  <rect x="572" y="110" width="118" height="74" rx="12" class="chip"/>
+  <text x="631" y="152" class="station-detail" text-anchor="middle">标称峰值</text>
+  <line class="broken" x1="690" y1="147" x2="758" y2="147"/>
+  <text x="724" y="147" class="cross">✕</text>
+  <rect x="758" y="110" width="292" height="74" rx="12" class="chip"/>
+  <text x="904" y="142" class="station-detail" text-anchor="middle">买不到的理想值</text>
+  <text x="904" y="164" class="station-detail" text-anchor="middle">满带宽 · 纯矩阵乘 · 不同步</text>
+
+  <!-- middle band: runtime 3 execution gates (Stations 1-3) -->
+  <rect x="30" y="218" width="1040" height="174" rx="16" class="band"/>
+  <text x="52" y="240" class="band-label">运行时三道执行关卡（回落按乘法叠加，决定有效吞吐）</text>
+  <line class="link" x1="358" y1="312" x2="392" y2="312"/>
+  <line class="link" x1="704" y1="312" x2="738" y2="312"/>
+  <g>
+    <rect x="50" y="254" width="308" height="118" rx="14" class="card"/>
+    <circle cx="80" cy="288" r="16" class="n1"/><text x="80" y="288" class="station-number">1</text>
+    <text x="108" y="294" class="station-title">编程模型与编译栈</text>
+    <text x="70" y="330" class="station-detail">代码能否翻译成卡上指令</text>
+    <text x="70" y="352" class="station-detail">图断裂切分子图，打断算子融合</text>
   </g>
   <g>
-    <rect x="395" y="186" width="310" height="116" rx="14" class="card"/>
-    <circle cx="425" cy="220" r="16" class="n2"/><text x="425" y="220" class="station-number">2</text>
-    <text x="453" y="226" class="station-title">算子覆盖与回落</text>
-    <text x="415" y="266" class="station-detail">缺核退回 CPU，来回两次搬运</text>
+    <rect x="396" y="254" width="308" height="118" rx="14" class="card"/>
+    <circle cx="426" cy="288" r="16" class="n2"/><text x="426" y="288" class="station-number">2</text>
+    <text x="454" y="294" class="station-title">算子覆盖与回落</text>
+    <text x="416" y="330" class="station-detail">缺核落到 CPU 兜底</text>
+    <text x="416" y="352" class="station-detail">一次回落两次搬运，拖慢整段流水</text>
   </g>
   <g>
-    <rect x="750" y="186" width="310" height="116" rx="14" class="card"/>
-    <circle cx="780" cy="220" r="16" class="n3"/><text x="780" y="220" class="station-number">3</text>
-    <text x="808" y="226" class="station-title">卡间互联与多机扩展</text>
-    <text x="770" y="266" class="station-detail">集合通信跑不满，加机几乎不涨</text>
+    <rect x="742" y="254" width="308" height="118" rx="14" class="card"/>
+    <circle cx="772" cy="288" r="16" class="n3"/><text x="772" y="288" class="station-number">3</text>
+    <text x="800" y="294" class="station-title">卡间互联与多机扩展</text>
+    <text x="762" y="330" class="station-detail">机内私有互联与跨机网络两级落差</text>
+    <text x="762" y="352" class="station-detail">通信不摊薄，总吞吐扩展比掉档</text>
   </g>
 
-  <!-- row 2: stations 4-6 -->
+  <!-- connectors from foundation to runtime -->
+  <line class="link" x1="295" y1="448" x2="295" y2="394"/>
+  <line class="link" x1="805" y1="448" x2="805" y2="394"/>
+
+  <!-- bottom band: foundation admission gates (Stations 4 & 6) -->
+  <rect x="30" y="422" width="1040" height="168" rx="16" class="band"/>
+  <text x="52" y="444" class="band-label">底座准入门禁（任一不满足则镜像装不起或认不出卡）</text>
   <g>
-    <rect x="40" y="356" width="310" height="116" rx="14" class="card"/>
-    <circle cx="70" cy="390" r="16" class="n4"/><text x="70" y="390" class="station-number">4</text>
-    <text x="98" y="396" class="station-title">框架后端适配</text>
-    <text x="60" y="436" class="station-detail">框架版本有没有这张卡的后端</text>
+    <rect x="50" y="458" width="484" height="112" rx="14" class="card"/>
+    <circle cx="80" cy="492" r="16" class="n4"/><text x="80" y="492" class="station-number">4</text>
+    <text x="108" y="498" class="station-title">框架后端适配</text>
+    <text x="70" y="532" class="station-detail">插件注册设备与算子；训练栈与推理栈窗口独立</text>
+    <text x="70" y="554" class="station-detail">装得上不等于认得出卡，报出设备数才算接上</text>
   </g>
   <g>
-    <rect x="395" y="356" width="310" height="116" rx="14" class="card"/>
-    <circle cx="425" cy="390" r="16" class="n5"/><text x="425" y="390" class="station-number">5</text>
-    <text x="453" y="396" class="station-title">性能可移植性口径</text>
-    <text x="415" y="436" class="station-detail">最差平台决定总分，横向选型看它</text>
-  </g>
-  <g>
-    <rect x="750" y="356" width="310" height="116" rx="14" class="card"/>
-    <circle cx="780" cy="390" r="16" class="n6"/><text x="780" y="390" class="station-number">6</text>
-    <text x="808" y="396" class="station-title">驱动/编译器/框架版本窗口</text>
-    <text x="770" y="436" class="station-detail">三者落在同一窗口才装得起来</text>
+    <rect x="566" y="458" width="484" height="112" rx="14" class="card"/>
+    <circle cx="596" cy="492" r="16" class="n6"/><text x="596" y="492" class="station-number">6</text>
+    <text x="624" y="498" class="station-title">驱动、编译器、框架的版本窗口</text>
+    <text x="586" y="532" class="station-detail">宿主机驱动、运行时、框架三者落在同一兼容矩阵格</text>
+    <text x="586" y="554" class="station-detail">先升任意一方，会把另外两方挤出窗口</text>
   </g>
 
-  <!-- bottom output -->
-  <rect x="40" y="514" width="1020" height="62" rx="16" class="center"/>
-  <text x="550" y="541" class="center-title" text-anchor="middle">有效吞吐与生命周期</text>
-  <text x="550" y="563" class="station-detail" text-anchor="middle">你模型上真正留下的有效吞吐，以及这套软件栈过期的日期</text>
-
-  <text x="550" y="610" class="note" text-anchor="middle">编号即推荐阅读顺序；做选型可先看第 5、6 站</text>
+  <text x="550" y="618" class="note" text-anchor="middle">编号即推荐阅读顺序；做选型先看第 5、6 站，带问题来走附录三条路线</text>
 </svg>

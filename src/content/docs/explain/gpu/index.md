@@ -26,6 +26,14 @@ sidebar:
 | 5 | [切分](/explain/gpu/partitioning/) | 多实例 GPU（Multi-Instance GPU，MIG）按比例切显存与带宽，不是免费扩容 |
 | 6 | [功耗与可靠性](/explain/gpu/power-and-reliability/) | 功耗墙先降频，错误纠正码（Error Correcting Code，ECC）与 XID 报错决定卡还能不能用 |
 
+**延伸专题。** 六站之外，单机到集群落地常卡在三个接口：
+
+| 专题 | 页面 | 入口问题 |
+| --- | --- | --- |
+| 专题 | [GPUDirect RDMA 为什么要绕开主机内存](/explain/gpu/gpudirect-rdma/) | 多机 RDMA 通信为什么悄悄退回主机内存中转？ |
+| 专题 | [NUMA 亲和为什么影响喂卡速度](/explain/gpu/numa-alignment/) | 为什么 CPU、内存与 GPU 跨了 NUMA 节点，放行后无法补救？ |
+| 专题 | [GPU Operator 管了哪几层组件](/explain/gpu/operator-orchestration/) | 驱动、容器运行时与设备插件谁等谁，预装驱动在哪条线断开？ |
+
 按顺序读，30–40 分钟；带问题来，走[附录的三条路线](/explain/gpu/appendix/)。也可以直接跳站：利用率显示很高却不觉得快，第 1 站；换了数值格式吞吐就变，第 2 站；装不下或带宽吃紧，第 3 站；多卡与切分，第 4、5 站；降频、ECC 报错、卡掉线，第 6 站。
 
 一句话复述：SM 发射，Tensor Core 计算，HBM 供数，NVLink 借卡，MIG 切分，功耗与 ECC 收税。同一块 GPU 的另外两本账见[推理集群地图](/explain/inference/)与[训练集群地图](/explain/training/)。

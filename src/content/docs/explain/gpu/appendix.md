@@ -87,3 +87,7 @@ sidebar:
 | SW Power Cap | 软件封顶压 SM 频率，算力按频率缩水 | 6 |
 | ECC | 单比特自动纠正、双比特只能检测，计数会涨 | 6 |
 | XID | 驱动报的编号，处置分应用侧、可恢复、硬件侧 | 6 |
+| GPUDirect RDMA (GDR) | 网卡经 BAR 窗口直读显存，省去上绕主机内存中转 | 专题 |
+| ACS | PCIe Switch 访问控制服务，开启上游重定向会阻断 P2P 直通 | 专题 |
+| Topology Manager | kubelet 准入时收拢 CPU/内存/设备拓扑提示的裁决点 | 专题 |
+| GPU Operator | 按依赖自动编排驱动、Container Toolkit 与设备插件的控制器 | 专题 |

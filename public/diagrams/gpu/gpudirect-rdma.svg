@@ -1,34 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 360" role="img" aria-labelledby="gdr-title gdr-desc">
-<title id="gdr-title">GPUDirect RDMA 省掉主机内存一段</title>
-<desc id="gdr-desc">上组老路经主机内存两段拷贝；下组网卡直接读写显存，一段直达。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 420" role="img" aria-labelledby="gdr-title gdr-desc">
+<title id="gdr-title">GPUDirect RDMA 空间拓扑与路径对比</title>
+<desc id="gdr-desc">上方老路经 PCIe Switch 上绕 CPU Root Complex 与主机内存中转后再回传网卡；下方 GPUDirect RDMA 在同一 PCIe Switch 下由 GPU BAR 窗口与网卡点对点直通。</desc>
 <style>
 text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
-.h{fill:#263238;font-size:16px;font-weight:700}
+.h{fill:#263238;font-size:15px;font-weight:700}
 .s{fill:#526069;font-size:12px}
 .box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
 .b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.b2{fill:#fff7ed;stroke:#d97706;stroke-width:1.6}
 .t1{fill:#2878b5;font-size:13px;font-weight:700}
+.t2{fill:#b45309;font-size:12px;font-weight:700}
 .m{text-anchor:middle}
-@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}.t1{fill:#5aa3d8}}
+@media(prefers-color-scheme:dark){
+  .h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}
+  .b1{fill:#1b2a35;stroke:#5aa3d8}.b2{fill:#2d2215;stroke:#f59e0b}
+  .t1{fill:#5aa3d8}.t2{fill:#fbbf24}
+}
 </style>
-<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#526069"/></marker></defs>
-<text x="40" y="30" class="h">老路：经主机内存中转</text>
-<rect x="40" y="60" width="170" height="60" rx="6" class="box"/>
-<text x="125" y="96" class="h m">网卡</text>
-<rect x="279" y="60" width="170" height="60" rx="6" class="box"/>
-<text x="364" y="96" class="h m">主机内存</text>
-<rect x="518" y="60" width="170" height="60" rx="6" class="b1"/>
-<text x="603" y="96" class="t1 m">GPU 显存</text>
-<line x1="210" y1="90" x2="273" y2="90" stroke="#526069" stroke-width="2" marker-end="url(#ar)"/>
-<line x1="449" y1="90" x2="512" y2="90" stroke="#526069" stroke-width="2" marker-end="url(#ar)"/>
-<text x="364" y="145" class="s m">多一次拷贝</text>
-<text x="364" y="163" class="s m">省掉的是这一段</text>
-<text x="40" y="206" class="h">GPUDirect RDMA：直接读写显存</text>
-<rect x="40" y="230" width="170" height="60" rx="6" class="box"/>
-<text x="125" y="266" class="h m">网卡</text>
-<rect x="518" y="230" width="170" height="60" rx="6" class="b1"/>
-<text x="603" y="266" class="t1 m">GPU 显存</text>
-<line x1="210" y1="260" x2="512" y2="260" stroke="#526069" stroke-width="2" marker-end="url(#ar)"/>
-<text x="364" y="250" class="t1 m">直接读写</text>
-<text x="364" y="316" class="s m">不经过主机内存</text>
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2878b5"/></marker>
+  <marker id="abb" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M10 0L0 5L10 10z" fill="#2878b5"/></marker>
+</defs>
+
+<!-- 上半：老路 -->
+<text x="28" y="28" class="h">老路：经 PCIe Switch 上绕 Root Complex 与主机内存中转</text>
+<rect x="200" y="42" width="160" height="44" rx="6" class="b2"/>
+<text x="280" y="69" class="t2 m">CPU Root Complex</text>
+<rect x="430" y="42" width="170" height="44" rx="6" class="b2"/>
+<text x="515" y="69" class="t2 m">主机内存（中转拷贝）</text>
+<line x1="360" y1="58" x2="424" y2="58" stroke="#d97706" stroke-width="1.8" marker-end="url(#ar)"/>
+<line x1="430" y1="72" x2="366" y2="72" stroke="#d97706" stroke-width="1.8" marker-end="url(#ar)"/>
+
+<rect x="200" y="114" width="160" height="36" rx="6" class="box"/>
+<text x="280" y="137" class="s m">PCIe Switch</text>
+<line x1="265" y1="114" x2="265" y2="92" stroke="#d97706" stroke-width="1.8" marker-end="url(#ar)"/>
+<line x1="295" y1="86" x2="295" y2="108" stroke="#d97706" stroke-width="1.8" marker-end="url(#ar)"/>
+
+<rect x="60" y="168" width="180" height="44" rx="6" class="b1"/>
+<text x="150" y="195" class="t1 m">GPU 显存</text>
+<rect x="320" y="168" width="180" height="44" rx="6" class="box"/>
+<text x="410" y="195" class="h m">网卡（RDMA NIC）</text>
+<path d="M150 168 L150 132 L194 132" fill="none" stroke="#d97706" stroke-width="1.8" marker-end="url(#ar)"/>
+<path d="M360 132 L410 132 L410 162" fill="none" stroke="#d97706" stroke-width="1.8" marker-end="url(#ar)"/>
+<text x="530" y="140" class="s">多一次主机内存拷贝</text>
+<text x="530" y="158" class="s">占 PCIe 与内存带宽</text>
+
+<line x1="28" y1="230" x2="700" y2="230" stroke="#c8d0d4" stroke-dasharray="4 4"/>
+
+<!-- 下半：GPUDirect RDMA -->
+<text x="28" y="256" class="h">GPUDirect RDMA：同 PCIe Switch 下点对点直通（双向 DMA）</text>
+<rect x="200" y="270" width="160" height="34" rx="6" class="box" opacity="0.55"/>
+<text x="280" y="292" class="s m">CPU Root Complex（绕开）</text>
+<rect x="430" y="270" width="170" height="34" rx="6" class="box" opacity="0.55"/>
+<text x="515" y="292" class="s m">主机内存（不落脚）</text>
+
+<rect x="200" y="320" width="160" height="34" rx="6" class="b1"/>
+<text x="280" y="342" class="t1 m">PCIe Switch（ACS 关闭）</text>
+
+<rect x="60" y="368" width="190" height="42" rx="6" class="b1"/>
+<text x="155" y="394" class="t1 m">GPU 显存（BAR 窗口）</text>
+<rect x="320" y="368" width="180" height="42" rx="6" class="box"/>
+<text x="410" y="394" class="h m">网卡（RDMA NIC）</text>
+<path d="M155 362 L155 337 L194 337" fill="none" stroke="#2878b5" stroke-width="2" marker-start="url(#abb)" marker-end="url(#ab)"/>
+<path d="M366 337 L410 337 L410 362" fill="none" stroke="#2878b5" stroke-width="2" marker-start="url(#abb)" marker-end="url(#ab)"/>
+<text x="530" y="342" class="t1">P2P 双向直通</text>
+<text x="530" y="360" class="s">省去上绕 Root Complex</text>
 </svg>

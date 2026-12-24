@@ -11,7 +11,7 @@ sidebar:
 **三件必须记住的事。** 一是 PCIe 是通用总线，带宽由代际和 lane 数乘出来：5.0 代每条 lane 32 GT/s，编码开销 128/130，16 条 lane 换算成字节是 32 乘 16 乘 128 再除 130 再除 8，约 63 GB/s，这是单向；双向 126 GB/s，也就是显卡插槽能给一张卡的全部。二是 NVLink 是专用链路，不留给别的设备：一条 50 GB/s，H100 每卡 18 条，18 乘 50 得 900 GB/s——这个数是双向口径，折成单向 450 GB/s。450 除以 63 约等于 7，所以「PCIe 与 NVLink 差一个量级」不是修辞，是同一口径下的七倍。三是这个七倍只在机箱内成立：NVSwitch 把一台机器里的全部链路收进交换芯片再分发，任意两张卡之间都是满速，于是互联域以机箱为界，HGX 的 8 卡底座就是域的大小；出机箱走 InfiniBand 或 RoCE，不是 NVLink，带宽改按网卡算——一张 400 Gb/s 的 NDR 网卡折成单向只有 50 GB/s，和 NVLink 的 450 又差九倍。
 
 <figure class="atlas-figure">
-  <img src="/diagrams/gpu/interconnect-paths.svg" alt="四卡互联拓扑与 all-reduce 路径：GPU0 到 GPU1 经过 NVSwitch/NVLink，单向约 450 GB/s；到 GPU2 走 PCIe PIX、约 63 GB/s；到 GPU3 可经过 PXB 或跨 CPU socket 的 SYS，通信段更长、SM 等待更多。" />
+  <img src="/diagrams/gpu/interconnect-paths.svg" alt="四卡互联拓扑与 all-reduce 路径：双 CPU Socket PCIe 树中，GPU0 与 GPU1 同挂 CPU0 的 PCIe Switch A（PIX，约 63 GB/s）并由 NVSwitch 互联（NV18，单向约 450 GB/s）；GPU2 挂 CPU0 的 Switch B（与 GPU0 为 PHB）；GPU3 挂 CPU1（跨 Socket 为 SYS）；下方对比域内与跨 PCIe/SYS 的 all-reduce 同步等待。" />
   <figcaption>图 1　先沿 GPU0 找路径层级，再比较下方 all-reduce 时间线：通信越慢，同步越会挤掉计算时间。</figcaption>
 </figure>
 

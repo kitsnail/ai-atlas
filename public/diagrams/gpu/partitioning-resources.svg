@@ -85,7 +85,7 @@
 
   <line x1="55" y1="510" x2="1045" y2="510" stroke="#c8d0d4" stroke-dasharray="3 4"/>
   <text x="55" y="543" class="section">2　MIG 资源槽：7 份 SM 对应 8 份显存</text>
-  <text x="55" y="564" class="small">以正文的 40 GiB H100 为例：显存槽按 8 份、SM 按 7 份；1g.5gb 是 1 份 SM 与 5 GiB 档位</text>
+  <text x="55" y="564" class="small">以 80 GB H100 为例：显存槽按 8 份、SM 按 7 份；1g.10gb 是 1 份 SM 与 10 GB 档位</text>
 
   <text x="82" y="602" class="head">SM（7 份）</text>
   <g>
@@ -99,19 +99,19 @@
   </g>
   <text x="82" y="673" class="head">显存（8 份）</text>
   <g>
-    <rect x="180" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="226" y="672" class="label" text-anchor="middle">5 GiB</text><text x="226" y="688" class="small" text-anchor="middle">1/8</text>
-    <rect x="280" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="326" y="672" class="label" text-anchor="middle">5 GiB</text><text x="326" y="688" class="small" text-anchor="middle">1/8</text>
-    <rect x="380" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="426" y="672" class="label" text-anchor="middle">5 GiB</text><text x="426" y="688" class="small" text-anchor="middle">1/8</text>
-    <rect x="480" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="526" y="672" class="label" text-anchor="middle">5 GiB</text><text x="526" y="688" class="small" text-anchor="middle">1/8</text>
-    <rect x="580" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="626" y="672" class="label" text-anchor="middle">5 GiB</text><text x="626" y="688" class="small" text-anchor="middle">1/8</text>
-    <rect x="680" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="726" y="672" class="label" text-anchor="middle">5 GiB</text><text x="726" y="688" class="small" text-anchor="middle">1/8</text>
-    <rect x="780" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="826" y="672" class="label" text-anchor="middle">5 GiB</text><text x="826" y="688" class="small" text-anchor="middle">1/8</text>
-    <rect x="880" y="650" width="92" height="50" rx="8" class="slot-free"/><text x="926" y="672" class="label" text-anchor="middle">空闲</text><text x="926" y="688" class="small" text-anchor="middle">1/8</text>
+    <rect x="180" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="226" y="672" class="label" text-anchor="middle">10 GB</text><text x="226" y="688" class="small" text-anchor="middle">1/8</text>
+    <rect x="280" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="326" y="672" class="label" text-anchor="middle">10 GB</text><text x="326" y="688" class="small" text-anchor="middle">1/8</text>
+    <rect x="380" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="426" y="672" class="label" text-anchor="middle">10 GB</text><text x="426" y="688" class="small" text-anchor="middle">1/8</text>
+    <rect x="480" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="526" y="672" class="label" text-anchor="middle">10 GB</text><text x="526" y="688" class="small" text-anchor="middle">1/8</text>
+    <rect x="580" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="626" y="672" class="label" text-anchor="middle">10 GB</text><text x="626" y="688" class="small" text-anchor="middle">1/8</text>
+    <rect x="680" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="726" y="672" class="label" text-anchor="middle">10 GB</text><text x="726" y="688" class="small" text-anchor="middle">1/8</text>
+    <rect x="780" y="650" width="92" height="50" rx="8" class="slot-mem"/><text x="826" y="672" class="label" text-anchor="middle">10 GB</text><text x="826" y="688" class="small" text-anchor="middle">1/8</text>
+    <rect x="880" y="650" width="92" height="50" rx="8" class="slot-free"/><text x="926" y="672" class="label" text-anchor="middle">约 10 GB</text><text x="926" y="688" class="small" text-anchor="middle">余下 1/8</text>
   </g>
   <path d="M878 625 V642" class="arrow"/>
   <path d="M878 710 V738 H926 V710" class="brace"/>
   <text x="900" y="760" class="label-strong" text-anchor="middle">7 个 1g 占满 SM</text>
   <text x="900" y="778" class="label-strong" text-anchor="middle">仍剩 1/8 显存无 SM 可配</text>
-  <text x="550" y="822" class="small" text-anchor="middle">命令显示的 1g.5gb 在 40 GiB 卡上扣预留后约 4.75 GiB；切分改变边界，不增加总量</text>
+  <text x="550" y="822" class="small" text-anchor="middle">80 GB H100 上 7 个 1g.10gb 合计 70 GB，余下约 10 GB 为硬件保留与元数据开销；切分不增加总量</text>
   <text x="550" y="848" class="small" text-anchor="middle">读图提示：先看上表选择隔离强度，再沿下图从 SM 槽向显存槽对齐，检查是否有资源余量</text>
 </svg>

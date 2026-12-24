@@ -19,7 +19,7 @@ sidebar:
 构建配置也要一起记录下来。
 
 ```bash
-python -c "import torch; torch.__config__.show()"
+python -c "import torch; print(torch.__config__.show())"
 ```
 
 形如一串构建信息：编译选项、并行后端、目标架构列表。判读方式是把这段输出原样抄进实验记录——构建配置不同的两个环境，跑出来的数不能放进同一列。它同时告诉你这套构建启用了哪些后端，而很多「同一张卡、两个数」的差异，源头就在这里。

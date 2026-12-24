@@ -1,37 +1,70 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 400" role="img" aria-labelledby="numa-title numa-desc">
-<title id="numa-title">NUMA 节点错位对照图</title>
-<desc id="numa-desc">四个 NUMA 节点列，CPU 在节点 0、内存在节点 1、设备在节点 2，三方各挑各的，最后由 Topology Manager 收拢一次。</desc>
+<title id="numa-title">NUMA 节点错位与 Topology Manager 收拢图</title>
+<desc id="numa-desc">四个 NUMA 节点列中 CPU、内存、设备各自落在不同节点，由 CPU Manager、Memory Manager、Device Manager 分别提供 TopologyHint，统一交给 Topology Manager 在准入时收拢裁决。</desc>
 <style>
 text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
-.h{fill:#263238;font-size:16px;font-weight:700}
+.h{fill:#263238;font-size:15px;font-weight:700}
 .s{fill:#526069;font-size:12px}
 .box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
 .b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
 .t1{fill:#2878b5;font-size:13px;font-weight:700}
 .m{text-anchor:middle}
-@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}.t1{fill:#5aa3d8}}
+@media(prefers-color-scheme:dark){
+  .h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}
+  .b1{fill:#1b2a35;stroke:#5aa3d8}.t1{fill:#5aa3d8}
+}
 </style>
-<text class="h" x="20" y="30">NUMA 节点（示例值）</text>
-<rect class="box" x="120" y="50" width="90" height="310" rx="6"/>
-<rect class="box" x="220" y="50" width="90" height="310" rx="6"/>
-<rect class="box" x="320" y="50" width="90" height="310" rx="6"/>
-<rect class="box" x="420" y="50" width="90" height="310" rx="6"/>
-<text class="s m" x="165" y="72">节点 0</text>
-<text class="s m" x="265" y="72">节点 1</text>
-<text class="s m" x="365" y="72">节点 2</text>
-<text class="s m" x="465" y="72">节点 3</text>
-<text class="h" x="20" y="126">CPU</text>
-<text class="h" x="20" y="206">内存</text>
-<text class="h" x="20" y="286">设备</text>
-<circle cx="165" cy="120" r="9" fill="#2878b5"/>
-<circle cx="265" cy="200" r="9" fill="#2878b5"/>
-<circle cx="365" cy="280" r="9" fill="#2878b5"/>
-<line x1="510" y1="120" x2="580" y2="290" stroke="#526069" stroke-width="1.2"/>
-<line x1="510" y1="200" x2="620" y2="290" stroke="#526069" stroke-width="1.2"/>
-<line x1="510" y1="280" x2="660" y2="290" stroke="#526069" stroke-width="1.2"/>
-<rect class="b1" x="540" y="290" width="168" height="80" rx="6"/>
-<text class="t1 m" x="624" y="318">Topology Manager</text>
-<text class="s m" x="624" y="342">收拢到同一节点</text>
-<text class="s m" x="624" y="362">放行或拒绝</text>
-<text class="s m" x="624" y="392">只有一次机会</text>
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2878b5"/></marker>
+</defs>
+
+<text class="h" x="20" y="28">NUMA 节点（示例）</text>
+<rect class="box" x="80" y="46" width="68" height="296" rx="6"/>
+<rect class="box" x="156" y="46" width="68" height="296" rx="6"/>
+<rect class="box" x="232" y="46" width="68" height="296" rx="6"/>
+<rect class="box" x="308" y="46" width="68" height="296" rx="6"/>
+<text class="s m" x="114" y="68">节点 0</text>
+<text class="s m" x="190" y="68">节点 1</text>
+<text class="s m" x="266" y="68">节点 2</text>
+<text class="s m" x="342" y="68">节点 3</text>
+
+<text class="h" x="20" y="120">CPU</text>
+<text class="h" x="20" y="200">内存</text>
+<text class="h" x="20" y="280">设备</text>
+
+<circle cx="114" cy="115" r="8" fill="#2878b5"/>
+<circle cx="190" cy="195" r="8" fill="#2878b5"/>
+<circle cx="266" cy="275" r="8" fill="#2878b5"/>
+
+<!-- 三方 Hint 提供者 -->
+<text class="h" x="404" y="28">提示提供者（TopologyHint）</text>
+<rect class="box" x="404" y="92" width="144" height="46" rx="6"/>
+<text class="t1 m" x="476" y="113">CPU Manager</text>
+<text class="s m" x="476" y="130">独占 CPU 位掩码</text>
+
+<rect class="box" x="404" y="172" width="144" height="46" rx="6"/>
+<text class="t1 m" x="476" y="193">Memory Manager</text>
+<text class="s m" x="476" y="210">内存亲和提示</text>
+
+<rect class="box" x="404" y="252" width="144" height="46" rx="6"/>
+<text class="t1 m" x="476" y="273">Device Manager</text>
+<text class="s m" x="476" y="290">GPU / NIC 拓扑提示</text>
+
+<!-- 从各行圆点水平连向对应 Manager -->
+<line x1="122" y1="115" x2="398" y2="115" stroke="#2878b5" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+<line x1="198" y1="195" x2="398" y2="195" stroke="#2878b5" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+<line x1="274" y1="275" x2="398" y2="275" stroke="#2878b5" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+
+<!-- 三方收拢进 Topology Manager -->
+<rect class="b1" x="580" y="142" width="132" height="106" rx="8"/>
+<text class="t1 m" x="646" y="174">Topology</text>
+<text class="t1 m" x="646" y="192">Manager</text>
+<text class="s m" x="646" y="216">准入时收拢裁决</text>
+<text class="s m" x="646" y="234">放行或拒绝</text>
+
+<line x1="548" y1="115" x2="574" y2="170" stroke="#2878b5" stroke-width="1.6" marker-end="url(#ar)"/>
+<line x1="548" y1="195" x2="574" y2="195" stroke="#2878b5" stroke-width="1.6" marker-end="url(#ar)"/>
+<line x1="548" y1="275" x2="574" y2="220" stroke="#2878b5" stroke-width="1.6" marker-end="url(#ar)"/>
+
+<text class="s m" x="364" y="376">三方各挑各的，收拢只在 Pod 准入时发生一次，放行后无法补救。</text>
 </svg>

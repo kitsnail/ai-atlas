@@ -21,14 +21,14 @@ sidebar:
 怎么分辨「卡坏了」和「域没配好」：
 
 ```bash
-nvidia-smi -q | grep -A4 Fabric
+nvidia-smi -i 0 -q | grep -A 4 "Fabric"
 ```
 
-看 `Fabric` 那一段的 State 与 Status：全部 Completed 与 Success，说明驱动与 FM 已经握手，域是通的；出现别的值，先查域控制面，别先换卡。再核链路：每卡 18 条 NVLink、每条 50 GB/s，合计 900 GB/s（第 1 站算过这个乘法）；数对不上，问题在铜背板或交换托盘。
+看 `Fabric` 段的 State 与 Status（多卡托盘可用 `-i <卡号>` 逐卡核查）：全为 Completed 与 Success，说明驱动与 FM 已握手，域是通的；出现别的值，先查域控制面，别先换卡。再核链路：每卡 18 条 NVLink、各 50 GB/s，合计 900 GB/s（第 1 站算过）；数对不上，查铜背板或交换托盘。
 
-**容易走错的地方。** 按单机思路排障——先看 FM 与 IMEX，再看卡。扩容只加机器不改 `nodes_config.cfg`——IMEX 域还是旧规模，新节点在域外。把 IMEX 域当 NVLink 域——前者是配置文件声明的成员集合，后者是背板画出来的物理范围，两者可以不一致。以为整柜交付就不用管单个托盘——交付单位大，维护单位仍然小。
+**容易走错的地方。** 按单机思路排障——先看 FM 与 IMEX，再看卡。扩容加机不改 `nodes_config.cfg`——IMEX 域仍是旧规模，新节点在域外。把 IMEX 域当 NVLink 域——前者是配置声明的成员集合，后者是背板画出的物理范围，两者可不一致。以为整柜交付就不管单托盘——交付单位大，维护单位仍小。
 
-**一句话检验：一张卡坏了，谁停、停多久、怎么证明修好了？** **一句话复述：** 柜负责交付，托盘负责坏，域负责配；先对齐这三个单位，再谈排障。来源：NVIDIA MNNVL 用户指南（Overview、Rack Reboot Sequence、Verifying、Troubleshooting 四节）、NVIDIA IMEX 服务文档（Definitions 与 Deployment Models）、DGX GB200 SuperPOD 参考架构、The Llama 3 Herd of Models 第 3.3.4 节，核对日期 2026-12-06。
+**一句话检验：一张卡坏了，谁停、停多久、怎么证明修好了？** **一句话复述：** 柜负责交付，托盘负责坏，域负责配；先对齐这三个单位，再谈排障。来源：NVIDIA MNNVL 用户指南（Overview、Rack Reboot Sequence、Verifying、Troubleshooting 四节）、NVIDIA IMEX 服务文档（Definitions 与 Deployment Models）、DGX GB200 SuperPOD 参考架构、The Llama 3 Herd of Models 第 3.3.4 节，核对日期 2026-04-12。
 
 **延伸阅读。**
 
