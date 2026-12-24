@@ -38,7 +38,10 @@ export default defineConfig({
         },
         {
           label: '决策',
-          items: [{ label: '基础设施', collapsed: false, items: [{ autogenerate: { directory: 'decide/infra' } }] }],
+          items: [
+            { label: '推理集群', collapsed: false, items: [{ autogenerate: { directory: 'decide/inference' } }] },
+            { label: '基础设施', collapsed: false, items: [{ autogenerate: { directory: 'decide/infra' } }] },
+          ],
         },
       ],
     }),
