@@ -149,8 +149,11 @@ for (const file of files) {
   }
   const h2s = [...body.matchAll(/^##\s+(.+)$/gm)].map((x) => x[1].trim());
   if (kind === 'explain' && basename(file) !== 'appendix.md') {
-    if (/^#{2,6}\s+/m.test(body)) {
-      errors.push(`${rel}: explain 正文禁止出现二级及以上标题`);
+    if (/^#{3,6}\s+/m.test(body)) {
+      errors.push(`${rel}: explain 正文禁止出现三级及以上标题`);
+    }
+    if (h2s.length > 6) {
+      errors.push(`${rel}: explain 二级标题过多 (${h2s.length} > 6)，请保持主线紧凑`);
     }
     const cjk = (rawBody.match(/[\u4e00-\u9fff]/g) || []).length;
     if (cjk > 1200) {
