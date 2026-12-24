@@ -39,54 +39,54 @@ text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
 <text class="s" x="24" y="47">节点切卡报数与网络定义各自下发，最终在 Pod 调度与建网阶段汇合</text>
 
 <!-- 上路：节点切卡与报数 -->
-<text class="lane t1" x="24" y="73">上路：节点切卡与报数</text>
-<rect class="b1" x="24" y="84" width="186" height="54" rx="6"/>
-<text class="t1 m" x="117" y="106">SriovNetworkNodePolicy</text>
-<text class="s m" x="117" y="125">选卡规则与 VF 数量</text>
-<line class="e" x1="210" y1="111" x2="246" y2="111" marker-end="url(#arr)"/>
-<rect class="b1" x="250" y="84" width="116" height="54" rx="6"/>
-<text class="t1 m" x="308" y="106">operator</text>
-<text class="s m" x="308" y="125">下发节点状态</text>
-<path class="e" d="M366 99 H390 V92 H410" marker-end="url(#arr)"/>
-<path class="e" d="M366 123 H390 V150 H410" marker-end="url(#arr)"/>
-<rect class="b1" x="414" y="68" width="184" height="48" rx="6"/>
-<text class="t1 m" x="506" y="88">config daemon</text>
-<text class="s m" x="506" y="106">写 sriov_numvfs 建 VF</text>
-<rect class="b1" x="414" y="126" width="184" height="48" rx="6"/>
-<text class="t1 m" x="506" y="146">device plugin</text>
-<text class="s m" x="506" y="164">上报节点 allocatable</text>
+<text class="lane t1" x="24" y="64">上路：节点切卡与报数</text>
+<rect class="b1" x="24" y="76" width="186" height="54" rx="6"/>
+<text class="t1 m" x="117" y="98">SriovNetworkNodePolicy</text>
+<text class="s m" x="117" y="117">选卡规则与 VF 数量</text>
+<line class="e" x1="210" y1="103" x2="246" y2="103" marker-end="url(#arr)"/>
+<rect class="b1" x="250" y="76" width="116" height="54" rx="6"/>
+<text class="t1 m" x="308" y="98">operator</text>
+<text class="s m" x="308" y="117">下发节点状态</text>
+<path class="e" d="M366 94 H410" marker-end="url(#arr)"/>
+<rect class="b1" x="414" y="66" width="204" height="48" rx="6"/>
+<text class="t1 m" x="516" y="86">config daemon</text>
+<text class="s m" x="516" y="104">写 sriov_numvfs 建 VF 并绑驱动</text>
+<line class="e" x1="516" y1="114" x2="516" y2="132" marker-end="url(#arr)"/>
+<rect class="b1" x="414" y="136" width="204" height="48" rx="6"/>
+<text class="t1 m" x="516" y="156">device plugin</text>
+<text class="s m" x="516" y="174">扫描已建 VF 上报 allocatable</text>
 
 <!-- 中路：网络定义 -->
-<text class="lane t2" x="24" y="196">中路：网络定义</text>
-<rect class="b2" x="24" y="206" width="186" height="52" rx="6"/>
-<text class="t2 m" x="117" y="227">SriovNetwork</text>
-<text class="s m" x="117" y="245">关联资源名与网络参数</text>
-<line class="e" x1="210" y1="232" x2="246" y2="232" marker-end="url(#arr)"/>
-<rect class="b2" x="250" y="206" width="116" height="52" rx="6"/>
-<text class="t2 m" x="308" y="227">operator</text>
-<text class="s m" x="308" y="245">生成网络对象</text>
-<line class="e" x1="366" y1="232" x2="546" y2="232" marker-end="url(#arr)"/>
-<rect class="b2" x="550" y="206" width="246" height="52" rx="6"/>
-<text class="t2 m" x="673" y="227">NetworkAttachmentDefinition</text>
-<text class="s m" x="673" y="245">NAD（指定 sriov CNI 与配置）</text>
+<text class="lane t2" x="24" y="202">中路：网络定义</text>
+<rect class="b2" x="24" y="212" width="186" height="50" rx="6"/>
+<text class="t2 m" x="117" y="233">SriovNetwork</text>
+<text class="s m" x="117" y="251">关联资源名与网络参数</text>
+<line class="e" x1="210" y1="237" x2="246" y2="237" marker-end="url(#arr)"/>
+<rect class="b2" x="250" y="212" width="116" height="50" rx="6"/>
+<text class="t2 m" x="308" y="233">operator</text>
+<text class="s m" x="308" y="251">生成网络对象</text>
+<line class="e" x1="366" y1="237" x2="546" y2="237" marker-end="url(#arr)"/>
+<rect class="b2" x="550" y="212" width="246" height="50" rx="6"/>
+<text class="t2 m" x="673" y="233">NetworkAttachmentDefinition</text>
+<text class="s m" x="673" y="251">NAD（指定 sriov CNI 与配置）</text>
 
 <!-- 下路：工作负载汇合 -->
-<text class="lane t3" x="24" y="286">下路：工作负载汇合</text>
-<rect class="b3" x="24" y="296" width="210" height="60" rx="6"/>
-<text class="t3 m" x="129" y="320">Pod</text>
-<text class="s m" x="129" y="340">扩展资源 + networks 注解</text>
-<line class="e" x1="234" y1="326" x2="270" y2="326" marker-end="url(#arr)"/>
-<rect class="b3" x="274" y="296" width="236" height="60" rx="6"/>
-<text class="t3 m" x="392" y="320">调度器 &amp; kubelet</text>
-<text class="s m" x="392" y="340">消费 allocatable 分配 VF PCI 地址</text>
-<line class="e" x1="510" y1="326" x2="546" y2="326" marker-end="url(#arr)"/>
-<rect class="b3" x="550" y="296" width="246" height="60" rx="6"/>
-<text class="t3 m" x="673" y="320">Multus + sriov CNI</text>
-<text class="s m" x="673" y="340">读取 NAD 将 VF 移入 Pod</text>
+<text class="lane t3" x="24" y="290">下路：工作负载汇合</text>
+<rect class="b3" x="24" y="300" width="210" height="58" rx="6"/>
+<text class="t3 m" x="129" y="323">Pod</text>
+<text class="s m" x="129" y="343">扩展资源 + networks 注解</text>
+<line class="e" x1="234" y1="329" x2="270" y2="329" marker-end="url(#arr)"/>
+<rect class="b3" x="274" y="300" width="236" height="58" rx="6"/>
+<text class="t3 m" x="392" y="323">调度器 &amp; kubelet</text>
+<text class="s m" x="392" y="343">消费 allocatable 分配 VF PCI 地址</text>
+<line class="e" x1="510" y1="329" x2="546" y2="329" marker-end="url(#arr)"/>
+<rect class="b3" x="550" y="300" width="246" height="58" rx="6"/>
+<text class="t3 m" x="673" y="323">Multus + sriov CNI</text>
+<text class="s m" x="673" y="343">读取 NAD 将 VF 移入 Pod</text>
 
 <!-- 跨路汇合连线 -->
-<line class="e1" x1="460" y1="174" x2="460" y2="292" marker-end="url(#arr1)"/>
-<text class="s" x="467" y="200">allocatable</text>
-<line class="e2" x1="673" y1="258" x2="673" y2="292" marker-end="url(#arr2)"/>
-<text class="s" x="681" y="280">读取 NAD</text>
+<line class="e1" x1="460" y1="184" x2="460" y2="296" marker-end="url(#arr1)"/>
+<text class="s" x="467" y="204">allocatable</text>
+<line class="e2" x1="673" y1="262" x2="673" y2="296" marker-end="url(#arr2)"/>
+<text class="s" x="681" y="284">读取 NAD</text>
 </svg>

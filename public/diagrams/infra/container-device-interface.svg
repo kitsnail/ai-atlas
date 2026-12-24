@@ -1,38 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 380" role="img" aria-labelledby="cdi-title cdi-desc">
-<title id="cdi-title">容器设备接口的两条路</title>
-<desc id="cdi-desc">设备插件经 kubelet 之后分岔：运行时读 CDI 文件改容器配置，或插件直接带描述进容器配置。</desc>
-<style>
-text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
-.h{fill:#263238;font-size:16px;font-weight:700}
-.s{fill:#526069;font-size:12px}
-.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
-.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
-.t1{fill:#2878b5;font-size:13px;font-weight:700}
-.m{text-anchor:middle}
-@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}.t1{fill:#5aa3d8}}
-</style>
-<text class="h" x="30" y="40">两条路的分岔点在 kubelet</text>
-<text class="s" x="30" y="62">分岔发生在 kubelet 之后</text>
-<rect class="box" x="30" y="150" width="150" height="60" rx="6"/>
-<text class="t1 m" x="105" y="172">设备插件</text>
-<text class="s m" x="105" y="192">只交出设备名</text>
-<line x1="180" y1="180" x2="230" y2="180" stroke="#7a878d" stroke-width="1.5"/>
-<rect class="b1" x="230" y="150" width="130" height="60" rx="6"/>
-<text class="t1 m" x="295" y="172">kubelet</text>
-<text class="s m" x="295" y="192">转交设备名</text>
-<text class="s m" x="295" y="130">此处分岔</text>
-<line x1="360" y1="165" x2="420" y2="90" stroke="#7a878d" stroke-width="1.5"/>
-<line x1="360" y1="195" x2="420" y2="270" stroke="#7a878d" stroke-width="1.5" stroke-dasharray="5 4"/>
-<rect class="box" x="420" y="60" width="140" height="60" rx="6"/>
-<text class="t1 m" x="490" y="88">运行时读 CDI 文件</text>
-<text class="s m" x="490" y="108">按名找描述文件</text>
-<line x1="560" y1="90" x2="645" y2="150" stroke="#7a878d" stroke-width="1.5"/>
-<rect class="box" x="580" y="150" width="130" height="60" rx="6"/>
-<text class="t1 m" x="645" y="172">容器配置</text>
-<text class="s m" x="645" y="192">节点/挂载/变量</text>
-<rect class="box" x="420" y="240" width="140" height="60" rx="6"/>
-<text class="t1 m" x="490" y="268">插件直接带描述</text>
-<text class="s m" x="490" y="288">不读文件，走回退</text>
-<text class="s" x="30" y="340">实线：走 CDI，读文件</text>
-<text class="s" x="30" y="360">虚线：回退，不读文件</text>
+  <title id="cdi-title">容器设备接口的两条路径</title>
+  <desc id="cdi-desc">分岔点在设备插件的 AllocateResponse：CDI 路径经 kubelet CRI cdi_devices 由运行时读 spec 文件合并配置；回退路径直接传 envs/mounts/devices 进容器配置。</desc>
+  <style>
+    text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+    .h{fill:#263238;font-size:16px;font-weight:700}
+    .s{fill:#526069;font-size:11.5px}
+    .box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+    .b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+    .t1{fill:#2878b5;font-size:12.5px;font-weight:700}
+    .m{text-anchor:middle}
+    .ar{stroke:#7a878d;stroke-width:1.6;fill:none}
+    .dash{stroke:#7a878d;stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+    @media(prefers-color-scheme:dark){
+      .h{fill:#eef2f3}.s{fill:#a8b6bc}
+      .box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}
+      .t1{fill:#5aa3d8}.ar,.dash{stroke:#8b989f}
+    }
+  </style>
+  <defs>
+    <marker id="cdi-ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#7a878d"/></marker>
+  </defs>
+  <text class="h" x="24" y="34">两条路的分岔点在设备插件 AllocateResponse</text>
+  <text class="s" x="24" y="56">实线：走 CDI（传设备名，运行时读 spec）；虚线：回退（直接传 envs/mounts/devices）。</text>
+
+  <rect class="b1" x="24" y="146" width="144" height="72" rx="8"/>
+  <text class="t1 m" x="96" y="172">设备插件</text>
+  <text class="s m" x="96" y="192">AllocateResponse</text>
+  <text class="s m" x="96" y="208">（此处分岔）</text>
+
+  <rect class="box" x="218" y="84" width="148" height="64" rx="8"/>
+  <text class="t1 m" x="292" y="110">kubelet（CDI）</text>
+  <text class="s m" x="292" y="130">CRI cdi_devices</text>
+
+  <rect class="b1" x="406" y="84" width="148" height="64" rx="8"/>
+  <text class="t1 m" x="480" y="110">容器运行时</text>
+  <text class="s m" x="480" y="130">按名读 CDI spec 文件</text>
+
+  <rect class="box" x="218" y="220" width="148" height="64" rx="8"/>
+  <text class="t1 m" x="292" y="246">kubelet（回退）</text>
+  <text class="s m" x="292" y="266">envs / mounts / devices</text>
+
+  <rect class="box" x="590" y="146" width="116" height="72" rx="8"/>
+  <text class="t1 m" x="648" y="174">容器配置</text>
+  <text class="s m" x="648" y="196">节点/挂载/变量</text>
+
+  <path class="ar" d="M168 168 L214 118" marker-end="url(#cdi-ar)"/>
+  <path class="ar" d="M366 116 L402 116" marker-end="url(#cdi-ar)"/>
+  <path class="ar" d="M554 116 L590 166" marker-end="url(#cdi-ar)"/>
+  <path class="dash" d="M168 196 L214 250" marker-end="url(#cdi-ar)"/>
+  <path class="dash" d="M366 252 L590 198" marker-end="url(#cdi-ar)"/>
+
+  <text class="s" x="24" y="344">注：containerd 未开启 enable_cdi 收到 CDI 请求会直接报错拒绝创建容器。</text>
 </svg>

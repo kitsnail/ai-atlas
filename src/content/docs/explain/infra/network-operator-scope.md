@@ -2,6 +2,8 @@
 title: Network Operator 与 SR-IOV Operator：谁建 VF，谁做 NAD
 description: 只有 sriov-network-operator 会写 sriov_numvfs；network-operator 的 sriovDevicePlugin 只管装插件，NAD 也不是 Multus 产出的。
 stage: seedling
+sidebar:
+  order: 8
 ---
 
 把「给 Pod 一块网卡」拆开，是四件事依次发生：硬件和驱动先就位，VF 被建出来，VF 变成节点上可请求的资源名，最后 Pod 的网络命名空间里真的多出一张网卡。NVIDIA network-operator、sriov-network-operator、Multus 各自只占其中一段。把它们当成「三个都能配网卡的工具」去横向比较，就会一直问错问题——它们不在同一层，比不出谁强谁弱。
@@ -19,4 +21,9 @@ stage: seedling
 
 **容易走错的地方。** 一是把 `isRdma: true` 当成 `rdmaSharedDevicePlugin` 的 selector 字段，它其实写在 `sriovDevicePlugin.config` 里，或者写成 policy 的 `isRdma`，作用都是给 VF 打开 RDMA；RDMA 共享插件的 selector 只有厂商、设备号、驱动、接口名、链路类型五项。二是把 `hostNetwork: true` 当成 Pod 的要求：它出现在 device plugin 的 DaemonSet 上，不在工作负载里，上游给 RoCE 的示例恰恰是用 macvlan 给 Pod 配网。三是以为非 Mellanox 集群里 network-operator 还在广告资源——它的 device plugin 带着 `pci-15b3.present` 节点选择器，非 MLX 节点上直接不跑，剩下的价值只有那三类 NAD 加一份 Multus。
 
-**一句话复述。** 硬件和驱动可装可查，VF 只有 sriov-network-operator 会建，资源名由配置写出、同名才冲突，NAD 由 operator 产出、Multus 只转手。四层里最贵的一课是跨层借用：把「装插件」当成「建 VF」，把「广告了资源名」当成「网络已经配好」。来源：Mellanox/network-operator v26.1.0 的 `api/v1alpha1/nicclusterpolicy_types.go`、`pkg/state/state_sriov_dp.go`、`manifests/state-sriov-device-plugin/`、`example/crs/`；sriov-network-operator v1.7.0 的 `controllers/sriovnetworknodepolicy_controller.go`、`bindata/manifests/plugins/sriov-device-plugin.yaml`、`pkg/vars/vars.go`；k8s-rdma-shared-dev-plugin 的 `pkg/types/types.go` 与 README，核对日期为 2026-12-10。
+**一句话复述。** 硬件和驱动可装可查，VF 只有 sriov-network-operator 会建，资源名由配置写出、同名才冲突，NAD 由 operator 产出、Multus 只转手。四层里最贵的一课是跨层借用：把「装插件」当成「建 VF」，把「广告了资源名」当成「网络已经配好」。
+
+**延伸阅读。**
+
+- [NVIDIA Network Operator Overview](https://docs.nvidia.com/networking/display/cokan10/network+operator)：官方文档，说明 `NicClusterPolicy` 与各类网络插件的部署边界。
+- [SR-IOV Network Operator](https://github.com/k8snetworkplumbingwg/sriov-network-operator)：官方仓库文档，说明 `SriovNetworkNodePolicy` 与 `SriovNetwork` 如何管理 VF 与 NAD。

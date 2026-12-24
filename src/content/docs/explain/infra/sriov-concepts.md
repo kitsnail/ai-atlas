@@ -2,6 +2,8 @@
 title: SR-IOV 是什么：PF、VF 与 numVfs
 description: SR-IOV 把一块网卡切成一个 PF 和若干 VF；VF 是独立 PCIe 设备，数量由 numvfs 决定，用法由绑定哪个驱动决定。
 stage: seedling
+sidebar:
+  order: 13
 ---
 
 一块网卡要给几个互不可见的隔离域用，最直接的办法是宿主机跑一个软件交换机，所有包先进宿主内核，再分发给各个使用者。每个包都要由宿主逐个转发。单根 I/O 虚拟化（Single Root I/O Virtualization，SR-IOV）把这件事交给网卡硬件去做：切出来的 VF 之间由硬件保证互不可见，不用宿主逐包转发来维持隔离。
@@ -30,4 +32,6 @@ ls -l /sys/class/net/<PF名>/device/virtfn*
 
 后两行建出两个链接，VF 消失则一起消失。同一个 VF 有两种用法，区别在绑定（bind）到哪个驱动：绑到内核网络驱动就是一块普通网口，适合要 socket 的场景；绑到 `vfio-pci` 则交给用户态程序直接操作设备，适合 DPDK（Data Plane Development Kit，数据平面开发套件）或整机直通虚拟机。后者的边界、所有权和整组隔离见[IOMMU 与 VFIO](/explain/infra/iommu-and-vfio/)；netdev 用法下 VF 会被 CNI 移进 Pod 的命名空间，见[CNI 与网络命名空间](/explain/infra/what-is-cni/)。
 
-一句话复述：PF 切 VF，numvfs 定数量，驱动定用法。Kubernetes 上的步骤见 [SR-IOV 在 Kubernetes 上的部署与排障](/operate/infra/sriov-on-kubernetes/)；switchdev、OVS 卸载和 RDMA 不在本页范围。来源：[Linux 内核 PCI IOV 文档](https://docs.kernel.org/PCI/pci-iov-howto.html)、[sysfs ABI（sysfs-bus-pci）](https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-bus-pci)、[sriov-cni](https://github.com/k8snetworkplumbingwg/sriov-cni)，核对日期为 2026-12-05。
+一句话复述：PF 切 VF，numvfs 定数量，驱动定用法。Kubernetes 上的步骤见 [SR-IOV 在 Kubernetes 上的部署与排障](/operate/infra/sriov-on-kubernetes/)；switchdev、OVS 卸载和 RDMA 不在本页范围。
+
+**延伸阅读。** [Linux Kernel PCI Express I/O Virtualization HOWTO](https://docs.kernel.org/PCI/pci-iov-howto.html) · [sriov-cni](https://github.com/k8snetworkplumbingwg/sriov-cni)

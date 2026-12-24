@@ -4,7 +4,7 @@ description: 用 sriov-network-operator 与 Multus 把 SR-IOV 虚拟功能分配
 stage: budding
 appliesTo: "上游 Kubernetes 1.30+ / sriov-network-operator v1.7.0（chart 版本未固定，见步骤 2）/ Multus v4.3.2 / 裸金属，netdevice 为主"
 verified: false
-verifiedAt: 2026-12-05
+verifiedAt: 2026-04-12
 risk: high
 minutes: 60
 ---
@@ -56,7 +56,7 @@ minutes: 60
 读法一：你只手工创建 policy 与 network，其余由各组件依次完成。
 读法二：调度要求扩展资源已进入 allocatable，挂载要求 NAD 已存在。
 
-**风险：排水与重启。** operator 可能排水或重启节点。[parallel-node-config 设计文档](https://github.com/k8snetworkplumbingwg/sriov-network-operator/blob/master/doc/design/parallel-node-config.md)写明：需重启时驱逐节点全部 Pod，只需排水时仅驱逐用 SR-IOV 设备的 Pod。其中 drain controller 实现状态未核实，请先在非生产节点走一遍。
+**风险：排水与重启。** operator v1.7.0 默认对命中节点执行全节点 cordon + drain（驱逐常规工作负载 Pod，跳过 DaemonSet 与 mirror Pod），并在内核参数或驱动变更需要时重启节点。请先在非生产节点走一遍。
 
 ## 步骤
 
@@ -103,6 +103,8 @@ kubectl get nodes -l feature.node.kubernetes.io/network-sriov.capable=true
 kubectl get pods -A -o wide --field-selector spec.nodeName=<节点名>
 ```
 
+将下方清单保存为 `policy-1.yaml`：
+
 ```yaml
 apiVersion: sriovnetwork.openshift.io/v1
 kind: SriovNetworkNodePolicy
@@ -119,16 +121,14 @@ spec:
   numVfs: 2                      # 不得超过 sriov_totalvfs
   nicSelector:
     pfNames: ["<PF名>"]          # 必填：用 PF 网卡名唯一定位网卡（复数字段）
-    vendor: "8086"               # 可选：厂商 ID，须与 lspci -nn 一致
-    deviceID: "1591"             # 可选：设备 ID，须与 lspci -nn 一致（E810 示例）
   deviceType: netdevice
 ```
 
-- `nicSelector` 字段用途：`pfNames` 决定选中哪块 PF，是定位网卡的主要字段；`vendor`、`deviceID` 是型号核对用的可选字段。使用 `pfNames` 时可以删除这两行，不影响选卡；保留时填错会导致选不到网卡。两者的值都以节点上 `lspci -nn` 的输出为准，不要照抄示例。
+- `nicSelector` 字段用途：`pfNames` 决定选中哪块 PF，是定位网卡的主要字段；如需按型号二次校验，可按需补充可选字段 `vendor` 与 `deviceID`（以节点上 `lspci -nn` 的输出为准，填错会导致选不到网卡）。
 - `pfNames` 用复数。`resourceName` 与步骤 6 的 `SriovNetwork.spec.resourceName`、Pod 请求名必须一致。
 - 方式 A 未部署 NFD 时选不到节点，表现为 policy 已创建但节点无 VF。
 
-> **破坏性操作：** operator 可能驱逐 Pod 或重启节点。需排水时只驱逐使用 SR-IOV 设备的 Pod；需重启时驱逐节点全部 Pod（设计文档 parallel-node-config）。首次只用方式 B 指定一台非生产节点，确认无误后再扩大范围。耗时取决于服务器固件自检与是否触发重启，按分钟计；drain controller 行为受限于文末列出的上游已知议题。
+> **破坏性操作：** operator v1.7.0 默认对命中节点执行全节点 cordon + drain（驱逐常规工作负载 Pod，跳过 DaemonSet 与 mirror Pod），需要时还会重启节点。首次只用方式 B 指定一台非生产节点，确认无误后再扩大范围。耗时取决于服务器固件自检与是否触发重启，按分钟计；drain 阻塞排障见文末已知议题。
 
 ```bash
 kubectl apply -f policy-1.yaml
@@ -152,7 +152,7 @@ kubectl get sriovnetworknodestate -n sriov-network-operator <节点名> -w
 `InProgress` 或 `Failed` 时的处理顺序：
 
 1. 看 `status.lastSyncError` 与事件：`kubectl get events -n sriov-network-operator --sort-by='.lastTimestamp'`。
-2. 看 config daemon 日志：`kubectl logs -n sriov-network-operator daemonset/sriov-network-config-daemon`（名称以 `kubectl get ds -n sriov-network-operator` 输出为准）。
+2. 按目标节点定位并查看 config daemon 日志：先执行 `kubectl get pods -n sriov-network-operator -l app=sriov-network-config-daemon --field-selector spec.nodeName=<节点名>` 取得 Pod 名，再执行 `kubectl logs -n sriov-network-operator <config-daemon Pod 名>`。
 3. **`InProgress` 且含 drain 超时**：查阻塞排水的 Pod（PDB、长终止 Pod）：`kubectl get pdb -A`。先解除阻塞后等待；若长期不变，记录现象并转 issue #306（个案，不给通用修复）。
 4. **`Failed` 且为 `RebootLimitReached`**（同一 generation 内重启超过 5 次）：**不要反复 apply policy**。修复驱动或内核参数根因后，修改 policy 的 `spec` 字段触发新的 `metadata.generation` 即可重置重启计数（见设计文档 node-reboot-loop-limit）。
 
@@ -177,6 +177,8 @@ kubectl get node <节点名> -o jsonpath='{.status.allocatable}'
 kubectl create namespace sriov-test
 ```
 
+将下方清单保存为 `sriov-net.yaml`：
+
 ```yaml
 apiVersion: sriovnetwork.openshift.io/v1
 kind: SriovNetwork
@@ -190,17 +192,20 @@ spec:
   ipam: '{"type": "host-local", "subnet": "192.168.100.0/24"}'   # 示例值，按网卡所在二层网段替换为现场可用子网
 ```
 
+应用清单并确认 NAD 已生成：
+
 ```bash
+kubectl apply -f sriov-net.yaml
 kubectl get net-attach-def -n sriov-test
 ```
 
-期望：含 `sriov-net`。namespace 由 `networkNamespace` 决定，所以 NAD 不在 `sriov-network-operator` 中是正常的（若省略该字段则在此处查询）。失败先查：`networkNamespace` 是否与 Pod 所在 ns 一致、`resourceName` 是否与 policy 一致。
+预期：`apply` 输出 `sriovnetwork.sriovnetwork.openshift.io/sriov-net created`；`get net-attach-def` 含 `sriov-net`。namespace 由 `networkNamespace` 决定，所以 NAD 不在 `sriov-network-operator` 中是正常的（若省略该字段则在此处查询）。失败先查：`networkNamespace` 是否与 Pod 所在 ns 一致、`resourceName` 是否与 policy 一致。
 
 ### 7. 起测试 Pod A/B
 
 目的：注解引用 NAD，扩展资源占用 VF。资源名为 `openshift.io/intelnics`（`<resourcePrefix>` 取 Helm chart 默认 `openshift.io`；以步骤 5 的 allocatable 实际名为准）。
 
-两个 Pod 写在同一个文件中，直接用 heredoc 生成后 apply；注解 `k8s.v1.cni.cncf.io/networks` 同 ns 直接写 NAD 名，跨 ns 写 `<namespace>/<nad>`。上游示例使用 `centos:latest`；因 CentOS 已停止维护，现场可替换为任意含 `iproute2` 与 `iputils`（提供 `ip` 与 `ping`）的基础镜像。
+两个 Pod 写在同一个文件中，直接用 heredoc 生成后 apply；注解 `k8s.v1.cni.cncf.io/networks` 同 ns 直接写 NAD 名，跨 ns 写 `<namespace>/<nad>`。示例使用长期维护的 `alpine:3.20`（内置 `ip` 与 `ping`）。
 
 ```bash
 cat > sriov-pods.yaml <<'EOF'
@@ -214,7 +219,7 @@ metadata:
 spec:
   containers:
   - name: app
-    image: centos:latest
+    image: alpine:3.20
     command: ["sleep", "3600"]
     resources:
       requests: {openshift.io/intelnics: "1"}
@@ -230,7 +235,7 @@ metadata:
 spec:
   containers:
   - name: app
-    image: centos:latest
+    image: alpine:3.20
     command: ["sleep", "3600"]
     resources:
       requests: {openshift.io/intelnics: "1"}
@@ -252,12 +257,12 @@ kubectl get pods -n sriov-test -o wide
 
 ```bash
 echo <N> > /sys/class/net/<PF名>/device/sriov_numvfs
-echo 0 > /sys/class/net/<PF名>/device/sriov_numvfs
+cat /sys/class/net/<PF名>/device/sriov_numvfs
 ```
 
 启用前 `numvfs` 须为 0，N ≤ `sriov_totalvfs`。**风险：** operator 可能改回（未验证）；`sysfs` 中的 `sriov_numvfs` 不跨重启持久化，节点重启后归零（除非由 operator daemon 重新写入）。
 
-期望：`sriov_numvfs` 读数为 N。
+预期：`cat` 读数为 `<N>`。实验结束后若要清零回收 VF，单独执行 `echo 0 > /sys/class/net/<PF名>/device/sriov_numvfs`。
 
 ### 9.（可选）vfio-pci、hugepages、NUMA
 
@@ -285,7 +290,7 @@ echo 0 > /sys/class/net/<PF名>/device/sriov_numvfs
 
 1. 删除测试 Pod：`kubectl delete pod sample-pod-a sample-pod-b -n sriov-test`。验证：`kubectl get pods -n sriov-test` 不再列出它们。
 2. 删除 SriovNetwork：`kubectl delete sriovnetwork sriov-net -n sriov-network-operator`。验证：`kubectl get networkattachmentdefinition -n sriov-test` 不再列出 `sriov-net`。测试 namespace 可用 `kubectl delete namespace sriov-test` 一并删除。
-3. **破坏性：**删除 policy 与 apply 一样可能触发排水或重启（见步骤 3 的提示），先确认节点上的 Pod 可以驱逐。`kubectl delete sriovnetworknodepolicy policy-1 -n sriov-network-operator`。验证：`kubectl get node <节点名> -o jsonpath='{.status.allocatable}'` 中 `intelnics` 消失或归零（宿主侧 VF 与驱动重置需观察 `SriovNetworkNodeState` 同步完成，详见下方风险提示）。
+3. **破坏性：**删除 policy 与 apply 一样会触发全节点 cordon + drain（必要时重启，见步骤 3 的提示），先确认节点上的 Pod 可以驱逐。执行 `kubectl delete sriovnetworknodepolicy policy-1 -n sriov-network-operator`。**必须在进入步骤 4 之前等待同步完成并确认节点已解除 cordon**，否则卸载 operator 后节点会永久卡在 `SchedulingDisabled`：执行 `kubectl get sriovnetworknodestate <节点名> -n sriov-network-operator -o jsonpath='{.status.syncStatus}'` 预期输出 `Succeeded`，再执行 `kubectl get node <节点名>` 预期状态为 `Ready`（无 `SchedulingDisabled`），且 `kubectl get node <节点名> -o jsonpath='{.status.allocatable}'` 中 `intelnics` 消失或归零。
 4. 卸载 operator：`helm uninstall -n sriov-network-operator sriov-network-operator`。验证：`kubectl get -n sriov-network-operator all` 不再列出 operator Deployment 与 DaemonSet。卸载不删除 CRD 与其中的 CR；删除 namespace（可选）会删除其下全部 policy、SriovNetwork、NodeState，执行前先 `kubectl get ... -o yaml` 备份。
 5. 卸载 Multus：按安装时使用的同一 tag 执行 `kubectl delete -f <同一 multus-daemonset-thick.yml URL>`。验证：`kubectl get pods -A | grep -i multus` 无输出。
 
@@ -320,6 +325,6 @@ echo 0 > /sys/class/net/<PF名>/device/sriov_numvfs
 
 来源：operator `doc/quickstart.md`、`doc/api/`、`pkg/daemon`；Multus `pkg/k8sclient/k8sclient.go`；sriov-cni `pkg/config/config.go`；内核 PCI SR-IOV 文档。
 
-版本快照（查询 2026-12-05）：operator v1.7.0；Multus v4.3.2；device plugin v3.11.0；sriov-cni v2.10.0；K8s 1.30+（operator README）。
+版本快照（查询 2026-04-12）：operator v1.7.0；Multus v4.3.2；device plugin v3.11.0；sriov-cni v2.10.0；K8s 1.30+（operator README）。
 
 未取证项（不写具体做法）：mlxconfig 固件、BIOS 菜单、VF 重启持久化、性能数据、switchdev 行为差异、互通测试命令。

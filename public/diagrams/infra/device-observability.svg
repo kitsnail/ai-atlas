@@ -1,29 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 380" role="img" aria-labelledby="obs-title obs-desc">
-<title id="obs-title">同一句症状在三层留下的证据</title>
-<desc id="obs-desc">自上而下为判定层、采集层、痕迹层，越靠下越早、越碎、越便宜</desc>
-<style>
-text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
-.h{fill:#263238;font-size:16px;font-weight:700}
-.s{fill:#526069;font-size:12px}
-.box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
-.b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
-.t1{fill:#2878b5;font-size:13px;font-weight:700}
-.m{text-anchor:middle}
-@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}.t1{fill:#5aa3d8}}
-</style>
-<text class="h" x="40" y="28">同一句症状在三层各留下什么</text>
-<rect class="box" x="40" y="50" width="520" height="90" rx="6"/>
-<text class="t1" x="60" y="76">判定层</text>
-<text class="s" x="60" y="100">规则给等级，最迟、最笼统</text>
-<text class="s" x="60" y="122">例：DCGM 报 failure，或节点 Ready=False</text>
-<rect class="b1" x="40" y="160" width="520" height="90" rx="6"/>
-<text class="t1" x="60" y="186">采集层</text>
-<text class="s" x="60" y="210">驱动与监控留下的样本，居中</text>
-<text class="s" x="60" y="232">例：DCGM 按间隔采样的字段值</text>
-<rect class="box" x="40" y="270" width="520" height="90" rx="6"/>
-<text class="t1" x="60" y="296">痕迹层</text>
-<text class="s" x="60" y="320">卡上测量值与内核日志一行</text>
-<text class="s" x="60" y="342">例：NVRM: Xid 一行，PCIe replay 计数</text>
-<line x1="600" y1="50" x2="600" y2="360" stroke="#8a989f" stroke-width="1.5"/>
-<text class="s m" transform="translate(618 205) rotate(90)">越靠下越早、越碎、越便宜</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 400" role="img" aria-labelledby="obs-title obs-desc">
+  <title id="obs-title">坏卡排障的信号、判定与动作三层</title>
+  <desc id="obs-desc">自下而上为信号层、判定层、动作层：从 Xid 与指标采集，到规则判定与 NPD 上报，再到 Device Plugin 标 Unhealthy 扣减 allocatable 或健康控制器打 Taint。</desc>
+  <style>
+    text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
+    .h{fill:#263238;font-size:16px;font-weight:700}
+    .s{fill:#526069;font-size:12px}
+    .box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
+    .b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+    .b2{fill:#fff8f0;stroke:#c47a1c;stroke-width:1.8}
+    .t1{fill:#2878b5;font-size:13px;font-weight:700}
+    .t2{fill:#a5650f;font-size:13px;font-weight:700}
+    .m{text-anchor:middle}
+    .ar{stroke:#8a989f;stroke-width:1.6;fill:none}
+    @media(prefers-color-scheme:dark){
+      .h{fill:#eef2f3}.s{fill:#a8b6bc}
+      .box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}
+      .b2{fill:#2b2318;stroke:#d79a3c}
+      .t1{fill:#5aa3d8}.t2{fill:#e5a94c}.ar{stroke:#6d7c83}
+    }
+  </style>
+  <defs>
+    <marker id="obs-ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8a989f"/></marker>
+  </defs>
+  <text class="h" x="40" y="32">信号 → 判定 → 动作：三层各归其主</text>
+
+  <rect class="b2" x="40" y="54" width="530" height="90" rx="8"/>
+  <text class="t2" x="60" y="80">动作层（控制面摘除）</text>
+  <text class="s" x="60" y="102">Device Plugin 标 Unhealthy 扣减 Node.status.allocatable</text>
+  <text class="s" x="60" y="124">或独立健康控制器给节点打 Taint / 驱逐受影响作业</text>
+
+  <rect class="b1" x="40" y="168" width="530" height="90" rx="8"/>
+  <text class="t1" x="60" y="194">判定层（规则分级）</text>
+  <text class="s" x="60" y="216">DCGM 规则给出 Warning / Failure，查 Xid 动作目录</text>
+  <text class="s" x="60" y="238">NPD 上报自定义 NodeCondition / Event（不翻转 Ready）</text>
+
+  <rect class="box" x="40" y="282" width="530" height="90" rx="8"/>
+  <text class="t1" x="60" y="308">信号层（硬件与采集）</text>
+  <text class="s" x="60" y="330">内核日志 NVRM: Xid、PCIe replay 计数</text>
+  <text class="s" x="60" y="352">DCGM 按间隔采样的显存/温度/ECC 字段样本</text>
+
+  <path class="ar" d="M305 282 L305 262" marker-end="url(#obs-ar)"/>
+  <path class="ar" d="M305 168 L305 148" marker-end="url(#obs-ar)"/>
+
+  <line x1="612" y1="58" x2="612" y2="368" stroke="#8a989f" stroke-width="1.5"/>
+  <text class="s m" transform="translate(632 213) rotate(90)">越靠下越早越细，越靠上影响面越大</text>
 </svg>

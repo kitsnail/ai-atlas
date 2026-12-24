@@ -1,35 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 400" role="img" aria-labelledby="ipam-title ipam-desc">
-<title id="ipam-title">候选地址经过过滤后只剩一个</title>
-<desc id="ipam-desc">左侧四个候选地址池，中间一条过滤竖条，右侧只留下一个被选中的地址；上方横带标明三档形态与决定权。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 360" role="img" aria-labelledby="ipam-title ipam-desc">
+<title id="ipam-title">附加网卡 IPAM 账本边界与风险对比</title>
+<desc id="ipam-desc">三栏对比 host-local 节点本地账本、whereabouts 集群共享 CRD 账本与 dhcp 外部租约的分配边界及重名或残留风险。</desc>
 <style>
 text{font-family:"Geist","PingFang SC","Microsoft YaHei",sans-serif}
-.h{fill:#263238;font-size:16px;font-weight:700}
+.h{fill:#263238;font-size:15px;font-weight:700}
 .s{fill:#526069;font-size:12px}
 .box{fill:#fff;stroke:#c8d0d4;stroke-width:1.5}
 .b1{fill:#f1f8fd;stroke:#2878b5;stroke-width:1.8}
+.w{fill:#fff8f0;stroke:#d97706;stroke-width:1.4}
 .t1{fill:#2878b5;font-size:13px;font-weight:700}
+.tw{fill:#b45309;font-size:12px;font-weight:700}
 .m{text-anchor:middle}
-@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35}.t1{fill:#5aa3d8}}
+@media(prefers-color-scheme:dark){.h{fill:#eef2f3}.s{fill:#a8b6bc}.box{fill:#202526;stroke:#536168}.b1{fill:#1b2a35;stroke:#5aa3d8}.w{fill:#2c2214;stroke:#f59e0b}.t1{fill:#5aa3d8}.tw{fill:#fbbf24}}
 </style>
-<rect class="b1" x="24" y="20" width="680" height="60"/>
-<text class="t1 m" x="364" y="44">三档：静态 / 节点本地 / 外部 DHCP</text>
-<text class="s m" x="364" y="66">决定权归配置、节点或外部服务器</text>
-<text class="h m" x="115" y="124">候选地址池</text>
-<rect class="box" x="40" y="140" width="150" height="40"/>
-<text class="s m" x="115" y="165">候选 A  10.0.1.11</text>
-<rect class="box" x="40" y="196" width="150" height="40"/>
-<text class="s m" x="115" y="221">候选 B  10.0.1.12</text>
-<rect class="box" x="40" y="252" width="150" height="40"/>
-<text class="s m" x="115" y="277">候选 C  10.0.1.13</text>
-<rect class="box" x="40" y="308" width="150" height="40"/>
-<text class="s m" x="115" y="333">候选 D  10.0.1.14</text>
-<text class="s m" x="315" y="130">过滤</text>
-<rect class="b1" x="300" y="140" width="30" height="200"/>
-<line x1="190" y1="160" x2="300" y2="200" stroke="#8a969c" stroke-width="1.5" stroke-dasharray="4 3"/>
-<line x1="190" y1="328" x2="300" y2="300" stroke="#8a969c" stroke-width="1.5" stroke-dasharray="4 3"/>
-<text class="h m" x="470" y="124">结果</text>
-<rect class="b1" x="380" y="220" width="180" height="72"/>
-<text class="t1 m" x="470" y="248">选中：10.0.1.12</text>
-<text class="s m" x="470" y="272">其余候选均被过滤</text>
-<text class="s m" x="364" y="375">多数候选被筛到只剩一个</text>
+<text class="h" x="24" y="34">IPAM 账本边界决定跨节点共享与风险</text>
+<rect class="box" x="24" y="54" width="216" height="282" rx="6"/>
+<text class="t1 m" x="132" y="80">host-local（节点本地）</text>
+<rect class="box" x="40" y="96" width="84" height="72" rx="4"/>
+<text class="s m" x="82" y="118">Node A</text>
+<text class="s m" x="82" y="138">本地文件锁</text>
+<text class="s m" x="82" y="156">.10 → Pod1</text>
+<rect class="box" x="140" y="96" width="84" height="72" rx="4"/>
+<text class="s m" x="182" y="118">Node B</text>
+<text class="s m" x="182" y="138">本地文件锁</text>
+<text class="s m" x="182" y="156">.10 → Pod2</text>
+<text class="s m" x="132" y="196">边界：单节点互不知情</text>
+<text class="s m" x="132" y="216">跨节点须按节点切子网</text>
+<rect class="w" x="40" y="240" width="184" height="78" rx="4"/>
+<text class="tw m" x="132" y="264">主要风险：跨节点重名</text>
+<text class="s m" x="132" y="286">共用同网段会发出重复 IP</text>
+<text class="s m" x="132" y="304">删 Pod 即释，重建不保原址</text>
+<rect class="b1" x="256" y="54" width="216" height="282" rx="6"/>
+<text class="t1 m" x="364" y="80">whereabouts（集群 CRD）</text>
+<rect class="box" x="272" y="96" width="184" height="44" rx="4"/>
+<text class="s m" x="364" y="116">IPPool CRD + 分布式锁</text>
+<text class="s m" x="364" y="133">全集群共享 10.10.0.0/24</text>
+<line x1="322" y1="140" x2="322" y2="162" stroke="#2878b5" stroke-width="1.5"/>
+<line x1="406" y1="140" x2="406" y2="162" stroke="#2878b5" stroke-width="1.5"/>
+<rect class="box" x="272" y="162" width="86" height="38" rx="4"/>
+<text class="s m" x="315" y="185">Node A: .10</text>
+<rect class="box" x="370" y="162" width="86" height="38" rx="4"/>
+<text class="s m" x="413" y="185">Node B: .11</text>
+<text class="s m" x="364" y="224">边界：全集群统一协调</text>
+<rect class="w" x="272" y="240" width="184" height="78" rx="4"/>
+<text class="tw m" x="364" y="264">主要风险：孤儿租约残留</text>
+<text class="s m" x="364" y="286">节点异常未 DEL 会占着 IP</text>
+<text class="s m" x="364" y="304">依赖 reconciler 定期回收</text>
+<rect class="box" x="488" y="54" width="216" height="282" rx="6"/>
+<text class="t1 m" x="596" y="80">dhcp（外部租约）</text>
+<rect class="box" x="504" y="96" width="184" height="44" rx="4"/>
+<text class="s m" x="596" y="116">外部 DHCP Server</text>
+<text class="s m" x="596" y="133">统一发租约并定时续期</text>
+<line x1="596" y1="140" x2="596" y2="162" stroke="#8a969c" stroke-width="1.5"/>
+<rect class="box" x="504" y="162" width="184" height="38" rx="4"/>
+<text class="s m" x="596" y="185">节点 dhcp daemon 持续续租</text>
+<text class="s m" x="596" y="224">边界：外部网络统一管理</text>
+<rect class="w" x="504" y="240" width="184" height="78" rx="4"/>
+<text class="tw m" x="596" y="264">主要风险：续租 daemon 失效</text>
+<text class="s m" x="596" y="286">daemon 挂掉后租约到期收回</text>
+<text class="s m" x="596" y="304">Pod 存活但地址被重分</text>
 </svg>

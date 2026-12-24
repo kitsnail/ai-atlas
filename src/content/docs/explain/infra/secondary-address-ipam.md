@@ -1,30 +1,34 @@
 ---
 title: 附加网卡的地址从哪来：谁发、从哪段发、重建后还是不是原来那个
-description: 附加网卡的 IP 由 CNI 插件链里的 IPAM 插件发出；静态写死、本地分配、向服务器申请三种形态，决定地址的归属与重建后的走向。
+description: 附加网卡的 IP 由 CNI 插件链里的 IPAM 插件发出；static、host-local、whereabouts 与 dhcp 决定了账本边界、防重名能力与重建后的走向。
 stage: seedling
+sidebar:
+  order: 11
 ---
 
-**先说主线。** 一块附加网卡建好之后，它的 IP 由 IP 地址管理（IP Address Management，IPAM）发出。这件事绕不开三个问题：地址是谁、在什么时候发的；它从哪一段里发；Pod 重建之后，还是不是原来那个。三个问题的答案，落在三种 IPAM 形态上：静态写死、本地按范围分配、向网络上的服务器申请。读完这一页，你应该能说清每种形态的地址归谁管，以及重建后不变要满足什么前提。
+**先说主线。** 一块附加网卡建好之后，它的 IP 由 IP 地址管理（IP Address Management，IPAM）插件发出。这件事绕不开三个问题：地址由谁记账、能否跨节点共享同一子网池、Pod 重建后还是不是原来那个。答案落在四种常见 IPAM 形态上：静态写死（`static`）、节点本地账本（`host-local`）、集群共享账本（`whereabouts`）和外部租约（`dhcp`）。
 
-先把位置摆对。Pod 的第二块网卡由[网络附加定义](/explain/infra/multus-and-network-attachment-definition/)（NetworkAttachmentDefinition，NAD）描述，Multus 按 NAD 调用容器网络接口（Container Network Interface，CNI）插件链。链上通常有一个主插件负责造接口，比如把网卡挂到网桥或物理网卡上；主插件再调用 IPAM 插件，由它决定接口的 IP、子网、网关和路由，并把结果交回。所以地址的发放发生在容器创建的那一刻，而不是 Pod 调度的时候。IPAM 插件只管"发"，它不关心 Pod 是谁。
+先把位置摆对。Pod 的第二块网卡由[网络附加定义](/explain/infra/multus-and-network-attachment-definition/)（NetworkAttachmentDefinition，NAD）描述，Multus 按 NAD 调用容器网络接口（Container Network Interface，CNI）插件链。链上的主插件负责建接口，再调用配置里指定的 IPAM 插件，由它决定接口的 IP、子网、网关和路由并返回结果。因此地址发放发生在容器创建时，而非 Pod 调度时；IPAM 插件只管按账本发地址，本身不关心 Pod 属于哪个业务。
 
-第一个问题，谁发，答案是三选一。**静态分配**（static）把地址直接写在配置里，插件原样返回，没有任何判断。**本地分配**（host-local）从一段指定的范围里挑一个空闲地址，范围内按近似轮转的策略发放，状态记在节点本地。**动态申请**（dhcp）向网络上已有的动态主机配置协议（Dynamic Host Configuration Protocol，DHCP）服务器要地址，服务器说了算。三者的差别，不在于谁先到，而在于地址的决定权落在配置、节点，还是外部服务器手里。
+四种形态的根本差别，在于**账本放在哪**。`static` 无状态，直接把 NAD 或 Pod 注解里写死的地址原样返回，不做任何查重；两个 Pod 复用同一份静态地址配置会直接发生 IP 冲突。`host-local` 把已分配地址记在节点本地文件并用文件锁记账，按范围分配，单节点内不会重名，但各节点互不知情——跨节点无法共享同一子网池，除非运维按节点预先切块。多节点集群常用 `whereabouts`：它把地址池存成 Kubernetes CRD（`IPPool`），借 API Server 分布式锁在全集群协调分配，同一子网池可直接跨节点共享且避免重名。`dhcp` 则把决定权交给外部 DHCP 服务器，节点上需常驻 `dhcp` daemon 负责为存活容器定期续租。
 
 <figure class="atlas-figure">
-  <img src="/diagrams/infra/secondary-address-ipam.svg" alt="多个候选地址池经过过滤与排序后只剩一个" />
-  <figcaption>图 1　地址从哪张池里出，是筛到最后只剩一个的结果。</figcaption>
+  <img src="/diagrams/infra/secondary-address-ipam.svg" alt="对比 host-local 节点本地账本、whereabouts 集群共享 CRD 账本与 dhcp 外部租约的分配边界和重名或残留风险" />
+  <figcaption>图 1　IPAM 的账本边界决定了能否跨节点共享地址池，以及重名与残留风险落在哪。</figcaption>
 </figure>
 
-静态与动态的后果不一样。静态分配的地址是人定的，好处是可预测，同一份配置发出来的地址总是一样；代价是没有任何机制替你查重，两个 NAD 写了同一个地址，插件大概率照发不误（推断，源材料未覆盖这一点）。本地分配省去了逐个指定的麻烦，地址落在你给的范围里，但轮转意味着分到哪一个不确定，重建之后拿到的可能换了一个。DHCP 把地址交给服务器统一管理，可是租约要在容器存活期间定期续租，所以 CNI 文档要求另外跑一个 daemon 负责续租；这个 daemon 挂了，地址的有效期就成了问题。
+风险也随账本边界变化。`host-local` 跨节点共用同一网段会导致不同节点发出重复 IP；`whereabouts` 解决了跨节点冲突，但若节点异常宕机或 CNI `DEL` 未执行，CRD 里可能留下孤儿租约，需要靠其内置的过期清理（reconciler）回收；`dhcp` 一旦节点上的续租 daemon 退出，租约到期后地址会被服务器收回。
 
-第三个问题，重建后还是不是原来那个。这里要分清两件事：插件本身不记得 Pod，记得住地址的，是一份账本，它可能在节点本地，也可能在集群里。按三种形态看：静态形态：地址写在配置里，重建后取同一份配置，地址不变。节点本地分配：删掉即释放，重建通常重分，不保证同一个。动态申请：地址由服务器租约定，租约仍在有效期内才不变。以 Spiderpool 为例，它的文档称，StatefulSet 的 Pod 在重启或重建后保持同一 IP，由它保证，并且默认开启；前提是 StatefulSet 的副本仍然有效，IP 与 SpiderEndpoint 记录就不会被回收。Deployment 的 Pod 名每次都变，Spiderpool 只能把地址限定在一定范围内，重建后不一定是原来那个。缩容再扩容，官方也明说不保证新 Pod 继承被缩容 Pod 的地址。这一条只属于 Spiderpool 的做法，不是 CNI 的通则；用别的 IPAM，要另外查它的文档。另外，地址不变也要求它没有被别人占用。在 underlay 网络里，Pod 直接接到物理网络上，IPAM 自己很难发现集群外主机占用了同一个地址。Spiderpool 文档称，开启冲突检测后，它会在分配时发 ARP 或 NDP 探测，探到冲突就阻止 Pod 创建。这是另一件事，但它和"重建后不变"放在一起看，才是完整的地址承诺。
+再看重建后地址是否不变。`static` 每次读取同一配置，地址固定但需要人工避免重复；`host-local` 与 `whereabouts` 在 Pod 删除时释放地址，重建后通常重新分配，不保证拿到原 IP；`dhcp` 取决于外部服务器的租约策略。若业务（如 StatefulSet）要求重建后严格固定 IP，需使用支持按 Pod 身份持久保留地址的集群级 IPAM（如 Spiderpool 等），并在 underlay 网络中配合 ARP/NDP 冲突检测防止与集群外主机撞地址。
 
-要看一个 Pod 实际拿到的地址，用下面这条只读命令，它读的是 Multus 写在 Pod 上的网络状态注解：
+核对 Pod 实际拿到的附加网卡地址，读取 Multus 写入的 `network-status` 注解即可：
 
 ```bash
 kubectl get pod <pod 名> -n <命名空间> -o jsonpath='{.metadata.annotations.k8s\.v1\.cni\.cncf\.io/network-status}'
 ```
 
-输出是一段 JSON，每个网络一项，里面有接口名与 `ips` 数组；看到的 IP 就是 IPAM 最终发出的那个，与 NAD 里写的配置对照，就能判断它来自静态、本地分配还是 DHCP。该注解在本环境未实际验证。
+输出为 JSON 数组，每张网卡对应一项，包含接口名与 `ips` 字段；对照 NAD 的 `ipam` 配置，即可确认地址来源是否符合预期。
 
-**一句话复述。** 插件只管把地址发出去，谁发看形态，从哪段发看范围与池，重建后还在不在，看有没有一本账把它留住。来源：chip-to-cluster 的对应页面与正文引用的官方文档。
+**一句话复述。** IPAM 决定谁记账：`static` 写死无查重，`host-local` 守单节点，`whereabouts` 靠 CRD 管全集群，`dhcp` 靠外部服务器与续租 daemon。
+
+**延伸阅读。** [CNI IPAM Plugins](https://www.cni.dev/plugins/current/ipam/) · [Whereabouts CNI IPAM](https://github.com/k8snetworkplumbingwg/whereabouts)

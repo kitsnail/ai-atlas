@@ -14,7 +14,7 @@ sidebar:
 | [附加网卡的地址从哪来](/explain/infra/secondary-address-ipam/) | 附加网卡 IP 由 IPAM 插件在创建容器时发出，三种形态决定地址归属与重建走向 |
 | [多网卡 Pod 的回包为什么可能走错](/explain/infra/pod-egress-routing/) | 回包出口不看入接口，而由 ip rule 命中的路由表与其中默认路由决定 |
 | [SR-IOV 是什么：PF、VF 与 numVfs](/explain/infra/sriov-concepts/) | 网卡在硬件层切出独立 PCIe 设备 VF，数量看 numvfs，用法看绑定的驱动 |
-| [IOMMU 与 VFIO：设备直通为什么需要边界](/explain/infra/iommu-and-vfio/) | IOMMU 划定设备 DMA 边界，隔离最小粒度是 IOMMU 组，vfio 必须整组交出 |
+| [IOMMU 与 VFIO：设备直通为什么需要边界](/explain/infra/iommu-and-vfio/) | IOMMU 划定设备 DMA 边界，隔离最小粒度是 IOMMU 组，开启 ACS 时 VF 独立成组 |
 | [扩展资源与 device plugin](/explain/infra/what-is-extended-resource/) | 硬件经上报、记账、分配、接线四站变成 Pod 里的设备与网口 |
 | [容器设备接口（CDI）是什么](/explain/infra/container-device-interface/) | 运行时按设备名查 CDI 描述文件，将设备节点、挂载与环境变量注入容器 |
 | [动态资源分配（DRA）](/explain/infra/dynamic-resource-allocation/) | 申请从按块计数转向按设备属性申领，DeviceClass 划边界、ResourceClaim 写条件 |
