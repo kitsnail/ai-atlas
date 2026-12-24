@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" role="img" aria-labelledby="rack-title rack-desc">
+  <title id="rack-title">GB200 NVL72 单柜 scale-up 域与出域带宽边界</title>
+  <desc id="rack-desc">左侧是单柜内 18 个计算托盘经无源铜背板与 NVSwitch 全互联，每卡 900 GB/s 单向、整域约 130 TB/s 双向和。右侧是托盘的 4 张 400 Gb/s 网卡，每卡出域 50 GB/s，域内与出域相差 18 倍。底部是出域判据：参与卡数不超过 72 且同属一个 IMEX 域则不出柜，否则至少一跳走网卡。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 22px; font-weight: 700; }
+    .subtitle { fill: #66727a; font-size: 13px; }
+    .panel { fill: #fff; stroke: #c8d0d4; stroke-width: 1.5; }
+    .panel-title { fill: #263238; font-size: 15px; font-weight: 700; }
+    .tray { fill: #eef4fa; stroke: #2878b5; stroke-width: 1.5; }
+    .tray-text { fill: #263238; font-size: 13px; font-weight: 700; text-anchor: middle; }
+    .tray-sub { fill: #526069; font-size: 10px; text-anchor: middle; }
+    .backplane { fill: #2878b5; }
+    .backplane-text { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; }
+    .note { fill: #526069; font-size: 13px; }
+    .nic { fill: #fdf3e4; stroke: #c47a16; stroke-width: 1.5; }
+    .nic-text { fill: #263238; font-size: 11px; font-weight: 700; text-anchor: middle; }
+    .cliff { fill: #fbeaea; stroke: #bd4b4b; stroke-width: 2; }
+    .cliff-big { fill: #bd4b4b; font-size: 24px; font-weight: 700; text-anchor: middle; }
+    .cliff-text { fill: #263238; font-size: 14px; font-weight: 600; text-anchor: middle; }
+    .boundary { stroke: #bd4b4b; stroke-width: 2; stroke-dasharray: 6 5; }
+    .boundary-label { fill: #bd4b4b; font-size: 12px; font-weight: 700; text-anchor: middle; }
+    .criteria { fill: #f4f6f7; stroke: #c8d0d4; stroke-width: 1; }
+    .criteria-text { fill: #263238; font-size: 14px; font-weight: 600; text-anchor: middle; }
+    @media (prefers-color-scheme: dark) {
+      .title, .panel-title, .tray-text, .nic-text, .cliff-text, .criteria-text { fill: #eef2f3; }
+      .subtitle, .note, .tray-sub { fill: #b4c0c5; }
+      .panel { fill: #202526; stroke: #536168; }
+      .tray { fill: #1d2f3f; stroke: #5b9fd6; }
+      .nic { fill: #3a2c16; stroke: #d89a4a; }
+      .cliff { fill: #3a1f1f; stroke: #d46a6a; }
+      .cliff-big, .boundary-label { fill: #e88a8a; }
+      .boundary { stroke: #d46a6a; }
+      .criteria { fill: #1a1f20; stroke: #536168; }
+    }
+  </style>
+
+  <text x="550" y="34" class="title" text-anchor="middle">超节点 scale-up 域：柜内背板与出域边界</text>
+  <text x="550" y="57" class="subtitle" text-anchor="middle">域内每卡 900 GB/s 单向，出域每卡 50 GB/s：边界画在背板的物理范围上</text>
+
+  <!-- left: single-rack scale-up domain -->
+  <rect x="40" y="84" width="600" height="396" rx="14" class="panel"/>
+  <text x="60" y="110" class="panel-title">GB200 NVL72 单柜 · scale-up 域（72 卡）</text>
+
+  <g>
+    <rect x="72" y="130" width="84" height="56" rx="6" class="tray"/><text x="114" y="154" class="tray-text">T01</text><text x="114" y="171" class="tray-sub">2CPU+4GPU</text>
+    <rect x="168" y="130" width="84" height="56" rx="6" class="tray"/><text x="210" y="154" class="tray-text">T02</text><text x="210" y="171" class="tray-sub">2CPU+4GPU</text>
+    <rect x="264" y="130" width="84" height="56" rx="6" class="tray"/><text x="306" y="154" class="tray-text">T03</text><text x="306" y="171" class="tray-sub">2CPU+4GPU</text>
+    <rect x="360" y="130" width="84" height="56" rx="6" class="tray"/><text x="402" y="154" class="tray-text">T04</text><text x="402" y="171" class="tray-sub">2CPU+4GPU</text>
+    <rect x="456" y="130" width="84" height="56" rx="6" class="tray"/><text x="498" y="154" class="tray-text">T05</text><text x="498" y="171" class="tray-sub">2CPU+4GPU</text>
+    <rect x="552" y="130" width="84" height="56" rx="6" class="tray"/><text x="594" y="154" class="tray-text">T06</text><text x="594" y="171" class="tray-sub">2CPU+4GPU</text>
+    <rect x="72" y="200" width="84" height="56" rx="6" class="tray"/><text x="114" y="224" class="tray-text">T07</text><text x="114" y="241" class="tray-sub">2CPU+4GPU</text>
+    <rect x="168" y="200" width="84" height="56" rx="6" class="tray"/><text x="210" y="224" class="tray-text">T08</text><text x="210" y="241" class="tray-sub">2CPU+4GPU</text>
+    <rect x="264" y="200" width="84" height="56" rx="6" class="tray"/><text x="306" y="224" class="tray-text">T09</text><text x="306" y="241" class="tray-sub">2CPU+4GPU</text>
+    <rect x="360" y="200" width="84" height="56" rx="6" class="tray"/><text x="402" y="224" class="tray-text">T10</text><text x="402" y="241" class="tray-sub">2CPU+4GPU</text>
+    <rect x="456" y="200" width="84" height="56" rx="6" class="tray"/><text x="498" y="224" class="tray-text">T11</text><text x="498" y="241" class="tray-sub">2CPU+4GPU</text>
+    <rect x="552" y="200" width="84" height="56" rx="6" class="tray"/><text x="594" y="224" class="tray-text">T12</text><text x="594" y="241" class="tray-sub">2CPU+4GPU</text>
+    <rect x="72" y="270" width="84" height="56" rx="6" class="tray"/><text x="114" y="294" class="tray-text">T13</text><text x="114" y="311" class="tray-sub">2CPU+4GPU</text>
+    <rect x="168" y="270" width="84" height="56" rx="6" class="tray"/><text x="210" y="294" class="tray-text">T14</text><text x="210" y="311" class="tray-sub">2CPU+4GPU</text>
+    <rect x="264" y="270" width="84" height="56" rx="6" class="tray"/><text x="306" y="294" class="tray-text">T15</text><text x="306" y="311" class="tray-sub">2CPU+4GPU</text>
+    <rect x="360" y="270" width="84" height="56" rx="6" class="tray"/><text x="402" y="294" class="tray-text">T16</text><text x="402" y="311" class="tray-sub">2CPU+4GPU</text>
+    <rect x="456" y="270" width="84" height="56" rx="6" class="tray"/><text x="498" y="294" class="tray-text">T17</text><text x="498" y="311" class="tray-sub">2CPU+4GPU</text>
+    <rect x="552" y="270" width="84" height="56" rx="6" class="tray"/><text x="594" y="294" class="tray-text">T18</text><text x="594" y="311" class="tray-sub">2CPU+4GPU</text>
+  </g>
+
+  <rect x="60" y="346" width="560" height="40" rx="8" class="backplane"/>
+  <text x="340" y="371" class="backplane-text">柜内无源铜背板 + NVSwitch 交换层（全互联）</text>
+
+  <text x="60" y="410" class="note">每卡 18 条链路 × 50 GB/s = 900 GB/s 单向 / 1.8 TB/s 双向</text>
+  <text x="60" y="432" class="note">整域 72 卡 × 1.8 TB/s ≈ 130 TB/s 双向和（口径同单卡）</text>
+  <text x="60" y="454" class="note">18 个操作系统实例；托盘内 NVLink-C2C 不出托盘</text>
+
+  <!-- domain boundary -->
+  <line x1="660" y1="84" x2="660" y2="480" class="boundary"/>
+  <text x="660" y="78" class="boundary-label">域边界</text>
+
+  <!-- right: cross-rack egress -->
+  <rect x="680" y="84" width="380" height="396" rx="14" class="panel"/>
+  <text x="700" y="110" class="panel-title">出域网络（跨柜）</text>
+  <rect x="700" y="130" width="340" height="40" rx="6" class="tray"/>
+  <text x="870" y="155" class="tray-text">一个计算托盘（4 块 GPU）</text>
+  <rect x="700" y="190" width="70" height="28" rx="4" class="nic"/><text x="735" y="208" class="nic-text">NIC</text>
+  <rect x="780" y="190" width="70" height="28" rx="4" class="nic"/><text x="815" y="208" class="nic-text">NIC</text>
+  <rect x="860" y="190" width="70" height="28" rx="4" class="nic"/><text x="895" y="208" class="nic-text">NIC</text>
+  <rect x="940" y="190" width="70" height="28" rx="4" class="nic"/><text x="975" y="208" class="nic-text">NIC</text>
+  <text x="700" y="240" class="note">4 × 400 Gb/s = 1.6 Tbps = 200 GB/s / 托盘</text>
+  <text x="700" y="262" class="note">摊到 4 块卡：每卡 50 GB/s</text>
+
+  <rect x="700" y="290" width="340" height="130" rx="12" class="cliff"/>
+  <text x="870" y="326" class="cliff-big">18 : 1 带宽悬崖</text>
+  <text x="870" y="354" class="cliff-text">域内 900 GB/s  vs  出域 50 GB/s（每卡，单向）</text>
+  <text x="870" y="380" class="cliff-text">每卡 18 条 NVLink 换成 1 张 400 Gb/s 网卡</text>
+
+  <text x="700" y="450" class="note">跨柜流量只能走这一段网卡，没有第二条路。</text>
+
+  <!-- criterion -->
+  <rect x="40" y="496" width="1020" height="30" rx="8" class="criteria"/>
+  <text x="550" y="516" class="criteria-text">判据：参与卡数 N ≤ 72 且同属同一 IMEX 域（nodes_config.cfg）→ 不出柜；否则至少一跳走网卡</text>
+</svg>
