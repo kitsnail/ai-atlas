@@ -64,7 +64,7 @@
     <text x="564" y="156" class="station-detail">分层、保留期、成本</text></g>
   <g><rect x="500" y="190" width="560" height="74" rx="14" class="card"/>
     <circle cx="534" cy="227" r="16" class="n1"/><text x="534" y="227" class="station-number">1</text>
-    <text x="564" y="222" class="station-title">数据形态</text>
+    <text x="564" y="222" class="station-title">数据形态与预处理</text>
     <text x="564" y="246" class="station-detail">有用的字节 / 盘上的字节</text></g>
   <g><rect x="500" y="276" width="560" height="74" rx="14" class="card"/>
     <circle cx="534" cy="313" r="16" class="n2"/><text x="534" y="313" class="station-number">2</text>
@@ -72,7 +72,7 @@
     <text x="564" y="332" class="station-detail">盘 → 主机 → 显存</text></g>
   <g><rect x="500" y="362" width="560" height="74" rx="14" class="card"/>
     <circle cx="534" cy="399" r="16" class="n4"/><text x="534" y="399" class="station-number">4</text>
-    <text x="564" y="394" class="station-title">多作业共享缓存</text>
+    <text x="564" y="394" class="station-title">多作业共享</text>
     <text x="564" y="418" class="station-detail">同一份字节，多个作业</text></g>
   <g><rect x="500" y="452" width="560" height="74" rx="14" class="card"/>
     <circle cx="534" cy="489" r="16" class="n5"/><text x="534" y="489" class="station-number">5</text>
@@ -80,7 +80,7 @@
     <text x="564" y="508" class="station-detail">名字、列举、一致性</text></g>
   <g><rect x="500" y="542" width="560" height="74" rx="14" class="card"/>
     <circle cx="534" cy="579" r="16" class="n3"/><text x="534" y="579" class="station-number">3</text>
-    <text x="564" y="574" class="station-title">存档写路径与写放大</text>
+    <text x="564" y="574" class="station-title">写路径与写放大</text>
     <text x="564" y="598" class="station-detail">写路径、写放大</text></g>
 
   <text x="550" y="656" class="note" text-anchor="middle">实线卡片为存储三问，虚线红框为与读抢盘的隐藏写账</text>

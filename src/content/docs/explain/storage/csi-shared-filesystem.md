@@ -1,27 +1,30 @@
 ---
-title: CSI 共享文件系统：访问模式的边界怎样从节点挪到网络上
+title: 专题：CSI 共享文件系统怎么把访问边界挪到存储网上
 description: 访问模式在申请时划出卷能被几个节点同时挂载的边界；共享文件系统把这条边界挪到网络上，代价也跟着挪过去。
 stage: seedling
+sidebar:
+  order: 7
 ---
 
-**边界先定。**一块卷能被几个节点同时挂载，早在 Pod 调度之前就已经定下了，定的人是申请卷的那一纸请求。主线可以压成一句话：访问模式划出边界，共享文件系统把边界从一台机器挪到网络另一头，代价随之落到存储网络上。容器存储接口（Container Storage Interface，CSI）只负责把卷一步步交到节点上，它不替你决定边界的宽度，也不替你决定写的先后。
+**你在哪。** 本专题接在 AI 存储六站之后，回答多节点训练集群里的挂载边界：为什么多机共享数据集与分布式存档必须走共享文件系统。访问模式划出边界，共享文件系统把边界从单台机器挪到存储网上，代价也随之落到网络上；容器存储接口（Container Storage Interface，CSI）只负责把卷交到节点，不决定写的先后。
 
-访问模式（access mode）写在持久卷请求（PVC）里，规定这块卷能被几个节点、以什么方式挂载。四种模式是四档宽度，不是四种用法：RWO（单节点读写）只允许一个节点读写，但同一节点上的多个 Pod 仍都能读写；只读多路（ReadOnlyMany，ROX）允许多个节点只读；多路读写（ReadWriteMany，RWX）允许多个节点读写；RWOP 则保证全集群只有一个 Pod 能读写。两处容易踩空：同一时刻一块卷只能按一种模式挂载，哪怕它支持好几种；模式挂上之后也不强制写保护，写成只读并不会替你挡住写。访问模式只声明宽度，不负责兑现宽度。块设备挂在一台机器上，宽度到节点为止；要让多个节点同时读写同一份数据，卷本身就得能被这些节点同时看到。这就是 RWX 必须走网络的原因。以 NFS 为例，它把一份已有的共享挂进 Pod，Pod 移除后内容仍在，只是被卸下，多个写者可以同时挂载同一个共享。CephFS 则是构建在 RADOS 之上的 POSIX 兼容文件系统，客户端的 I/O 不经网关或 broker 中转，读写直接发生在客户端与存储之间。边界一旦挪到网络上，申请时写下的 RWX 才有了兑现的地方。
+**四档访问模式与只读边界。** 持久卷请求（PVC）里的 `spec.accessModes` 规定卷能被几个节点挂载：单节点读写（ReadWriteOnce，RWO）限单节点挂载，但同节点多 Pod 仍可同时读写；多节点只读（ReadOnlyMany，ROX）允许多节点只读挂载，常用于共享训练数据集；多节点读写（ReadWriteMany，RWX）允许多节点同时读写，用于分布式检查点落盘；单 Pod 读写（ReadWriteOncePod，RWOP）保证全集群仅一个 Pod 可读写。注意把两件事分开：`PVC.spec.accessModes` 只管 PV 绑定匹配与调度器的单/多节点挂载准入，本身不自动给容器挂载点加只读锁；真要在容器内挡住写入，必须在 Pod 里设 `volumeMounts[].readOnly: true`，内核会在 Linux VFS 挂载点加上 `MS_RDONLY`，任何写操作都会被直接以 `EROFS` 拒绝。
 
-卷从申请到进入容器，要经过一串 CSI 调用。插件分两类：Controller Plugin 可以跑在任何地方，负责供应卷、把卷指到某台节点；Node Plugin 必须跑在卷要发布的那台节点上，负责在本机备好卷，再发布进容器。顺序由 CSI 规范固定：CreateVolume、ControllerPublishVolume、NodeStageVolume、NodePublishVolume。多节点场景只有在卷带 MULTI_NODE 能力时，编排器才会对多个节点调用 ControllerPublishVolume。这串调用只是把卷送到节点上，宽度已经由访问模式和卷本身的能力定好了。两者的关系是：访问模式是申请方的声明，卷能力是供给方的上限，两者取交集，声明超过上限就挂不上。
+**为什么 RWX 必须走网络。** 块设备挂在一台机器上，边界到节点为止；要让多台训练机同时看到同一份数据，卷就得走网络。NFS 把共享目录挂进 Pod，多个写者可同时挂载；CephFS 构建在 RADOS 之上，客户端直接与存储节点通信，不经网关中转。CSI 插件分两类：Controller Plugin 负责供应与指派节点，Node Plugin 跑在目标节点上完成本机准备与发布，顺序固定为 `CreateVolume`、`ControllerPublishVolume`、`NodeStageVolume`、`NodePublishVolume`。只有卷具备 `MULTI_NODE` 能力，编排器才会跨节点发布；访问模式是申请方声明，卷能力是供给方上限，两者取交集。
 
-代价也跟着边界走。访问模式挪到网络上以后，读写就变成了网络流量：NFS 的每一次 RPC 请求与回复都要过网，现代实现默认走 TCP。Ceph 的客户端直接向 OSD（存数据的守护进程）发请求，OSD 还代客户端做数据复制，复制流量同样压在网络上；不配 cluster network（OSD 之间互传数据的网络）时，它们全部挤在 public 网络上。所以共享文件系统省掉的是节点之间的边界，付出的是存储网络的带宽与故障面，这两笔账不会因为换了访问模式而消失。
+**存储网络代价与并发写边界。** 边界挪到网络后，读写全变成网络流量：NFS 每次 RPC 过网，Ceph 客户端直连 OSD 且复制流量同样压在网络上（未分 cluster network 时会挤占 public 网络）。更关键的是多节点并发写：CSI 与访问模式都不保证写入顺序。AI 集群里读集常用 ROX（配 `readOnly: true`），分布式 Checkpoint 用 RWX 时，各 rank 必须写各自独立分片文件（如 `rank_0.pt`..`rank_N.pt`）以避开跨节点同文件锁争抢；同时要看清底层语义——NFS 受 `close-to-open` 属性缓存窗口约束，而 CephFS 在同目录高频建文件时会把压力集中到 MDS 目录锁上。
 
-第三个问题是多个 Pod 同时写时谁保证顺序。这一点要说清楚：CSI 不保证，访问模式也不保证。访问模式只声明「能不能同时挂」，不声明「写的先后」，写保护也不由它强制。顺序取决于共享文件系统自身的语义，以及应用是否自己加锁或分工。这份素材没有展开各家文件系统的并发写语义，本页不替它补齐；需要确认时，要去查具体文件系统的文档。
-
-读完这一页，出问题时的第一步是核对边界有没有写对。下面这条只读命令列出集群里每块 PV 声明的访问模式，判读时看 MODES 列：它是 PV 实际支持的模式，PVC 请求的模式必须能落在它的范围内。
+出问题时先核对集群里每块 PV 支持的模式，看 `MODES` 列是否覆盖 PVC 的申请：
 
 ```bash
 kubectl get pv -o custom-columns=NAME:.metadata.name,MODES:.spec.accessModes,CLASS:.spec.storageClassName
 ```
 
-输出形如 `[ReadWriteMany]`（示例），若某块 PV 只列出 ReadWriteOnce，那它就不是多节点共享卷，申请里写 RWX 也兑现不了。数据从存储读到容器里的路径，不在本页讨论范围，见[存储读路径](/explain/storage/read-path/)。
+若某块 PV 只列出 `ReadWriteOnce`，申请写 `RWX` 永远无法兑现。数据从存储到显存的拷贝路径见[第 2 站 读路径与零拷贝](/explain/storage/read-path/)。
 
-**一句话复述。**访问模式在申请时划边界，共享文件系统把边界挪到网络，代价跟着落到存储网络上，写的先后不在这条边界里。
+**一句话复述。** 访问模式定跨节点挂载准入，`readOnly: true` 才在 VFS 层挡住写入；共享文件系统把边界挪到存储网上，分布式写靠分片文件与底层文件系统语义兜底。
 
-来源：chip-to-cluster 的对应页面与正文引用的官方文档。
+**延伸阅读。**
+
+- [Kubernetes Persistent Volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) —— RWO、ROX、RWX、RWOP 访问模式与 PV/PVC 绑定语义的官方定义。
+- [Kubernetes CSI 文档](https://kubernetes-csi.github.io/docs/) —— Controller Plugin 与 Node Plugin 生命周期调用顺序的规范说明。

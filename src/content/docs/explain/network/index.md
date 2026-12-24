@@ -30,4 +30,6 @@ AI 网络的敌人不是平均带宽，是「所有卡在同一毫秒说话」�
 | 5 | [集合通信路径](/explain/network/collective-path/) | NCCL 怎么发现拓扑、按什么挑 ring 或 tree |
 | 6 | [排障](/explain/network/troubleshooting/) | 平均带宽正常而 step 变慢，先查误码还是先查拥塞 |
 
+**延伸专题**：读完六站后如果要横向对比不同 CNI / Pod 网络基准数字，看[专题：Pod 网络性能基准怎么比才不失真](/explain/network/pod-network-performance/)。
+
 按顺序读，30 分钟左右；带问题来，走[附录的三条路线](/explain/network/appendix/)。只关心「作业跑不满」从第 4 站进，只关心「突然掉速或报错」从第 6 站进，要选 IB 还是 RoCE 就把第 2、3 站连起来读。合上页面能背的一句：流量形状决定谁在同一毫秒发言，协议与拓扑决定在哪里排队，拥塞控制决定谁先刹，NCCL 按拓扑选路，最后一站用计数器找出那根坏链路——带宽买得到，尾延迟买不到。

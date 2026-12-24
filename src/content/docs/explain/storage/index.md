@@ -28,4 +28,6 @@ sidebar:
 | 5 | [元数据与一致性](/explain/storage/metadata/) | 几万客户端同时 open，先垮的是名字服务 |
 | 6 | [容量、分层与成本](/explain/storage/capacity/) | 同样容量哪层贵十倍，什么数据放哪层 |
 
+延伸专题：[CSI 共享文件系统](/explain/storage/csi-shared-filesystem/)——把访问模式的边界从单节点挪到存储网上，补齐多节点 ROX 读集与 RWX 存档的挂载边界。
+
 按 1 到 6 读，约 25–30 分钟；带问题来，走[附录的三条路线](/explain/storage/appendix/)。这张地图是[训练集群地图](/explain/training/)第 4 站的展开。一句话复述：数据形态定字节，读路径定速度，存档定写账，缓存管共享，元数据管名字，分层管价钱。

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" aria-labelledby="dcqcn-title dcqcn-desc">
+  <title id="dcqcn-title">DCQCN 端到端拥塞闭环与 PFC 逐跳反压对比</title>
+  <desc id="dcqcn-desc">上半部展示无损 RoCEv2 上的 DCQCN 闭环：拥塞交换机在出端口队列超门限时给 IP 头打 ECN CE 标记，接收端网卡生成 CNP 发回发送端网卡降速。下半部展示 PFC 逐跳反压：下游入口缓冲越水线后向上游发 PAUSE 帧（本端记 tx_prio3_pause），上游收到（记 rx_prio3_pause）按优先级停发。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .t { fill: #263238; font-size: 19px; font-weight: 700; }
+    .sec { fill: #263238; font-size: 14.5px; font-weight: 700; }
+    .lbl { fill: #263238; font-size: 13px; font-weight: 600; }
+    .sm { fill: #526069; font-size: 11.5px; }
+    .panel { fill: #f9fbfc; stroke: #d3dce0; stroke-width: 1.4; }
+    .node { fill: #fff; stroke: #607078; stroke-width: 1.5; }
+    .warn { fill: #fff5f5; stroke: #bd4b4b; stroke-width: 1.6; }
+    .data { stroke: #2878b5; stroke-width: 2.2; fill: none; marker-end: url(#arr-b); }
+    .cnp { stroke: #2b8a6e; stroke-width: 2.2; stroke-dasharray: 6 4; fill: none; marker-end: url(#arr-g); }
+    .pfc { stroke: #c47a16; stroke-width: 2.4; fill: none; marker-end: url(#arr-o); }
+    @media (prefers-color-scheme: dark) {
+      .t, .sec, .lbl { fill: #eef2f3; } .sm { fill: #b4c0c5; }
+      .panel { fill: #191d1e; stroke: #3e4a50; }
+      .node { fill: #22282a; stroke: #607078; }
+      .warn { fill: #331e1e; stroke: #d46a6a; }
+    }
+  </style>
+  <defs>
+    <marker id="arr-b" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#2878b5"/></marker>
+    <marker id="arr-g" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#2b8a6e"/></marker>
+    <marker id="arr-o" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#c47a16"/></marker>
+  </defs>
+
+  <text x="480" y="30" class="t" text-anchor="middle">RoCEv2 拥塞控制：DCQCN 端到端降速 vs PFC 逐跳反压</text>
+
+  <!-- Top Panel: DCQCN -->
+  <rect x="30" y="50" width="900" height="190" rx="14" class="panel"/>
+  <text x="52" y="76" class="sec">1. DCQCN 端到端闭环（无损 RoCEv2 首选：先温和降速，避免触发 PFC）</text>
+
+  <rect x="60" y="100" width="180" height="62" rx="10" class="node"/>
+  <text x="150" y="126" class="lbl" text-anchor="middle">发送端网卡（RP）</text>
+  <text x="150" y="146" class="sm" text-anchor="middle">收到 CNP 后按比例降速</text>
+
+  <rect x="370" y="100" width="220" height="62" rx="10" class="warn"/>
+  <text x="480" y="126" class="lbl" text-anchor="middle">拥塞交换机（CP）</text>
+  <text x="480" y="146" class="sm" text-anchor="middle">出端口队列越门限 → 打 ECN CE</text>
+
+  <rect x="720" y="100" width="180" height="62" rx="10" class="node"/>
+  <text x="810" y="126" class="lbl" text-anchor="middle">接收端网卡（NP）</text>
+  <text x="810" y="146" class="sm" text-anchor="middle">见 CE 标记 → 生成 CNP</text>
+
+  <line x1="240" y1="124" x2="368" y2="124" class="data"/>
+  <text x="304" y="114" class="sm" text-anchor="middle">数据包（ECT）</text>
+  <line x1="590" y1="124" x2="718" y2="124" class="data"/>
+  <text x="654" y="114" class="sm" text-anchor="middle">带 ECN CE 标记</text>
+
+  <path class="cnp" d="M810,162 L810,206 L150,206 L150,164"/>
+  <text x="480" y="224" class="sm" text-anchor="middle">CNP（拥塞通知包）沿反方向直达发送端 NIC → 降速，后续无 CNP 再逐步提速</text>
+
+  <!-- Bottom Panel: PFC -->
+  <rect x="30" y="260" width="900" height="190" rx="14" class="panel"/>
+  <text x="52" y="286" class="sec">2. PFC 逐跳反压（兜底防丢包：队列快满时按优先级叫停上游）</text>
+
+  <rect x="60" y="310" width="230" height="68" rx="10" class="node"/>
+  <text x="175" y="336" class="lbl" text-anchor="middle">上游节点 / 上游交换机</text>
+  <text x="175" y="356" class="sm" text-anchor="middle">收到暂停帧：rx_prio3_pause ↑</text>
+
+  <rect x="630" y="310" width="270" height="68" rx="10" class="warn"/>
+  <text x="765" y="336" class="lbl" text-anchor="middle">下游交换机 / 慢接收端网卡</text>
+  <text x="765" y="356" class="sm" text-anchor="middle">入口缓冲越水线：tx_prio3_pause ↑</text>
+
+  <line x1="290" y1="332" x2="628" y2="332" class="data"/>
+  <text x="460" y="322" class="sm" text-anchor="middle">持续发送流量（prio 3）</text>
+
+  <path class="pfc" d="M630,360 L292,360"/>
+  <text x="460" y="396" class="sm" text-anchor="middle">发 PAUSE 帧（quanta &gt; 0）叫停上游；到期自动恢复，或水位回落后发 quanta=0 提前解除</text>
+  <text x="460" y="422" class="sm" text-anchor="middle">注意：上游停发后若自身缓冲也满，会继续向更上游发 PAUSE，形成反压传染</text>
+</svg>

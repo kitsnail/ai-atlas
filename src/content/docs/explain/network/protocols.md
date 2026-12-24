@@ -8,7 +8,7 @@ sidebar:
 
 **你在哪。** 上一站看清了谁在同一毫秒向谁发，这一站问这些字节跑在什么承载上。主线一句话：三种承载都要回答同一个问题——不丢包靠什么保证；IB 答在链路层，RoCEv2 答在以太的优先级流控上，普通以太干脆不保证，让端到端重传兜底。
 
-**三件必须记住的事。** 一是 IB（InfiniBand）的无损是硬件带的：接收端按缓冲余量预先发出信用额度，发送端只发信用允许的量，链路因此永不溢出，既不丢包也不需要重传；交换机按局部标识（Local Identifier，LID）转发，不经过 IP。代价是整套专用交换机、线缆与管理绑在一个生态里。（口径：IBTA 只核到 RoCEv2 封装一节，信用流控与 LID 转发是转述，标 △。）二是融合以太网远程直接内存访问（Remote Direct Memory Access over Converged Ethernet，RoCE）第二代不是新协议，是 IB 的传输层换了外壳：保留 IB 传输层，把网络层换成 IP、链路层换成以太；IP 为了跨子网路由，UDP 为了等价多路径（Equal-Cost Multi-Path，ECMP）能散流。既然跑在以太上，以太本身会丢，「不丢」就只能靠优先级流控（Priority-based Flow Control，PFC）配出来：队列过阈值就向上游发暂停帧，上游停发直到收到恢复帧。PFC 最多八个优先级，按端口加优先级生效、不区分流：一条流的拥塞会传染给共用这个优先级的所有流。三是普通以太加 TCP 把可靠性放在端到端：丢了就重传，重传要等一个超时，数据中心 TCP（Data Center TCP，DCTCP）的生产环境里这个超时是 300 毫秒，而一次正常交换 12.4 毫秒；数据中心量化拥塞通知（Data Center Quantized Congestion Notification，DCQCN）测的 2 KB 消息，TCP 用户态延迟 25.4 微秒，RDMA 读写 1.7 微秒，还多花 20% 以上的 CPU。所以用 TCP 跑训练，每丢一个包就赔掉一次交换，而多打一保证会丢。
+**三件必须记住的事。** 一是 IB（InfiniBand）的无损是硬件带的：接收端按缓冲余量预先发出信用额度，发送端只发信用允许的量，从而消除**缓冲区溢出（拥塞）丢包**；不过物理链路误码（CRC 错误）仍会丢包并触发 IB RC 传输层重传。交换机按局部标识（Local Identifier，LID）转发，不经过 IP，代价是整套专用交换机、线缆与管理绑在一个生态里。二是融合以太网远程直接内存访问（Remote Direct Memory Access over Converged Ethernet，RoCE）第二代不是新协议，是 IB 的传输层换了外壳：保留 IB 传输层，把网络层换成 IP、链路层换成以太；IP 为了跨子网路由，UDP 为了等价多路径（Equal-Cost Multi-Path，ECMP）能散流。以太本身会丢，「不丢」靠优先级流控（Priority-based Flow Control，PFC，IEEE 802.1Qbb）配出来：队列过阈值就向上游发携带暂停时长 `quanta` 的 PAUSE 帧。PFC 没有独立的「恢复帧」，对端在 `quanta` 计时到期后自动恢复发送，或由本端在队列水位回落后主动发一帧 `quanta=0` 的 PAUSE 帧提前解除暂停。PFC 最多八个优先级，按端口加优先级生效、不区分流：一条流的拥塞会传染给共用该优先级的所有流。三是普通以太加 TCP 把可靠性放在端到端：丢了就重传，重传要等超时，数据中心 TCP（Data Center TCP，DCTCP）生产环境里这个超时是 300 毫秒，而一次正常交换 12.4 毫秒；数据中心量化拥塞通知（Data Center Quantized Congestion Notification，DCQCN）测的 2 KB 消息，TCP 用户态延迟 25.4 微秒，RDMA 读写 1.7 微秒，还多花 20% 以上 CPU。所以用 TCP 跑训练，每丢一个包就赔掉一次交换，而多打一保证会丢。
 
 这块口跑的是哪一种，看一眼就知道：
 
@@ -27,5 +27,5 @@ ibv_devinfo -v
 **延伸阅读。**
 
 - [DCQCN（SIGCOMM'15）](https://conferences.sigcomm.org/sigcomm/2015/pdf/papers/p523.pdf) —— PFC 的局限与 ECN 降速的工程原文；配 RoCE 无损或怀疑 PFC 传染拥塞时读 §2。
-- [IBTA 规范](https://www.infinibandta.org/ibta-specification/) —— RoCEv2 的封装定义在附录 A17；核对封装字段时只查那一节（链路层信用流控仍是转述，未逐条核对）。
+- [IBTA 规范](https://www.infinibandta.org/ibta-specification/) —— RoCEv2 的封装定义在附录 A17；核对封装字段时查那一节。
 - [rdma-core](https://github.com/linux-rdma/rdma-core) —— `ibv_devinfo`、`perfquery` 的实现与参数；看不懂命令字段时查。

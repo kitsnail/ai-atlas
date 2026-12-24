@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 440" role="img" aria-labelledby="rp-title rp-desc">
+  <title id="rp-title">常规三跳读路径与 GPUDirect Storage 直达路径对比</title>
+  <desc id="rp-desc">上方展示常规三跳读路径：NVMe 或远端网卡先经 DMA 进内核页缓存，再由 CPU 拷进 DataLoader 用户态与主机锁页内存，最后经 PCIe 进 GPU 显存。下方展示 GPUDirect Storage 直达路径：NVMe 或 RDMA 网卡经同一 PCIe Switch 通过 DMA 直写 GPU BAR 显存，绕过 CPU 页缓存与主机内存拷贝。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .title { fill: #263238; font-size: 20px; font-weight: 700; }
+    .subtitle { fill: #66727a; font-size: 13px; }
+    .lane-label { fill: #263238; font-size: 14px; font-weight: 700; }
+    .box-title { fill: #263238; font-size: 14px; font-weight: 700; text-anchor: middle; }
+    .box-sub { fill: #526069; font-size: 12px; text-anchor: middle; }
+    .step { fill: #526069; font-size: 11.5px; text-anchor: middle; }
+    .step-gds { fill: #1b6e4b; font-size: 12px; font-weight: 700; text-anchor: middle; }
+    .lane { fill: #f7f9fa; stroke: #d5dde0; stroke-width: 1.2; }
+    .lane-gds { fill: #f2faf6; stroke: #a8d5be; stroke-width: 1.2; }
+    .box { fill: #fff; stroke: #8fa0a8; stroke-width: 1.5; }
+    .box-cpu { fill: #fff8f0; stroke: #c47a16; stroke-width: 1.5; }
+    .box-gpu { fill: #eef5fc; stroke: #2878b5; stroke-width: 1.6; }
+    .box-bypass { fill: #f4f6f7; stroke: #b8c4ca; stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .arrow { fill: none; stroke: #607078; stroke-width: 1.8; marker-end: url(#arr); }
+    .arrow-gds { fill: none; stroke: #1b6e4b; stroke-width: 2.2; marker-end: url(#arr-gds); }
+    @media (prefers-color-scheme: dark) {
+      .title, .lane-label, .box-title { fill: #eef2f3; }
+      .subtitle, .box-sub, .step { fill: #b4c0c5; }
+      .step-gds { fill: #6cd4a5; }
+      .lane { fill: #1b2022; stroke: #3b474d; }
+      .lane-gds { fill: #17241e; stroke: #2f5e48; }
+      .box, .box-cpu, .box-gpu, .box-bypass { fill: #232a2d; stroke: #5a6a72; }
+      .box-cpu { stroke: #d48b2a; }
+      .box-gpu { stroke: #4a9ad4; }
+      .arrow { stroke: #91a0a7; }
+      .arrow-gds { stroke: #6cd4a5; }
+    }
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#607078"/>
+    </marker>
+    <marker id="arr-gds" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#1b6e4b"/>
+    </marker>
+  </defs>
+
+  <text x="550" y="32" class="title" text-anchor="middle">数据读路径对比：常规三跳 vs GPUDirect Storage 直达</text>
+  <text x="550" y="54" class="subtitle" text-anchor="middle">GDS 砍掉 CPU 页缓存与主机内存拷贝，PCIe 带宽本身仍照付</text>
+
+  <!-- Lane 1: Traditional 3-hop -->
+  <rect x="28" y="72" width="1044" height="162" rx="12" class="lane"/>
+  <text x="48" y="98" class="lane-label">常规路径（三跳：两次主机内存搬运 + 一次 PCIe 进显存）</text>
+  <rect x="48" y="120" width="186" height="84" rx="10" class="box"/>
+  <text x="141" y="155" class="box-title">NVMe / 远端网卡</text>
+  <text x="141" y="177" class="box-sub">本地盘或共享存储</text>
+  <line x1="234" y1="162" x2="310" y2="162" class="arrow"/>
+  <text x="272" y="152" class="step">1. DMA</text>
+  <rect x="312" y="120" width="194" height="84" rx="10" class="box-cpu"/>
+  <text x="409" y="155" class="box-title">内核 Page Cache</text>
+  <text x="409" y="177" class="box-sub">主机内存（内核态）</text>
+  <line x1="506" y1="162" x2="582" y2="162" class="arrow"/>
+  <text x="544" y="152" class="step">2. CPU 拷贝</text>
+  <rect x="584" y="120" width="214" height="84" rx="10" class="box-cpu"/>
+  <text x="691" y="152" class="box-title">DataLoader 用户态</text>
+  <text x="691" y="174" class="box-sub">反弹缓冲 + Pinned 内存</text>
+  <line x1="798" y1="162" x2="878" y2="162" class="arrow"/>
+  <text x="838" y="152" class="step">3. PCIe</text>
+  <rect x="880" y="120" width="172" height="84" rx="10" class="box-gpu"/>
+  <text x="966" y="155" class="box-title">GPU 显存</text>
+  <text x="966" y="177" class="box-sub">训练输入张量</text>
+
+  <!-- Lane 2: GDS Direct -->
+  <rect x="28" y="254" width="1044" height="162" rx="12" class="lane-gds"/>
+  <text x="48" y="280" class="lane-label">GPUDirect Storage 直达路径（一跳：绕过 CPU 页缓存与主机内存）</text>
+  <rect x="48" y="302" width="186" height="84" rx="10" class="box"/>
+  <text x="141" y="337" class="box-title">NVMe / RDMA 网卡</text>
+  <text x="141" y="359" class="box-sub">挂在同一 PCIe Switch</text>
+  <rect x="358" y="302" width="388" height="44" rx="8" class="box-bypass"/>
+  <text x="552" y="329" class="box-sub">CPU 页缓存 / 用户态反弹缓冲（已绕过，不占主机内存带宽）</text>
+  <path d="M234,366 L878,366" class="arrow-gds"/>
+  <text x="556" y="394" class="step-gds">同 PCIe Switch P2P DMA 直写 GPU BAR 显存（不经 CPU，PCIe 带宽照付）</text>
+  <rect x="880" y="302" width="172" height="84" rx="10" class="box-gpu"/>
+  <text x="966" y="337" class="box-title">GPU BAR 显存</text>
+  <text x="966" y="359" class="box-sub">训练输入张量</text>
+</svg>

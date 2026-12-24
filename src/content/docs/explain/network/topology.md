@@ -8,7 +8,12 @@ sidebar:
 
 **你在哪。** 上一站定下了承载，这一站算这条路有多宽。主线一句话：拓扑先决定任意两点之间有几跳，再用超订比把带宽打个折；轨（rail）只是把同一编号的网卡连成一条平面，让同轨的流量少走一跳。
 
-**三件必须记住的事。** 一是无阻塞是堆出来的：以 k 口交换机为零件，k 元胖树（fat-tree）排成 k 个 pod，每 pod 汇聚层 k/2 台、边缘层 k/2 台，每台边缘下挂 k/2 台主机，主机总数是 k³/4；k=48 时 48³/4=27,648 台，正好等于 48 个 pod × 24 台边缘 × 24 台主机。跨 pod 的任意两台主机之间有 k²/4 条等价路径，k=48 时 576 条，散开就没有哪条链路先天更挤。二是超订比把宽度折成折扣：超订比 O 是端主机侧能同时发出的总带宽，除以这层网络实际能承接的跨层带宽。一个 pod 有 N 张卡、单卡单向线速 b，边缘侧总带宽是 N·b；上行按 O:1 收敛，上行总带宽是 N·b/O；摊到每张卡，跨 pod 可用带宽 = b/O。Llama 3 的数能当场对上：一机架 16 卡共用一个 ToR，192 机架汇成一个 pod，192×16=3,072 卡，pod 内满带宽；八个 pod 汇成 24,576 卡，汇聚层 O=7。单卡 400 Gb/s 折单向 50 GB/s，跨 pod 只剩 50÷7≈7.1 GB/s。1 GB 的梯度做一次全跨 pod 的全归约，每卡搬约 2 GB，按 7.1 GB/s 要 280 毫秒；同样 2 GB 留在 pod 内按 50 GB/s 走是 40 毫秒——比值正好是那个 7。三是轨省的是那一跳：把每台机器的第 j 块网卡接到第 j 台叶子（leaf）交换机，所有机器的第 j 块网卡连同它们的叶子就组成第 j 条轨。两台机器同号网卡之间只过一个叶子，一跳；不同号要叶子到汇聚（spine）再到叶子，两跳。八卡机就是八条轨：随机挑一对，同轨的概率是八分之一；而按 rank 号对齐摆放的作业几乎全同轨，跨机流量根本不上汇聚层。（口径说明：rail-optimized 无统一标准组织定义，本文按 NVIDIA 文档中同号网卡接入对应叶子交换机的拓扑口径描述。）
+**三件必须记住的事。** 一是无阻塞是堆出来的：以 k 口交换机为零件，k 元胖树（fat-tree）排成 k 个 pod，每 pod 汇聚层 k/2 台、边缘层 k/2 台，每台边缘下挂 k/2 台主机，主机总数是 k³/4；k=48 时 48³/4=27,648 台，跨 pod 任意两台主机之间有 k²/4=576 条等价路径，散开就没有哪条链路先天更挤。二是超订比把宽度折成折扣：超订比 O 是端主机侧总带宽除以跨层实际带宽。一个 pod 有 N 张卡、单卡单向线速 b，上行按 O:1 收敛，摊到每张卡的跨 pod 可用带宽 = b/O。Llama 3 的数能当场对上：192 机架×16 卡=3,072 卡汇成一个 pod，pod 内满带宽；八个 pod 汇成 24,576 卡，汇聚层 O=7。单卡 400 Gb/s 折单向 50 GB/s，跨 pod 只剩 50÷7≈7.1 GB/s。1 GB 梯度做一次未做机内分层归约的纯跨 pod 全归约，每卡搬约 2 GB，按 7.1 GB/s 最坏下界约 280 毫秒；留在 pod 内按 50 GB/s 是 40 毫秒——比值正好是 7。三是轨优化 Clos 省掉 Spine：每台机器第 j 块网卡接第 j 台轨叶子（Leaf）交换机，同号网卡组成第 j 条轨。两层 Leaf–Spine 下，同轨通信只过 **1 台 Leaf（2 段链路）**；跨轨若不走机内 NVLink 代转而绕网络，需过 **Leaf → Spine → Leaf 共 3 台交换机（4 段链路）**。八卡机按 rank 对齐摆放时，跨机流量几乎全走同轨，根本不上 Spine。
+
+<figure class="atlas-figure">
+  <img src="/diagrams/network/rail-clos-topology.svg" alt="轨优化 Clos 拓扑图：两台 8 卡节点通过同号网卡连入各自 Rail Leaf，同轨只过 1 台 Leaf，跨轨可经同轨 Leaf 加机内 NVLink 代转，绕网则需经过 Spine 共 3 台交换机。" />
+  <figcaption>图 1　轨优化 Clos 拓扑：同轨只过 1 台 Leaf，跨轨优先机内 NVLink 代转以避开 Spine。</figcaption>
+</figure>
 
 这条路有多宽，逐跳看得见：
 
@@ -28,4 +33,4 @@ iblinkinfo -l
 
 - [fat-tree（SIGCOMM'08）](https://web.eecs.umich.edu/~mosharaf/Readings/Fat-Tree.pdf) —— k³/4、k²/4 条等价路径、超订比的定义都在 §2；算集群规模前先对一遍。
 - [Llama 3 论文 §3.3.4](https://arxiv.org/abs/2407.21783) —— 3,072 卡 pod、1:7 汇聚的真实参数；给别人讲超订比时用这组数。
-- [NCCL 用户指南·环境变量](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html) —— `NCCL_CROSS_NIC` 与 `NCCL_IB_RAIL_POLICY` 怎么把轨交给软件；要让 NCCL 认轨时查这两节。
+- [NCCL 用户指南·环境变量](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html) —— `NCCL_CROSS_NIC` 与 `NCCL_IB_HCA` 控制跨轨策略与可用网卡列表；要让 NCCL 认轨时查这两节。

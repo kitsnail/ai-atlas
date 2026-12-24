@@ -1,7 +1,9 @@
 ---
-title: Pod 网络性能数字的三关：单位、口径、配置
+title: 专题：Pod 网络性能基准怎么比才不失真
 description: 一个性能数字要单位、取值口径与测量配置三样都对上，才能和另一个数字并列；少一样，只能各自引用。
 stage: seedling
+sidebar:
+  order: 7
 ---
 
 官方页面里的性能数字常常并排摆着，读者很容易把它们当成同一把尺子。主线可以压成一句话：性能数字只有在单位、口径、配置三样都对上时才能并列比较。三样里缺任何一样，两个数字只能各自引用，引用时也不能替原页补上它没写的东西。下面按三关逐个看。
@@ -24,4 +26,7 @@ kubectl get nodes -o wide
 
 **一句话复述。**单位、口径、配置三样都对上，两个性能数字才算并列；有一样对不上，就只能各自引用，并且连同它的单位、取值方式和版本一起带着。
 
-来源：chip-to-cluster 的对应页面与正文引用的官方文档。
+**延伸阅读。**
+
+- [Cilium 性能基准说明](https://docs.cilium.io/en/stable/operations/performance/benchmark/) —— 100 Gbit/s 背靠背直连基准与 CPU/吞吐对照方法；看懂 CNI 基准前提时读。
+- [Multus CNI 文档](https://github.com/k8snetworkplumbingwg/multus-cni) —— 多网卡接入 Pod 的配置口径；区分默认 CNI 与辅助 RDMA 网卡测试面时查。

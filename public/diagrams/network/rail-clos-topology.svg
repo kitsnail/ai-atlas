@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" aria-labelledby="rail-title rail-desc">
+  <title id="rail-title">轨优化 Clos 拓扑：同轨 1 台 Leaf 与跨轨路径对比</title>
+  <desc id="rail-desc">两台 8 卡节点机内通过 NVSwitch/NVLink 互联，同号网卡接入对应轨叶子交换机，上方连 Spine 层。同轨通信只过 1 台 Leaf（2 段链路）；跨轨若绕网络需过 Leaf→Spine→Leaf 共 3 台交换机（4 段链路），实际常靠同轨 Leaf 加机内 NVLink 代转避开 Spine。</desc>
+  <style>
+    text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .t { fill: #263238; font-size: 19px; font-weight: 700; }
+    .sub { fill: #66727a; font-size: 12.5px; }
+    .lbl { fill: #263238; font-size: 13px; font-weight: 600; }
+    .sm { fill: #526069; font-size: 11.5px; }
+    .box { fill: #fff; stroke: #b8c4ca; stroke-width: 1.5; }
+    .sw { fill: #f4f7f8; stroke: #607078; stroke-width: 1.6; }
+    .nv { fill: #fff7eb; stroke: #c47a16; stroke-width: 1.4; }
+    .nic { fill: #eef5fb; stroke: #2878b5; stroke-width: 1.3; }
+    .wire { stroke: #9aa8b0; stroke-width: 1.3; fill: none; }
+    .same { stroke: #2b8a6e; stroke-width: 2.6; fill: none; marker-end: url(#arr-g); }
+    .cross { stroke: #bd4b4b; stroke-width: 2.2; stroke-dasharray: 6 4; fill: none; marker-end: url(#arr-r); }
+    .nvp { stroke: #c47a16; stroke-width: 2.4; fill: none; marker-end: url(#arr-o); }
+    @media (prefers-color-scheme: dark) {
+      .t, .lbl { fill: #eef2f3; } .sub, .sm { fill: #b4c0c5; }
+      .box, .sw { fill: #202526; stroke: #536168; }
+      .nv { fill: #332818; stroke: #d89436; } .nic { fill: #1b2c38; stroke: #4e9bd4; }
+      .wire { stroke: #6b7a82; }
+    }
+  </style>
+  <defs>
+    <marker id="arr-g" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#2b8a6e"/></marker>
+    <marker id="arr-r" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#bd4b4b"/></marker>
+    <marker id="arr-o" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#c47a16"/></marker>
+  </defs>
+  <text x="480" y="30" class="t" text-anchor="middle">轨优化 Clos（两层 Leaf–Spine）空间路径</text>
+  <text x="480" y="52" class="sub" text-anchor="middle">同号网卡接入同一轨 Leaf；同轨只过 1 台 Leaf，跨轨优先同轨 Leaf + 机内 NVLink 代转</text>
+  <!-- Spine Layer -->
+  <rect x="270" y="76" width="160" height="44" rx="10" class="sw"/><text x="350" y="103" class="lbl" text-anchor="middle">Spine 0</text>
+  <rect x="530" y="76" width="160" height="44" rx="10" class="sw"/><text x="610" y="103" class="lbl" text-anchor="middle">Spine 1</text>
+  <!-- Leaf Layer -->
+  <rect x="130" y="176" width="190" height="48" rx="10" class="sw"/>
+  <text x="225" y="198" class="lbl" text-anchor="middle">Rail-0 Leaf</text><text x="225" y="215" class="sm" text-anchor="middle">汇聚各节点 NIC0</text>
+  <rect x="400" y="176" width="190" height="48" rx="10" class="sw"/>
+  <text x="495" y="198" class="lbl" text-anchor="middle">Rail-1 Leaf</text><text x="495" y="215" class="sm" text-anchor="middle">汇聚各节点 NIC1</text>
+  <rect x="670" y="176" width="160" height="48" rx="10" class="sw"/>
+  <text x="750" y="198" class="lbl" text-anchor="middle">Rail-2..7 Leaf</text><text x="750" y="215" class="sm" text-anchor="middle">其余 6 条轨</text>
+  <path class="wire" d="M225,176 L330,120 M245,176 L580,120 M495,176 L360,120 M515,176 L610,120 M750,176 L400,120 M760,176 L630,120"/>
+  <!-- Node A -->
+  <rect x="60" y="294" width="380" height="156" rx="14" class="box"/>
+  <text x="80" y="318" class="lbl">Node A（8 卡节点）</text>
+  <rect x="85" y="330" width="90" height="32" rx="6" class="nic"/><text x="130" y="351" class="sm" text-anchor="middle">NIC0 / GPU0</text>
+  <rect x="195" y="330" width="90" height="32" rx="6" class="nic"/><text x="240" y="351" class="sm" text-anchor="middle">NIC1 / GPU1</text>
+  <rect x="305" y="330" width="110" height="32" rx="6" class="nic"/><text x="360" y="351" class="sm" text-anchor="middle">NIC2..7 / GPU2..7</text>
+  <rect x="85" y="388" width="330" height="40" rx="8" class="nv"/><text x="250" y="413" class="lbl" text-anchor="middle">机内 NVSwitch / NVLink（GPU0 ↔ GPU7 满带宽）</text>
+  <path class="wire" d="M130,362 L130,388 M240,362 L240,388 M360,362 L360,388"/>
+  <!-- Node B -->
+  <rect x="520" y="294" width="380" height="156" rx="14" class="box"/>
+  <text x="540" y="318" class="lbl">Node B（8 卡节点）</text>
+  <rect x="545" y="330" width="90" height="32" rx="6" class="nic"/><text x="590" y="351" class="sm" text-anchor="middle">NIC0 / GPU0</text>
+  <rect x="655" y="330" width="90" height="32" rx="6" class="nic"/><text x="700" y="351" class="sm" text-anchor="middle">NIC1 / GPU1</text>
+  <rect x="765" y="330" width="110" height="32" rx="6" class="nic"/><text x="820" y="351" class="sm" text-anchor="middle">NIC2..7 / GPU2..7</text>
+  <rect x="545" y="388" width="330" height="40" rx="8" class="nv"/><text x="710" y="413" class="lbl" text-anchor="middle">机内 NVSwitch / NVLink（GPU0 ↔ GPU7 满带宽）</text>
+  <path class="wire" d="M590,362 L590,388 M700,362 L700,388 M820,362 L820,388"/>
+  <!-- Wires & Highlighted Paths -->
+  <path class="wire" d="M240,330 L470,224 M360,330 L730,224 M700,330 L520,224 M820,330 L770,224"/>
+  <path class="same" d="M130,330 L215,224 M235,224 L586,328"/>
+  <path class="nvp" d="M590,362 L590,388 M696,388 L696,364"/>
+  <path class="cross" d="M210,176 L345,122 M365,122 L492,174"/>
+  <!-- Legend -->
+  <line x1="70" y1="484" x2="105" y2="484" class="same"/><text x="115" y="489" class="sm">同轨：NIC0 → Rail-0 Leaf → NIC0（1 台交换机，2 段链路）</text>
+  <line x1="440" y1="484" x2="475" y2="484" class="nvp"/><text x="485" y="489" class="sm">跨轨代转：同轨 Leaf + 机内 NVLink</text>
+  <line x1="700" y1="484" x2="735" y2="484" class="cross"/><text x="745" y="489" class="sm">绕网跨轨：3 台交换机（4 段链路）</text>
+</svg>

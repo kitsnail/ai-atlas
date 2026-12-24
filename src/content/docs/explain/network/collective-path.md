@@ -18,9 +18,9 @@ sidebar:
 NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,GRAPH,NET ./all_reduce_perf -b 8 -e 8G -f 2 -g 8
 ```
 
-会打出每个通道的 rank 顺序，形如 `Channel 00/08 : 0 1 2 3 4 5 6 7`，以及每一跳的承载方式：`via P2P/direct pointer` 表示机内直连，`via NET/IB/...` 表示走了网卡。判读三件事：通道顺序是否和物理的轨位排布一致；本该机内的那几跳有没有掉到 NET 上；通道数是不是明显偏少。这条命令会打满链路，只在实验机上敲。
+会打出每个通道的 rank 顺序，形如 `Channel 00/08 : 0 1 2 3 4 5 6 7`，以及每一跳的承载方式：`via P2P/IPC` 或 `via P2P/Direct` 表示机内直连，`via NET/IB/...` 表示走了网卡。判读三件事：通道顺序是否和物理的轨位排布一致；本该机内的那几跳有没有掉到 NET 上；通道数是不是明显偏少。这条命令会打满链路，只在实验机上敲。
 
-**代价与征兆。** 自动选择省掉调参，代价是拓扑一错全错；写死 `NCCL_ALGO` 换来可重复，代价是调优责任挪到自己身上，换一批节点或换一代网卡就失效。征兆都很安静：日志里走网络而不是点对点（Peer-to-Peer，P2P）直连、通道数偏少、同一规模作业换节点慢一截、实测总线带宽（bus bandwidth，busbw）比线速低一截。带宽要用 busbw 而不是算法带宽（algorithm bandwidth，algbw）：`busbw = algbw × 2(N−1)/N`，8 卡时乘 1.75；拿 algbw 当线速对照，会误判链路没问题。
+**代价与征兆。** 自动选择省掉调参，代价是拓扑一错全错；写死 `NCCL_ALGO` 换来可重复，代价是调优责任挪到自己身上，换一批节点或换一代网卡就失效。征兆都很安静：日志里走网络而不是点对点（Peer-to-Peer，P2P）直连、通道数偏少、同一规模作业换节点慢一截、实测总线带宽（bus bandwidth，busbw）比线速低一截。带宽要用 busbw 而不是算法带宽（algorithm bandwidth，algbw）：对 AllReduce 而言 `busbw = algbw × 2(N−1)/N`（8 卡时乘 1.75；AllGather / ReduceScatter 系数为 `(N−1)/N`）；拿 algbw 当线速对照，会误判链路没问题。
 
 **容易走错的地方。** 把 NCCL 当黑盒，从不看 INFO 日志和拓扑导出。用 algbw 对比网卡线速。为「稳定」写死算法和协议，之后换拓扑不回头验。把通道数当成越多越好：通道多到每块小得只剩启动开销，吞吐反而降。
 
