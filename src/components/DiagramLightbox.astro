@@ -1,0 +1,31 @@
+<dialog id="atlas-lightbox" class="atlas-lightbox" aria-label="图表放大查看">
+  <button type="button" class="atlas-lightbox__close" aria-label="关闭">×</button>
+  <div class="atlas-lightbox__body"></div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('atlas-lightbox') as HTMLDialogElement | null;
+  const body = dialog?.querySelector<HTMLElement>('.atlas-lightbox__body');
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element | null;
+    const btn = target?.closest('.atlas-diagram-btn');
+    const svg = btn?.querySelector('svg');
+    if (!dialog || !body || !svg) return;
+
+    // 克隆体的 id 改成 lb- 前缀，避免与正文里的同名 id 冲突；data-diagram-id 保留，样式照常生效。
+    const prefix = svg.getAttribute('data-diagram-id') ?? '';
+    const html = svg.outerHTML.replace(new RegExp(`([\\s#"])${prefix}-`, 'g'), '$1lb-');
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    body.replaceChildren(tpl.content);
+    dialog.showModal();
+  });
+
+  dialog?.querySelector('.atlas-lightbox__close')?.addEventListener('click', () => dialog.close());
+  // 点击遮罩（dialog 自身，即非内容区域）关闭
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog?.addEventListener('close', () => body?.replaceChildren());
+</script>

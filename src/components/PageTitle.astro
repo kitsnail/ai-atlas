@@ -1,6 +1,7 @@
 ---
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import StaleNotice from './StaleNotice.astro';
+import DiagramLightbox from './DiagramLightbox.astro';
 
 const { entry } = Astro.locals.starlightRoute;
 const data = entry.data;
@@ -55,6 +56,7 @@ if (!isHidden) {
   </div>
 )}
 {data.verifiedAt && data.verified !== false && <StaleNotice verifiedAt={data.verifiedAt} />}
+<DiagramLightbox />
 <style>
   .atlas-meta {
     display: flex;

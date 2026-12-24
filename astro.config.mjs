@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import atlasInlineDiagrams from './src/plugins/rehype-inline-diagrams.mjs';
 
 export default defineConfig({
   site: 'https://ai-atlas.kitsnail87.workers.dev',
@@ -41,5 +42,6 @@ export default defineConfig({
         },
       ],
     }),
+    atlasInlineDiagrams(),
   ],
 });
