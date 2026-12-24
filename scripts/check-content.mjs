@@ -11,7 +11,9 @@ const OPERATE_FIELDS = ['appliesTo', 'verified', 'verifiedAt', 'risk', 'minutes'
 const DECIDE_FIELDS = ['status', 'verdict', 'decidedAt'];
 const OPERATE_H2 = ['前置条件', '步骤', '验证', '回滚', '常见问题'];
 const DECIDE_H2 = ['需求', '候选', '评估维度', '结论', '何时应当重新评估'];
+const EXPLAIN_PARA_WARN_CJK = 140;
 const errors = [];
+const warnings = [];
 const TODAY = new Date().toISOString().slice(0, 10);
 const BANNED_PHRASES = ['chip-to-cluster', '这份素材', '所取素材', '本页不推断', '本页不下判断', '未取得真实样例'];
 const BANNED_LATEX = /\$[^$\n]*\\(?:text|frac|times|approx|le|ge)\b/;
@@ -159,6 +161,17 @@ for (const file of files) {
     if (cjk > 1200) {
       errors.push(`${rel}: explain 正文汉字数 (${cjk}) 超过 1200 上限`);
     }
+    const paras = body
+      .split(/\r?\n\s*\r?\n/)
+      .map((p) => p.trim())
+      .filter((p) => p && !/^(?:<figure|\||[-*+]\s|\d+\.\s|#{1,6}\s|:::|>)/.test(p));
+    const maxParaCjk = paras.reduce(
+      (max, p) => Math.max(max, (p.match(/[\u4e00-\u9fff]/g) || []).length),
+      0,
+    );
+    if (maxParaCjk > EXPLAIN_PARA_WARN_CJK) {
+      warnings.push(`${rel}: 存在超长纯文本自然段 (${maxParaCjk} 字 > ${EXPLAIN_PARA_WARN_CJK}，建议按 Slide-Doc 拆段或表格化)`);
+    }
   }
   if (kind === 'operate') checkH2(rel, 'operate', h2s, OPERATE_H2);
   if (kind === 'decide') checkH2(rel, 'decide', h2s, DECIDE_H2);
@@ -168,5 +181,10 @@ if (errors.length) {
   console.error('内容校验失败：');
   for (const e of errors) console.error(' -', e);
   process.exit(1);
+}
+if (warnings.length) {
+  console.warn(`内容可读性提示（${warnings.length} 个文件含 >${EXPLAIN_PARA_WARN_CJK} 字文字墙，非阻断）：`);
+  for (const w of warnings.slice(0, 10)) console.warn(' !', w);
+  if (warnings.length > 10) console.warn(` ... 另有 ${warnings.length - 10} 个旧文档未展开`);
 }
 console.log(`内容校验通过：${files.length} 个文件`);
