@@ -6,31 +6,73 @@ sidebar:
   order: 2
 ---
 
-**你在半山腰。** 上一站说装不下，这一站把它算成一个数：给定模型和上下文，显存最多能同时服务几个人。
+:::note[核心结论]
+给定模型和上下文长度，单卡最大并发是一道除法：**可用 KV 缓存池 ÷ 单请求 KV 占用**。权重只占一次，键值缓存（KV cache）按请求数和长度线性叠加，高并发下真正吃满显存的是 KV。
+:::
 
 <figure class="atlas-figure">
   <img src="/diagrams/inference/memory-budget.svg" alt="单卡 80 GB 显存空间切分条，展示 7B FP16 下固定权重、激活预留、分页碎片与约 60 GB 的 KV 缓存可用池" />
   <figcaption>图 1　单卡 80 GB 显存切分：扣除权重、激活与碎片后，剩余的 KV 缓存可用池决定并发上限。</figcaption>
 </figure>
 
-**三件必须记住的事。** 一是每 token 的 KV 缓存是一道乘法：2 × 层数 × KV 头数 × 每个头的维度 × 每参数字节数，2 是 K 和 V 两份；以无分组多头注意力（MHA，如 Llama-2-7B 架构参数：32 层、hidden 4096、32 个 KV 头、head_dim 128、FP16 每数 2 字节）外推到 8K 序列为例，代进去是 2 × 32 × 32 × 128 × 2 = 524 288 字节，每 token 512 KB，乘 8192 即每请求约 4 GB——这是无分组 MHA 的上界。二是可用显存要一项项扣：总显存减权重、减激活与框架开销、减碎片；7B 的 FP16 权重是 14 GB，80 GB 卡上再留 5 GB 给激活和开销，扣掉碎片按 60 GB 估算。三是并发是一道除法：60 GB 除以 4 GB 约 15 个并发；分母用平均上下文估容量，用最大上下文估安全边界。现代主流模型普遍采用分组查询注意力（Grouped-Query Attention，GQA，如 4 或 8 个 KV 头），同长度下 KV 按头数比缩小 4～8 倍（仅约 0.5～1 GB），同样 60 GB 并发直接翻 4～8 倍；多头潜在注意力（Multi-head Latent Attention，MLA）把 KV 压到低维潜在空间，压缩更狠，代价是实现复杂。
+## 显存并发上限是一道除法
 
-上线前用空卡把公式代回机器上的数：
+把显存拆成两笔账：固定的权重与开销，以及按并发消耗的 KV 缓存池。三步就能心算出上限：
+
+```text
+1. 单 token KV = 2(K/V) × 层数 × KV 头数 × head_dim × 精度字节数
+2. 可用 KV 池  = 总显存 − 权重 − 激活与框架开销 − 碎片
+3. 并发上限    = 可用 KV 池 ÷ (单 token KV × 上下文长度)
+```
+
+以无分组多头注意力（Multi-Head Attention，MHA，如 Llama-2-7B：32 层、32 KV 头、head_dim 128、FP16 每参数 2 字节）外推到 8K 上下文为例：
+
+- **单请求 KV**：`2 × 32 × 32 × 128 × 2 = 512 KB/token`，乘 `8192` 约 **4 GB / 请求**（MHA 上界）。
+- **可用 KV 池**：80 GB 卡扣掉 7B FP16 权重（14 GB）、激活与开销（~5 GB）及碎片，余约 **60 GB**。
+- **并发上限**：`60 GB ÷ 4 GB ≈ 15` 并发。日常容量代入**平均上下文**，防 OOM 安全边界代入**最大上下文**。
+
+现代主流模型普遍用**分组查询注意力（Grouped-Query Attention，GQA）**（仅 4 或 8 个 KV 头），同长度下 KV 缩小 4～8 倍（约 0.5～1 GB），60 GB 池的并发直接翻到 **60～120**。**多头潜在注意力（Multi-head Latent Attention，MLA）**把 KV 压到低维潜在空间，压缩更狠，代价是实现复杂。
+
+## 上线前看空卡，运行中看引擎指标
+
+上线前先确认空卡实际显存，再代回公式测算：
 
 ```bash
 nvidia-smi --query-gpu=memory.total,memory.used,memory.free --format=csv
 ```
 
-注意时机：该算式只用于**空卡上线前**做容量测算。vLLM、SGLang 启动后会按 `gpu_memory_utilization`（默认 `0.9`）一次性预分配整块 KV 缓存池，因此服务运行中 `nvidia-smi` 的 `memory.free` 只剩约 10% 预留余量，不能拿运行时的 `free` 当可用 KV 池；运行中看余量应查引擎指标 `vllm:kv_cache_usage_perc`。
+确认 `memory.used` 接近 `0 MiB` 时，把 `memory.total` 当公式起点；若已有常驻进程占卡，起点改用 `memory.free`。
 
-**代价与征兆。** 量化把权重从 FP16 的 16 bit 压到 4 bit，权重显存就成了原来的四分之一，代价是精度和 kernel 支持，征兆是特定任务质量下降、长上下文先退化。PagedAttention 用分页管理 KV，碎片从六到八成降到几个百分点，代价是页表查找和间接寻址，征兆是 block 利用率低时收益变小。前缀缓存让相同前缀的 KV 只存一份，代价是命中率低时白占显存，征兆是显存被占了、命中率却上不去。KV 缓存卸载（offload）把冷 KV 放到 CPU 或远端，代价是 PCIe/NVLink 带宽，征兆是每个输出 token 的耗时（Time Per Output Token，TPOT）上升、链路流量高。
+服务跑起来后，**不能再拿 `nvidia-smi` 的 `memory.free` 当剩余 KV 容量**——vLLM、SGLang 启动时会按 `gpu_memory_utilization`（默认 `0.9`）一次性预分配整块 KV 池，`memory.free` 只剩约 10% 预留。运行中看真实余量，查引擎指标（端口以实际部署为准）：
 
-**容易走错的地方。** 用参数量乘 2 字节估显存，忘了 KV——7B 权重 14 GB，8K 上下文时每个请求的 KV 就有 4 GB，并发一多 KV 才是大头。认为上下文越长越好——KV 随上下文线性涨，并发就线性跌。把多实例 GPU（Multi-Instance GPU，MIG）当免费扩容——显存和带宽按比例切，单片的并发上限也跟着缩。
+```bash
+curl -s localhost:8000/metrics | grep -E '^vllm:(kv|gpu)_cache_usage_perc'
+```
 
-**一句话检验：7B、FP16、8K 上下文、单卡 80 GB，并发上限大概多少，你怎么算的？** 一句话复述：并发等于可用显存除以每 token KV 乘上下文，KV 是这道除法里最容易被忘掉的一项。下一站假设显存够用，看为什么 batch 越大每个 token 越便宜。
+输出形如 `vllm:kv_cache_usage_perc 0.85`（vLLM 旧版为 `gpu_cache_usage_perc`）；数值持续逼近 `1.0` 说明 KV 池快满，再加并发就会排队或触发抢占。
+
+## 省显存的四种手段与代价
+
+显存不够时，优化手段分别砍在“权重”或“KV”两项上，各有代价和失效信号：
+
+| 手段 | 省什么 | 代价 | 线上失效信号 |
+| --- | --- | --- | --- |
+| **量化** | 权重量化（FP16 → 4-bit）压到 1/4；KV 量化（如 FP8）把 KV 减半 | 精度损失、依赖专用 kernel | 特定任务质量掉点、长上下文先退化 |
+| **PagedAttention** | KV 碎片从 60%～80% 降至个位数 | 页表查找与间接寻址开销 | block 利用率低时收益变小 |
+| **前缀缓存** | 相同前缀 KV 只存一份 | 命中率低时白占显存 | 显存被占，命中率上不去 |
+| **KV 卸载（offload）** | 冷 KV 移至 CPU 或远端 | 吃 PCIe / NVLink 带宽 | 每输出 token 耗时（Time Per Output Token，TPOT）上升、链路流量高 |
+
+:::caution[三个最容易踩的显存误判]
+- **只用「参数量 × 2 字节」估显存** → 忘了 KV。7B 权重 14 GB，8K 下单个 MHA 请求 KV 就 4 GB，高并发时 KV 才是大头。
+- **把上下文窗口设得越大越好** → KV 随长度线性涨，并发上限线性跌。
+- **把多实例 GPU（Multi-Instance GPU，MIG）当免费扩容** → 显存与带宽按片切分，单片并发上限同比例缩水。
+:::
+
+**自检：7B、FP16、8K 上下文、单卡 80 GB，并发上限大概多少，你怎么算的？**  
+下一站：[第 3 站 带宽与批处理](/explain/inference/bandwidth-and-batching/)——假设显存装得下，看为什么 batch 越大每 token 越便宜。
 
 **延伸阅读。**
 
-- [vLLM：Efficient Memory Management for LLM Serving with PagedAttention](https://blog.vllm.ai/2023/06/20/vllm.html) —— 量化分析 KV 缓存为什么会浪费六到八成，以及分页怎么把它收回来；这一站最硬的一份证据。
-- [Llama 2 论文](https://arxiv.org/abs/2307.09288) —— 32 层、32 个 KV 头、head_dim 128 的出处；套公式时需要这些常数。
-- [Databricks：LLM Inference Performance Engineering](https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices) —— 把 TTFT、TPOT 和容量估算写成可操作的步骤；要给部署单下并发结论时读。
+- [vLLM：Efficient Memory Management for LLM Serving with PagedAttention](https://blog.vllm.ai/2023/06/20/vllm.html) —— 量化分析 KV 缓存为什么会浪费六到八成，以及分页怎么把它收回来。
+- [Llama 2 论文](https://arxiv.org/abs/2307.09288) —— 32 层、32 个 KV 头、head_dim 128 的出处；套公式时核对这些常数。
+- [Databricks：LLM Inference Performance Engineering](https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices) —— 把 TTFT、TPOT 和容量估算写成可操作步骤；给部署单下并发结论时读。
