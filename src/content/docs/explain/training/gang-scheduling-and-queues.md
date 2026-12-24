@@ -6,26 +6,61 @@ sidebar:
   order: 7
 ---
 
-一组分布式训练 Pod 必须同时拿到卡，否则先启动的那一半会占着 GPU 空等同伴。成组调度（gang scheduling）就是为此而生，生产中它通常由**上游队列配额准入**与**下游调度绑定层**前后衔接完成。调度器的整体位置见[平台与调度](/explain/training/platform-and-scheduling/)，本页只拆这两道门怎么防死锁。
-
-**问题出在逐个放行。** Kubernetes 默认调度器按 Pod 逐个评估绑定。多个多机作业并发提交时，先被绑定的 Pod 占住节点空等同伴，两个作业各自握着对方缺的几张卡，谁也凑不齐、谁也不肯松手，资源浪费就变成半组死锁。上游原生的 workload / gang KEP 仍在演进中，生产主流靠队列准入控制器与成组调度器配合，把「整组一起」的判断提前卡住。
-
-**上游：队列配额准入（Kueue）。** Kueue 把第一道门放在 Pod 创建之前。它的准入单元是 `Workload`，其中的 `podSets` 描述各组同质 Pod 及其数量。提交后作业先保持挂起（`suspend: true`），`ClusterQueue` 核对配额与排队顺序，只有整组配额一次性预留成功，才解除挂起（`suspend: false`）放行创建 Pod。默认按全部 `podSets` 的满额 `count` 预留，同时也支持在 `PodSet` 上配置 `minCount`，作为 Partial Admission 的弹性下限。卡在这一层时，Pod 根本还没创建，排查要看 `Workload` 的 `Admitted` 条件与事件，而不是去翻 Pod。
-
-**下游：调度绑定层（Volcano / Coscheduling）。** 拿到队列配额只是过了账面关，落到物理节点时仍可能因碎片或拓扑约束凑不齐整组。这一层由 **Volcano** 或 **Coscheduling** 插件通过 `PodGroup` 对象的 `minMember` 字段把关：调度器以整个 `PodGroup` 为单位评估节点，能一次凑齐 `minMember` 个成员才原子绑定，否则全部留在 `Pending`，切掉「先绑一半占着卡」的中间态。卡在这一层时，Pod 已存在但停在 `Pending`，排查入口是 `PodGroup` 状态与调度器事件。
+:::note[核心结论]
+多机训练必须整组同时拿卡，否则先启动的 Pod 会占着 GPU 空等同伴形成死锁。生产靠**上游 Kueue 队列配额准入**与**下游 PodGroup 原子绑定**两道门截断半组死锁。
+:::
 
 <figure class="atlas-figure">
   <img src="/diagrams/training/gang-scheduling-and-queues.svg" alt="作业提交后先经上游 Kueue 队列配额准入，再经下游 Volcano / PodGroup 调度绑定层，最后整组同时运行" />
   <figcaption>图 1　先上游队列准入、再下游节点成组绑定；卡在哪一道门，就去查哪一层对象。</figcaption>
 </figure>
 
-**两条只读命令先分清卡在哪一层。** 在启用 Kueue 的集群里，先看 `Workload` 是否已经 `ADMITTED=True`；若为 `False`，用 `describe` 看 `Conditions` 与 `Events`（常见如 `insufficient quota`）。若已准入但 Pod 仍 `Pending`，再往下查 `PodGroup` 与节点调度事件。
+## 默认逐个绑定会半组死锁，生产靠上下游两道门先后把关
+
+Kubernetes 默认调度器按 Pod 逐个绑定，多机并发提交时会互相占卡死锁；上游原生 workload / gang KEP 仍在演进，生产靠两道门把关：
+
+| 层级 | 机制与核心字段 | 拦住什么 | 卡住时现象与排查入口 |
+| --- | --- | --- | --- |
+| **上游：队列配额准入** | Kueue `Workload`（`podSets`、`ClusterQueue`、`suspend: true` → `false`） | 配额不足时拦在 Pod 创建之前 | Pod 尚未创建；查 `Workload` 的 `Admitted` 条件与事件 |
+| **下游：调度绑定层** | Volcano / Coscheduling `PodGroup`（`minMember` 原子绑定） | 碎片或拓扑不足时截断半组占卡 | Pod 已建但全停 `Pending`；查 `PodGroup` 状态与调度器事件 |
+
+## 上游管账面配额与弹性下限，下游管物理节点原子落位
+
+提交后 Kueue 先挂起作业（`suspend: true`），`ClusterQueue` 核对配额与排队顺序，整组预留成功再解除挂起（`suspend: false`）放行建 Pod。
+
+默认按 `podSets` 满额 `count` 预留，也支持在 `PodSet` 配 `minCount` 作为 Partial Admission 弹性下限。
+
+过了账面关不代表节点能凑齐整组。物理机常因碎片或拓扑约束凑不满，Volcano / Coscheduling 按 `PodGroup` 的 `minMember` 原子绑定，否则全留 `Pending`。
+
+## 现场两条只读命令先分清卡在队列准入还是节点绑定
 
 ```bash
 kubectl get workloads.kueue.x-k8s.io -A
 kubectl describe workloads.kueue.x-k8s.io <作业名> -n <命名空间>
 ```
 
-**一句话复述。** 先由 Kueue 在上游按队列配额整组准入（支持 `podSets` 满额与 `minCount` 弹性下限），再由 Volcano / Coscheduling `PodGroup`（`minMember`）在下游原子绑定节点，半组死锁在这两道门之间被彻底截断。
+先看 `ADMITTED`：`False` 就 `describe` 查 `Conditions` 与 `Events`（如 `insufficient quota`）；已 `True` 但 Pod 仍 `Pending`，再查 `PodGroup`。
 
-延伸阅读：[Kueue Concepts — Workload & Partial Admission](https://kueue.sigs.k8s.io/docs/concepts/workload/)、[Volcano Gang Scheduling & PodGroup](https://volcano.sh/en/docs/podgroup/)。
+:::caution[三个容易踩的成组调度误判]
+- **装了 Kueue 就不会半组死锁** → Kueue 只卡队列账面配额，缺下游 `PodGroup` 仍会因节点碎片先绑一半占卡。
+- **作业一直不建 Pod 是调度器坏了** → 多半是 Kueue 保持 `suspend: true` 排队等配额，先查 `Workload` 而非 Pod。
+- **成组调度只能死等满额** → Kueue 支持在 `PodSet` 配 `minCount` 启用 Partial Admission，允许弹性作业按最低规模先跑。
+:::
+
+**一句话复述。** 上游 Kueue 按配额准入（支持 `podSets` 与 `minCount`），下游 `PodGroup`（`minMember`）原子绑定，截断半组死锁。
+
+**自检：作业已提交但连 Pod 都没创建，排查应先查哪一层、看哪个字段？**
+
+<details>
+<summary>核对思路</summary>
+
+先查上游 Kueue `Workload`，而非 Pod 或 `PodGroup`。看 `ADMITTED` 是否为 `False`，再 `describe` 查 `Conditions` 与 `Events`，确认 `ClusterQueue` 尚未解除 `suspend: true`。
+
+</details>
+
+配额借用与抢占顺序见 [配额与抢占](/explain/training/quota-and-preemption/)，调度器在训练平台中的整体位置回到 [第 6 站 平台与调度](/explain/training/platform-and-scheduling/)。
+
+**延伸阅读。**
+
+- [Kueue Concepts — Workload & Partial Admission](https://kueue.sigs.k8s.io/docs/concepts/workload/) —— 上游队列配额准入与弹性下限机制。
+- [Volcano Gang Scheduling & PodGroup](https://volcano.sh/en/docs/podgroup/) —— 下游 `PodGroup` 与 `minMember` 原子绑定。
