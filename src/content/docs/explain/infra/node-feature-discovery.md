@@ -6,31 +6,73 @@ sidebar:
   order: 2
 ---
 
-训练任务要落在具备某类硬件的节点上，它在 Pod 的 `nodeSelector` 里写下一个标签。调度器只认节点上已经存在的标签，不会替它去检查硬件。所以标签得先有人把节点上有什么报告出来，再写到节点对象上。节点特性发现（Node Feature Discovery，NFD）就负责这件事，它把检测与改标签拆给两个组件。**标签不是手打的，是两个组件分工写上去的。**
-
-检测一侧是 nfd-worker。它优先以 DaemonSet 运行，每个节点一个实例。检测按领域分成特征源，比如 CPU、外设互连（Peripheral Component Interconnect，PCI）、内核，每个源只管自己领域的特征。worker 的产出不是节点标签，而是为本节点创建或更新一个 NodeFeature 对象，把检测结果交给 API server。这时节点对象本身还没有变化，“硬件有没有这个特征”的答案只在 NodeFeature 里。
-
-改标签一侧是 nfd-master。它连接 API server，监听 NodeFeature 对象，再把其中列出的标签写到 Node 对象上。它以 Deployment 运行，默认优先放在 master 节点上，找不到时放到工作节点。标签名取决于来源：内置特征源的标签带源名，形如 `feature.node.kubernetes.io/cpu-cpuid.AESNI`（示例）；local 与 custom 的标签按特征文件里写的名字使用。标签的命名空间由 NFD 控制，并非任意键都能写进节点：默认只写以 `feature.node.kubernetes.io/` 为前缀的键；超出这个前缀的键是否放行，取决于 master 侧的配置。
+:::note[核心结论]
+节点标签不是手打的，而是节点特性发现（NFD）拆成两段写上去的：nfd-worker 逐节点检测硬件并写 `NodeFeature`，nfd-master 审核后贴成 `Node` 标签，调度器只读最终标签。
+:::
 
 <figure class="atlas-figure">
   <img src="/diagrams/infra/node-feature-discovery.svg" alt="nfd-worker 写 NodeFeature，nfd-master 审核写入 Node 标签，kube-scheduler 读标签选节点" />
   <figcaption>图 1　worker 逐节点上报，master 集中写标签，scheduler 只读节点标签选节点。</figcaption>
 </figure>
 
+## NFD 把检测硬件与写节点标签拆成两段接力
+
+调度器只认 `Node` 对象上已有的标签，不会去探测硬件。NFD（Node Feature Discovery）通过三步接力把物理硬件特征变成调度条件：
+
+```text
+1. 采集：nfd-worker（DaemonSet）按 CPU / PCI / 内核等特征源探测本机，写入 NodeFeature 对象
+2. 贴标：nfd-master（Deployment）监听 NodeFeature，审核命名空间前缀后写入 Node 标签
+3. 调度：kube-scheduler 只读 Node 标签，与 Pod 的 nodeSelector 匹配选节点
+```
+
+内置特征源生成的标签自带源名，形如 `feature.node.kubernetes.io/cpu-cpuid.AESNI`（示例）；`local` 与 `custom` 来源按特征文件定义命名。
+
+## 拆成 worker 与 master 的核心目的是 RBAC 最小权限隔离
+
+`nfd-worker` 跑在每个工作节点上，只拥有读写本节点 `NodeFeature` 自定义资源的权限，无权直接修改集群 `Node` 对象。
+
+`nfd-master` 以集中式 Deployment 运行，默认优先部署在控制面节点（找不到时落到工作节点），统一审核并写入 `Node` 标签。
+
+这样即便某个工作节点被攻破，攻击者也无法借 worker 权限篡改集群节点标签。master 默认只放行 `feature.node.kubernetes.io/` 前缀的键，超范围的键需由 master 侧配置显式放行。
+
+| 机制 | 作用 | 代价 | 线上失效信号 |
+| --- | --- | --- | --- |
+| **nfd-worker（DaemonSet）** | 按 CPU/PCI/内核等特征源上报 `NodeFeature` | 每节点常驻进程，按周期轮询 | 集群查不到该节点的 `NodeFeature` 对象 |
+| **nfd-master（Deployment）** | 审核 `NodeFeature` 并向 `Node` 写入合法标签 | 存在集中控制面依赖与前缀白名单约束 | `NodeFeature` 已更新，但 `Node` 无对应标签 |
+| **sleepInterval 周期重检** | 按 `core.sleepInterval`（DaemonSet 默认 60s）刷新特征 | 硬件变更后存在最多一个间隔的同步延迟 | 硬件刚变化一分钟内标签未同步 |
+| **kube-scheduler 匹配** | 比对 Pod `nodeSelector` 与节点已有标签 | 不校验硬件实况，键名精确匹配 | Pod 停在 Pending，事件仅报不满足节点选择器 |
+
+## 排查标签缺失先查 NodeFeature，再查 Node 标签
+
+用两条只读命令自下而上定位断点：
+
 ```bash
 kubectl get nodefeatures -A
 kubectl get node <节点名> --show-labels
 ```
 
-第一条看 NodeFeature 对象是否存在，它属于 NFD 的 API 组，对象名按部署而定。第二条在输出的标签里找以 `feature.node.kubernetes.io/` 开头的键；两条都只读，找到了说明检测与改标签两段都走通了，找不到就回到上一段的断点。
+第一条核对 `NodeFeature` 对象是否存在（属于 NFD 的 API 组，对象名按部署而定）。第二条在节点标签中检索以 `feature.node.kubernetes.io/` 开头的键。
 
-**拆成两个组件的核心安全设计是 RBAC 最小权限隔离。** worker 以 DaemonSet 跑在每个工作节点上，只需写本节点的 `NodeFeature` 自定义资源，无权直接篡改集群的 `Node` 对象；master 以集中式 Deployment 运行，统一审核 `NodeFeature` 并把合法标签写入 `Node`。这样即使某个工作节点被攻破，攻击者也无法借 worker 权限随意改写集群节点标签。
+两处都有说明检测与贴标链路均已打通；若第一条为空则查 worker DaemonSet，若第一条有而第二条缺则查 master 状态与标签前缀白名单。
 
-标签也不是写一次就不管。worker 按 `core.sleepInterval` 重新检测，以 DaemonSet 运行时默认间隔是 60 秒。特征变化后，标签最多延迟一个间隔才出现或消失，这是官方示例给出的上限。所以硬件刚变化的那一分钟里，NodeFeature 可能已经更新，节点标签还没变，这是延迟，不是故障。
+:::caution[三个最容易踩的 NFD 排障误判]
+- **Pod 报节点不满足选择器就断定硬件缺失** → 调度器只比对字符串，最常见原因其实是 `nodeSelector` 里的标签键名拼错。
+- **硬件刚插拔完 30 秒标签没变就以为 NFD 挂了** → DaemonSet 默认 `core.sleepInterval` 为 60 秒，一分钟内不同步属于正常延迟。
+- **自定义特征写了非默认前缀却怪 worker 没采集** → worker 会上报进 `NodeFeature`，但超出 `feature.node.kubernetes.io/` 的键会被 master 默认拦截。
+:::
 
-**标签缺或错，卡的位置取决于它断在哪一段。** 第一段，NodeFeature 没有出现：worker 没有跑起来、DaemonSet 没覆盖到该节点，或检测没有产出，改标签一侧根本没有输入。第二段，NodeFeature 有，节点标签没有：master 没有运行，或标签不在它允许的命名空间里。第三段，标签有，但 Pod 写的键与它不一致：Pod 停在 Pending，事件里只会说节点不满足选择器，不会说硬件缺失。第三种最容易被误读成“硬件没有”，其实只是标签名拼错。
+**一句话复述。** worker 发布 NodeFeature，master 审核并写节点标签，调度器按标签选节点；症状出现在哪一段，断点就在哪一段。
 
-**一句话复述。** worker 发布 NodeFeature，master 审核并写节点标签，调度器按标签选节点，症状出现在哪一段，断点就在哪一段。
+**自检：某节点上 `kubectl get nodefeatures -A` 能看到包含自定义标签的对象，但 `kubectl get node --show-labels` 里没有这个键，最可能卡在哪两个环节？**
+
+<details>
+<summary>核对思路</summary>
+
+worker 侧上报正常，断点在第二段（nfd-master）：先检查 `nfd-master` Deployment 是否正常运行，再确认该自定义标签是否超出默认的 `feature.node.kubernetes.io/` 前缀且未在 master 配置中放行。
+
+</details>
+
+下一站：[容器设备接口（CDI）是什么](/explain/infra/container-device-interface/)——节点选定之后，看容器运行时如何按设备名把硬件挂进容器。
 
 **延伸阅读。**
 

@@ -6,32 +6,72 @@ sidebar:
   order: 2
 ---
 
-**你在哪。** 第 2 站，第 1 站把字节数定了下来，这一站跟着字节走一遍路径：从盘到显存，它们被搬了几次，每一次由谁付钱。
+:::note[核心结论]
+常规路径把字节从盘搬进显存要过三手：页缓存、用户态缓冲、显存。**GPUDirect Storage（GDS）把三跳并成一跳，省的是主机内存带宽与 CPU 周期，PCIe 与网络链路一分不少。**
+:::
 
 <figure class="atlas-figure">
   <img src="/diagrams/storage/read-path.svg" alt="常规三跳读路径与 GPUDirect Storage 直达路径对比" />
   <figcaption>图 1　常规三跳读路径与 GPUDirect Storage 直达路径对比。</figcaption>
 </figure>
 
-**三件必须记住的事。** 一是默认路径要搬三次。第一次由设备用直接内存访问（Direct Memory Access，DMA）写进内核页缓存，这是主机内存；第二次由 CPU 从页缓存拷进 DataLoader 用户态缓冲（反弹缓冲区），调用 `cudaMemcpy` 时分页内存还需经主机锁页内存（pinned memory）中转；第三次经外设组件互连总线（PCIe）拷进显存。三次里两次落在主机侧，一次跨越总线。二是 GPU 直连存储（GPUDirect Storage，GDS）砍掉的是中间那次 CPU 拷贝。它让 NVMe 或 RDMA 网卡经同一 PCIe Switch 通过 DMA 直写 GPU BAR 显存，绕过页缓存与用户态缓冲，三次并成一次。省下的是 CPU 周期与主机内存带宽，PCIe 带宽照付。PCIe 4.0 ×16 扣除 128b/130b 编码约 31.5 GB/s；注意 NVLink 只用于 GPU 之间互连，不走存储读取——8 卡服务器要喂饱每卡，靠的是每组 GPU 配独立 PCIe Switch 就近挂 NVMe 或 RDMA 网卡，避免跨 CPU Root Complex 争抢。三是小 IO 的瓶颈是队列深度，不是带宽。同样 40 MB，4 KB 读一万次把时间花在排队上，1 MB 读四十次才能跑满链路。
+## 常规读路径过三手，GDS 砍掉中间 CPU 拷贝但不加宽链路
 
-挂载点与驱动状态能说明你走的是哪条路：
+默认读路径里，数据先经直接内存访问（DMA）写进内核页缓存，再由 CPU 拷进 DataLoader 用户态反弹缓冲区（`cudaMemcpy` 遇分页内存还需经主机锁页内存 pinned memory 中转），最后经 PCIe 拷入显存。
+
+GPU 直连存储（GPUDirect Storage，GDS）让 NVMe 或 RDMA 网卡经同一 PCIe Switch 用 DMA 直写 GPU BAR 显存，绕过页缓存与用户态缓冲。但 PCIe 带宽照付，NVLink 也只做 GPU 间互连、不走存储读取：
+
+```text
+PCIe 4.0 ×16 净带宽 ≈ 31.5 GB/s（扣除 128b/130b 编码）
+8 卡喂饱拓扑       ：每组 GPU 经独立 PCIe Switch 就近挂 NVMe 或 RDMA，避免跨 CPU Root Complex 争抢
+小 IO 队列瓶颈     ：搬 40 MB，4 KB × 10 000 次全耗在排队；1 MB × 40 次才能跑满链路
+```
+
+## 查挂载点与 nvidia_fs 模块，确认自己有没有静默回退
+
+挂载选项与内核模块直接决定实际走的哪条路径：
 
 ```bash
 grep -E 'nfs|lustre|beegfs|wekafs' /proc/mounts
 lsmod | grep nvidia_fs
 ```
 
-第一条列出挂载的文件系统类型与选项，NFS 常见 `rsize`、`wsize`、`nconnect`；第二条查 GDS 内核模块 `nvidia_fs`（它不会出现在 `/proc/filesystems` 或 `/proc/mounts`），必要时配合 `/usr/local/cuda/gds/tools/gdscheck -p` 复核。判读只看一件事：没有 `nvidia_fs`，GDS 不可用，读静默退回主机内存——慢，但不报错。
+第一条列出文件系统类型与挂载参数（NFS 重点看 `rsize`、`wsize`、`nconnect`）；第二条查 GDS 模块 `nvidia_fs`（不会出现在 `/proc/filesystems` 或 `/proc/mounts`），必要时用 `/usr/local/cuda/gds/tools/gdscheck -p` 复核。
 
-**代价与征兆。** 装了 GDS 却缺配套驱动或文件系统不支持，征兆是没有报错、只是带宽上不去，且 CPU 侧看不到压力。绕开页缓存后重复读不再免费：同一份字节第二次读仍要再搬一遍，这正是第 4 站缓存存在的理由。单流测带宽是最常见的陷阱——一条 NFS 流常远低于链路，征兆是"链路空闲、读却很慢"，要靠 `nconnect` 或多流并发才看得见真实上限。反过来，GDS 也不是免费的加速开关：它为每次读多占一个显存地址与一段固定开销，小读反而更不划算。
+判读只盯一件事：没有 `nvidia_fs` 时 GDS 不可用，读取会静默退回主机内存——变慢，但不报任何错。
 
-**容易走错的地方。** 看到 CPU 空闲就判定没有瓶颈——DMA 拷贝不计入 CPU 利用率，反弹缓冲区那一次是 CPU 干的，但等它的时候进程在睡眠。把"零拷贝"理解成"链路变宽"——它省的是主机内存带宽和 CPU 周期，PCIe 与网络照样按原速计价。以为读一次就会进页缓存——GDS 路径下没有这层缓存，重复读的账要另算。
+## 每条读路径都有代价，按 IO 大小与复用需求取舍
 
-**一句话检验：你的读路径是几手拷贝，从挂载点和驱动状态怎么看出来？** 一句话复述：盘到显存三次搬运——页缓存、用户态缓冲、显存；GDS 砍掉中间那次 CPU 拷贝，省的是主机内存与 CPU，链路一分不少。下一站换方向：这些字节写回去的时候，账怎么记。
+绕开页缓存意味着重复读不再免费，小读场景下 GDS 的固定开销反而拖后腿；单流测试也常被连接数限制误导：
+
+| 手段 | 作用 | 代价 | 线上失效信号 |
+| --- | --- | --- | --- |
+| **常规三跳（页缓存 + 锁页内存）** | 兼容所有文件系统，重复读可复用页缓存 | 占两份主机内存带宽与 CPU 拷贝 | 主机内存带宽吃紧、进程等拷贝睡眠 |
+| **GPUDirect Storage（GDS）** | 三跳并一跳，省主机内存带宽与 CPU | 无页缓存复用；每次读占显存地址与固定开销，小读不划算 | 缺 `nvidia_fs` 或驱动不匹配时静默回退，无报错但带宽低 |
+| **多流并发（`nconnect` / 多 worker）** | 填满队列深度，逼近链路真实上限 | 增加连接状态与内存缓冲占用 | 单流测速时链路空闲、读吞吐远低于硬件上限 |
+| **同 Switch 就近挂 NVMe/RDMA** | 避开跨 CPU Root Complex 争抢 | 依赖机箱与 PCIe 拓扑规划 | 多卡并发读时带宽随卡数增加出现断崖下跌 |
+
+:::caution[三个最容易踩的读路径误判]
+- **看到 CPU 空闲就判定没有瓶颈** → DMA 不计入 CPU 利用率，反弹缓冲区拷贝时进程也在睡眠等待。
+- **把「零拷贝」理解成「链路变宽」** → GDS 省的是主机内存带宽与 CPU 周期，PCIe 与网络照原速计价。
+- **以为读一次就会进页缓存** → GDS 绕过了页缓存，同一份字节重复读仍要再搬一遍，需靠[第 4 站](/explain/storage/caching/)缓存兜底。
+:::
+
+**一句话复述。** 盘到显存三次搬运——页缓存、用户态缓冲、显存；GDS 砍掉中间那次 CPU 拷贝，省的是主机内存与 CPU，链路一分不少。
+
+**自检：装了 GDS 但吞吐上不去且没有任何报错，怎么在十秒内判断是不是静默回退到了主机内存？**
+
+<details>
+<summary>核对思路</summary>
+
+先跑 `lsmod | grep nvidia_fs` 看内核模块是否加载，再用 `/usr/local/cuda/gds/tools/gdscheck -p` 核对文件系统与驱动支持；若模块缺失或文件系统不支持，读请求已静默回退到常规三跳路径。
+
+</details>
+
+下一站：[第 3 站 写路径与写放大](/explain/storage/checkpoint/)——换个方向，看这些字节写回去的时候账怎么记。
 
 **延伸阅读。**
 
 - [NVIDIA GPUDirect Storage 概览（NVIDIA 厂商）](https://docs.nvidia.com/gpudirect-storage/overview-guide/index.html) —— 反弹缓冲区与 cuFile 的位置、收益边界；判断该不该上 GDS 时读 Overview 与 Intended Uses。
 - [Cloud Storage FUSE 性能（Google 厂商）](https://cloud.google.com/storage/docs/cloud-storage-fuse/performance) —— 对象存储挂载后的缓存与并发行为；用对象存储当训练数据源时读这一页。
-- [MLPerf Storage 基准](https://mlcommons.org/benchmarks/storage/) —— 公开的存储吞吐基准；要校准"我的带宽够不够"时读负载定义与结果表。
+- [MLPerf Storage 基准](https://mlcommons.org/benchmarks/storage/) —— 公开的存储吞吐基准；要校准「我的带宽够不够」时读负载定义与结果表。

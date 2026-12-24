@@ -5,7 +5,9 @@ sidebar:
   order: 0
 ---
 
-这个领域顺着一条主线展开：一块物理网卡或加速设备，如何跨过内核、运行时与 Kubernetes 控制面的层层边界，安全、可控地落进 Pod 里。建议从 Pod 网卡与多网卡基础读起，再进入硬件切分与设备分配，最后看 Operator 控制面、节点影响面与隔离治理。
+这个领域只讲一条主线：一块物理网卡或加速设备，如何跨过内核、运行时与控制面边界，安全、可控地落进 Pod。
+
+建议先读多网卡基础，再看硬件切分与设备分配，最后读 Operator 控制面与隔离治理。
 
 <figure class="atlas-figure"><img src="/diagrams/infra/overview-map.svg" alt="宿主机硬件经三条主线进入 Pod 的基础设施总览图" /><figcaption>图 1　容器多网络、硬件切分直通与设备治理三条主线汇流关系。</figcaption></figure>
 
@@ -13,7 +15,7 @@ sidebar:
 | --- | --- |
 | [CNI 与网络命名空间](/explain/infra/what-is-cni/) | 网卡不是 kubelet 装的，而是容器运行时建 netns 并调用 CNI 插件搬进去的 |
 | [Multus 与 NetworkAttachmentDefinition](/explain/infra/multus-and-network-attachment-definition/) | NAD 把第二张网卡的 CNI 配置存成对象，Pod 注解点名后由 Multus 委派执行 |
-| [附加网卡的地址从哪来](/explain/infra/secondary-address-ipam/) | 附加网卡 IP 由 IPAM 插件在创建容器时发出，三种形态决定地址归属与重建走向 |
+| [附加网卡的地址从哪来](/explain/infra/secondary-address-ipam/) | 附加网卡 IP 由 IPAM 插件在创建容器时发出，四种形态决定账本边界与重建走向 |
 | [多网卡 Pod 的回包为什么可能走错](/explain/infra/pod-egress-routing/) | 回包出口不看入接口，而由 ip rule 命中的路由表与其中默认路由决定 |
 | [SR-IOV 是什么：PF、VF 与 numVfs](/explain/infra/sriov-concepts/) | 网卡在硬件层切出独立 PCIe 设备 VF，数量看 numvfs，用法看绑定的驱动 |
 | [IOMMU 与 VFIO：设备直通为什么需要边界](/explain/infra/iommu-and-vfio/) | IOMMU 划定设备 DMA 边界，隔离最小粒度是 IOMMU 组，开启 ACS 时 VF 独立成组 |

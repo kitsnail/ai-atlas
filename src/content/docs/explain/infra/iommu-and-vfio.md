@@ -6,31 +6,73 @@ sidebar:
   order: 5
 ---
 
-一个设备能读写哪些内存，CPU 的页表管不住。设备做直接内存访问（Direct Memory Access，DMA）时用自己的地址发请求，绕开 CPU 的地址翻译；把它整个交给用户态程序之前，必须先给它划一条边界。这条边界由 I/O 内存管理单元（Input/Output Memory Management Unit，IOMMU）划，划出来的最小单位是 IOMMU 组，vfio 交出去的正是整组。边界、单位、交出，三步。
+:::note[核心结论]
+设备直接内存访问（DMA）绕开 CPU 页表，直通前必须划边界。**IOMMU 划边界，IOMMU 组是最小隔离单位，VFIO 交出整组**；开启 ACS 时 VF 才可独立直通。
+:::
 
-先说边界。驱动在发命令前用 `dma_map_*` 把一段内存映射给设备，设备只被允许访问映射过的区域；打开 DMA 翻译后，碰没映射的区域会直接失败。x86 上对应 Intel VT-d（`intel_iommu=on` 打开驱动）和 AMD-Vi。两个内核参数不是一回事：默认 DMA 走翻译，`iommu=pt`（等价于 `iommu.passthrough=1`）才让 DMA 绕过 IOMMU。
+## IOMMU 给设备 DMA 划内存边界，默认翻译与 pt 模式语义相反
 
-边界不是按设备给的，是按组给的。IOMMU 组是一组能与系统其他设备隔离开的设备，也是保证用户态安全访问的最小粒度，所以 vfio 把组当作所有权单位。组怎么划由 PCIe 拓扑决定：中间隔着一个不支持访问控制服务（Access Control Services，ACS）的桥，桥后面的设备会被并进同一组，因为桥允许流量改道、绕开 IOMMU。
+设备做直接内存访问（Direct Memory Access，DMA）时用总线地址直接读写内存，CPU 页表管不住它。交出设备前须由 I/O 内存管理单元（Input/Output Memory Management Unit，IOMMU）划边界：
 
-这就解释了"只直通一个 VF"成败的关键：在支持并开启 PCIe ACS 隔离的常规服务器上，每个 SR-IOV VF 拥有独立的 IOMMU 组，可单独绑给 `vfio-pci` 而不影响 PF。只有在主板或桥不支持 ACS、导致 PF 与 VF 落入同一 IOMMU 组时，才会被连带受限——因为同一组不能被宿主驱动和 vfio 同时持有，整组交出时 PF 也必须解绑，宿主才会失去管理能力。
+```text
+1. 划边界：驱动调用 dma_map_* 映射内存 → IOMMU 翻译并拦截越界 DMA
+2. 定单位：PCIe 拓扑（含 ACS）决定隔离粒度 → 划出 IOMMU 组
+3. 交出去：解绑宿主驱动并绑 vfio-pci → 整组移交用户态
+```
 
-VFIO 内部按三层组织：`container` 承载地址空间与 IOMMU 页表，`group` 是最小硬件隔离单位，`device` 则是用户态打开的具体设备文件描述符。绑到 `vfio-pci` 后，设备从宿主驱动解绑并出现 `/dev/vfio/$GROUP`，中断和 DMA 改由用户态驱动接管；绑到内核网络驱动则仍是普通网口。没有 IOMMU 时也存在 NOIOMMU 模式（`enable_unsafe_noiommu_mode`），但没有物理隔离，需 `CAP_SYS_RAWIO` 且会污染内核。
+x86 上对应 Intel VT-d（`intel_iommu=on` 打开驱动）与 AMD-Vi。默认 DMA 走翻译，碰未映射区域直接失败；仅配了 `iommu=pt`（等价 `iommu.passthrough=1`）才绕过 IOMMU。
 
-查组只需要两条只读命令——第一条输出形如 `../../../../kernel/iommu_groups/26`，末段数字就是组号；第二条按组列出成员，同一个目录里的设备即同组：
+## IOMMU 组才是隔离最小单位，ACS 决定 VF 能否独立直通
+
+IOMMU 边界按 **IOMMU 组**划分，同组设备无法互相隔离，VFIO 因此以整组为所有权单位。
+
+分组由 PCIe 拓扑决定：若经过不支持访问控制服务（Access Control Services，ACS）的桥，桥允许流量改道绕开 IOMMU，桥后设备会被并入同一组。
+
+这决定了「只直通单个 VF」的成败：开启 ACS 的常规服务器上每个 SR-IOV VF 独立成组，可单绑 `vfio-pci` 不影响 PF；无 ACS 导致 PF 与 VF 同组时，整组交出须连带解绑 PF，宿主失去管理能力。
+
+## VFIO 按三层模型交出整组，不同绑定决定中断与 DMA 归属
+
+VFIO 内部按三层组织：`container` 承载地址空间与 IOMMU 页表，`group` 是最小硬件隔离单位，`device` 是用户态打开的具体设备文件描述符。
+
+设备绑定到 `vfio-pci` 后，会从宿主驱动解绑并暴露 `/dev/vfio/$GROUP`，中断和 DMA 改由用户态驱动接管；绑到内核网络驱动则仍是普通网口。无 IOMMU 时也存在 NOIOMMU 模式（`enable_unsafe_noiommu_mode`），需 `CAP_SYS_RAWIO` 且会污染内核。
+
+| 绑定/模式 | 作用与宿主视角 | 代价与前提 | 线上失效信号 |
+| --- | --- | --- | --- |
+| **netdev（内核驱动）** | 呈普通网口（或移入 Pod），内核管中断与 DMA，适合 socket | 走内核协议栈，不适合用户态直通 | 误绑到 `vfio-pci` 后宿主网口消失 |
+| **vfio-pci（直通）** | 暴露 `/dev/vfio/$GROUP`，用户态管中断与 DMA，适合 DPDK/虚拟机 | 依赖 IOMMU 与 ACS，须整组解绑 | 同组有设备被宿主占用时绑定失败 |
+| **NOIOMMU 模式** | 无硬件 IOMMU 时强行经 VFIO 暴露设备 | 无物理隔离、需 `CAP_SYS_RAWIO`、污染内核 | 内核出现 taint 标记，DMA 越界无拦截 |
+
+## 用 sysfs 两条只读命令核对设备所在组与同组成员
+
+决定直通某个 VF 或网卡前，先查它的 IOMMU 组号和同组成员，确认没有与 PF 或其他宿主设备混在同一组：
 
 ```bash
 readlink /sys/bus/pci/devices/<BDF>/iommu_group
 ls /sys/kernel/iommu_groups/*/devices
 ```
 
-| 绑定 | 宿主看到什么 | 谁管中断与 DMA | 适合 |
-| --- | --- | --- | --- |
-| netdev | 一块网口（或已被移进 Pod） | 内核驱动 | socket |
-| vfio-pci | `/dev/vfio/$GROUP`，设备已从宿主驱动解绑 | 用户态驱动 | DPDK、虚拟机直通 |
+第一条输出形如 `../../../../kernel/iommu_groups/26`，末段数字即组号；第二条列出每个组内的 BDF 成员，同一目录下的设备属于同组，只要同组里还混着 PF 或存储控制器，就不能单独把该 VF 交给 `vfio-pci`。
 
-**一句话复述。** IOMMU 划边界，组是最小隔离单位，VFIO 按 container、group、device 三层把整组交给用户态；开启 ACS 时每个 VF 独立成组，无 ACS 时才会连带受限于 PF。SR-IOV 侧的 PF、VF 与 numvfs 见[SR-IOV 是什么](/explain/infra/sriov-concepts/)。
+:::caution[三个最容易踩的直通误判]
+- **以为 `iommu=pt` 是开启 IOMMU 翻译** → 恰恰相反，默认才走 DMA 翻译，`iommu=pt`（`iommu.passthrough=1`）是让 DMA 绕过 IOMMU 直通物理地址。
+- **以为直通单个 VF 一定会连带搞挂 PF** → 开启 PCIe ACS 的常规服务器上每个 VF 独立成组，可单独绑 `vfio-pci`；只有无 ACS 导致同组时才会连带解绑 PF。
+- **把 NOIOMMU 当成无 IOMMU 时的常规替代方案** → NOIOMMU 没有任何硬件 DMA 隔离，需要 `CAP_SYS_RAWIO` 且会污染内核，仅限极特殊受控环境。
+:::
+
+**一句话复述。** IOMMU 划边界，组是最小隔离单位，VFIO 按 `container`、`group`、`device` 三层把整组交给用户态；开启 ACS 时每个 VF 独立成组，无 ACS 时才会连带受限于 PF。
+
+**自检：在宿主上运行 `ls /sys/kernel/iommu_groups/26/devices`，发现里面同时列出了某块网卡的 PF 和它的 2 个 VF，此时能只把其中一个 VF 绑给 `vfio-pci` 而不影响宿主管理口吗？为什么？**
+
+<details>
+<summary>核对思路</summary>
+
+不能。VFIO 以整个 IOMMU 组为所有权单位，同一组不能被宿主内核驱动和 `vfio-pci` 同时持有；PF 与 VF 同组（通常因桥或主板未开启 ACS）意味着交出整组时 PF 也必须解绑，宿主会失去该网卡的管理能力。
+
+</details>
+
+下一站：[SR-IOV 是什么](/explain/infra/sriov-concepts/)——看网卡如何在 PCIe 上切出 PF 与 VF，以及 `sriov_numvfs` 如何控制数量。
 
 **延伸阅读。**
 
-- [Linux Kernel VFIO Documentation](https://docs.kernel.org/driver-api/vfio.html)：内核官方文档，说明 VFIO 的 container/group/device 模型与 IOMMU 隔离约束。
-- [Linux Kernel IOMMU Groups ABI](https://docs.kernel.org/ABI/testing/sysfs-kernel-iommu_groups)：内核 sysfs ABI 文档，说明 `/sys/kernel/iommu_groups` 目录结构与设备分组查看方式。
+- [Linux Kernel VFIO Documentation](https://docs.kernel.org/driver-api/vfio.html) —— 内核官方文档，说明 VFIO 的 container/group/device 模型与 IOMMU 隔离约束。
+- [Linux Kernel IOMMU Groups ABI](https://docs.kernel.org/ABI/testing/sysfs-kernel-iommu_groups) —— 内核 sysfs ABI 文档，说明 `/sys/kernel/iommu_groups` 目录结构与设备分组查看方式。

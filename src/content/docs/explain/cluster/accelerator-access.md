@@ -6,25 +6,76 @@ sidebar:
   order: 2
 ---
 
-**先认清四步。**一块 GPU 或网卡插在服务器上，到 Pod 能按名字申请到它，中间要过四步：节点认出设备，设备插件（device plugin）把它报成扩展资源（extended resource），分配时挑出具体的一块，最后由容器运行时把它放进容器。前两步决定集群「看得见有几块」，后两步决定容器「摸得着哪一块」。读完你应该能回答三个问题：节点怎么认出设备，资源名从哪来，分配之后还差哪一步。
+:::note[核心结论]
+加速器从插上节点到容器可用，必经**发现 → 报数 → 分配 → 放进容器**四步：前两步决定集群「看得见有几块」，后两步决定容器「摸得着哪一块」。
+:::
 
-第一步是认出设备，它分两层。底层是驱动：硬件要被系统识别、驱动装好，设备才算可用，这一层由管理员或 GPU Operator 负责。驱动之上，节点特征发现（Node Feature Discovery，NFD）检测硬件特征，把结果写成节点标签；GPU 场景下，GPU 特征发现（GPU Feature Discovery，GFD）也这样做。标签回答的是「这台机器上有什么」，Pod 可以用 nodeSelector 据此选节点。但标签只说有没有，不说能分几个，也不说此刻是否健康，所以它不能当容量来用。
+## 四步链路分两段：先让集群看见，再让容器摸到
 
-第二步是报数，资源名的来历在这里。设备插件在节点上运行，向 kubelet 注册时带上资源名，名字按「厂商域名/资源类型」的形式写，例如 `nvidia.com/gpu`。kubelet 把它写进节点的可分配资源（allocatable），调度器只认 allocatable 里有的键。所以资源名既不是 Pod 自己猜的，也不是节点标签决定的，而是插件注册时给出的。注册与持续上报的细节见[扩展资源那一页](/explain/infra/what-is-extended-resource/)，这里不重复。
+从物理设备到容器内可用节点，控制权依次经过四层组件：
 
-第三步是分配。调度器按 allocatable 选定节点之后，kubelet 在创建容器前调用插件的分配接口，插件从自己管理的设备里挑出具体的一块，交出一组描述，例如设备节点、环境变量。这一步只回答「这个容器用哪一块」，设备还没有真正出现在容器里。分配失败时，表现是容器创建阶段出错，而不是 Pod 停在 Pending。
+```text
+看得见（容量侧）：[1.发现] 驱动 + NFD/GFD 打节点标签
+               → [2.报数] 设备插件向 kubelet 注册 → 写入 allocatable
+摸得着（运行侧）：→ [3.分配] kubelet 调插件 Allocate 挑出具体一块
+               → [4.放进容器] 容器运行时按 CDI 规范把描述落成真实设备
+```
 
-第四步是放进容器，第三个问题的答案在这里：分配到运行时之间缺的，正是把描述变成容器里真实设备的那一步。插件交出的描述要由运行时落实，而各家运行时的接入方式不同，如果每家厂商为每种运行时各写一套插件，维护成本很高。容器设备接口（Container Device Interface，CDI）给出统一规范：设备用 JSON 或 YAML 文件描述，放在约定目录里，运行时按设备名找到文件，再据此更新容器配置。NVIDIA GPU Operator 自 v25.10.0 起默认用 CDI 为容器启用 GPU。这一步缺失时，分配已经成功，容器却起不来，或起来后看不到设备。
+第一步「发现」分两层。底层由管理员或 GPU Operator 装好驱动让硬件可用；上层由节点特征发现（Node Feature Discovery，NFD）与 GPU 特征发现（GPU Feature Discovery，GFD）把硬件特征写成节点标签，供 Pod 用 `nodeSelector` 选节点。
 
-核心论断「资源名由插件报出，调度器只看它」可以当场验证。第一条命令看 allocatable：输出是一段 JSON 对象，键里有资源名，说明第二步已经完成；没有这个键，问题停在第一、二步，应去查驱动与插件，而不是去改 Pod。第二条看节点标签：如果装了 NFD 或 GFD，这里能看到它们写下的硬件标签，它们用于选节点，与 allocatable 的数量无关。命令如下：
+第二步「报数」决定资源名从哪来。设备插件（device plugin）在节点上向 kubelet 注册并携带「厂商域名/资源类型」格式的名字（如 `nvidia.com/gpu`），kubelet 将其写入节点可分配资源（`allocatable`），作为扩展资源（extended resource）交由调度器识别（细节见[扩展资源](/explain/infra/what-is-extended-resource/)）。
+
+## 分配只交描述，运行时按 CDI 把设备落进容器
+
+调度器按 `allocatable` 选定节点后，接入进入后两步。四步分工与故障表现一目了然：
+
+| 步骤 | 作用 | 代价与限制 | 线上失效信号 |
+| --- | --- | --- | --- |
+| **1. 发现** | 驱动识别硬件，NFD/GFD 写节点标签 | 标签只说有没有，不管数量与健康 | `nodeSelector` 选不到节点或底层无卡 |
+| **2. 报数** | 设备插件注册资源名并上报 `allocatable` | 按整数计数，不能小数或超卖 | `allocatable` 缺资源名，调度器看不见 |
+| **3. 分配** | kubelet 调 `Allocate` 挑出具体设备并交出描述 | 独占分配，仅交付凭证尚未进容器 | 容器创建阶段报错，而非停在 Pending |
+| **4. 放进容器** | 运行时依 CDI 文件将描述落为真实设备 | 各运行时接入方式异构，依赖 CDI 统一 | 分配已成功但容器起不来，或启动后无卡 |
+
+第三步结束时，插件交出的只是设备节点路径与环境变量等描述，设备尚未出现在容器里。
+
+第四步由容器运行时完成落地。容器设备接口（Container Device Interface，CDI）用约定目录下的 JSON 或 YAML 文件统一描述设备，省去为每种运行时重写插件的成本；NVIDIA GPU Operator 自 v25.10.0 起默认用 CDI 启用 GPU。
+
+这条设备插件链路的固有代价是**整数与独占**：分给一个容器就不能再给第二个。若要按比例切分或多人共享，需改走动态资源分配（Dynamic Resource Allocation，DRA）路径，本页不展开。
+
+## 同查 allocatable 与节点标签，立刻区分容量和选点
+
+用两条只读命令现场核验「资源名由插件报出，调度器只看 `allocatable`」：
 
 ```bash
 kubectl get node <节点名> -o jsonpath='{.status.allocatable}'
 kubectl get node <节点名> --show-labels
 ```
 
-这条链路的代价是整数与独占：设备按整数计，分给一个容器就不能再给第二个。需要按比例或多人共享时，要用动态资源分配（Dynamic Resource Allocation，DRA）等另一条路径，本页不展开。安装驱动与插件的步骤也不在这里。
+第一条返回 JSON 对象，第二条返回节点标签列表。按两条结果交叉判读：
 
-**一句话复述。**节点认出设备，插件报出名字，分配挑出具体一块，运行时把它放进容器。
+- **`allocatable` 有资源名**：第一、二步已完成；若仍起不来，顺查第三步分配与第四步 CDI 运行时落地。
+- **`allocatable` 缺资源名但标签有 GPU 型号**：NFD/GFD 正常，问题卡在驱动或设备插件报数，改 Pod 配置无效。
 
-**延伸阅读。**[Kubernetes Device Plugins](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/)；[NVIDIA GPU Operator CDI 支持](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/cdi.html)。
+:::caution[三个最容易踩的接入误判]
+- **有 GFD 节点标签就能调度 GPU** → 标签只供 `nodeSelector` 选机器，不表示可分配数量与健康状态，调度器只认 `allocatable`。
+- **Pod 里的资源名可以按习惯随便写** → 资源名由设备插件注册时声明，必须与 `allocatable` 中的键完全一致。
+- **分配接口成功就等于容器里能看到卡** → `Allocate` 只交出设备描述，缺第四步运行时（如 CDI）落实时，容器仍起不来或见不到设备。
+:::
+
+**一句话复述。** 节点认出设备，插件报出名字，分配挑出具体一块，运行时把它放进容器。
+
+**自检：Pod 报错停在容器创建阶段，而不是停在 Pending，问题大概率落在四步中的哪两步？**
+
+<details>
+<summary>核对思路</summary>
+
+落在第三步（分配）或第四步（放进容器）。Pod 已离开 Pending 说明前两步上报与调度器选点均已通过，应查设备插件 `Allocate` 日志与容器运行时 CDI 配置。
+
+</details>
+
+下一站：[调度器为什么要为训练任务补四处](/explain/cluster/scheduling-gaps/)——单卡能进容器后，看成组训练为什么还缺配额、排队、成组与抢占。
+
+**延伸阅读。**
+
+- [Kubernetes Device Plugins](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/)
+- [NVIDIA GPU Operator CDI 支持](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/cdi.html)

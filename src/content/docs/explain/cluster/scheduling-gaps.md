@@ -6,27 +6,72 @@ sidebar:
   order: 3
 ---
 
-默认调度器的决策单位是单个 Pod：找节点、打分、绑定，再看下一个。分布式训练却是一组 Pod 一起才能推进，且多团队共用资源。因此要在四处各补一道：配额定份额，排队定次序，成组绑定定进退，抢占定让路。读完应能说清四处各解什么问题、单 Pod 视角为何不够，以及哪些缺失会让 Pod 停在 Pending。
+:::note[核心结论]
+Kubernetes 默认调度器只看见单个 Pod，缺「作业」和「份额」两层视角。分布式训练必须在它外面补齐四处：**配额定份额、排队定次序、成组绑定定进退、抢占定让路**。
+:::
 
-**调度器缺的是层级。**单 Pod 视角不够，原因在于调度器没有「作业」和「份额」这两个对象。它看到的只是一个 Pod 的请求，无从判断这个 Pod 属于哪个作业、该作业所在团队还剩多少额度、同组的兄弟排不排得进来。于是每个 Pod 各自成功或各自失败，中间没有一个地方能把它们当作一件事来决定。四处补的，正是这个缺失的层级。
+## 单 Pod 视角缺作业与份额，四处补齐缺失层级
 
-配额这一处的对象是命名空间或资源池。Kubernetes 原生只有命名空间级的 ResourceQuota，它限制该命名空间能请求的总量，违反时在创建请求阶段就以 HTTP 403 拒绝，不会进入等待。要表达「这个团队的池子名义上有多少、能从别处借多少」，需要 Kueue 的集群队列（ClusterQueue）：nominalQuota 是池子的名义配额，borrowingLimit 是它可从同一 cohort（共享借用的队列组）里的其他队列借用的上限。配额在作业准入时判断，而不是在单个 Pod 上判断，所以配额不足时作业保持挂起，Pod 可能根本还没有创建。
+默认调度器的循环是逐个 Pod 找节点、打分、绑定。它不知道一个 Pod 属于哪个训练作业、团队还剩多少额度、同组兄弟能否齐备，只能让每个 Pod 各自成败。
 
-排队回答的是另一件事：配额排满以后，谁先轮到。配额定的是上限，队列定的是次序，二者不能互相替代。Kueue 用命名空间内的本地队列（LocalQueue）把作业指向某个集群队列，用户只需提交到本地队列；Volcano 的 Queue 则是一组 PodGroup（即一组需一起调度的 Pod）的集合，采用 FIFO。排队不增加资源，只决定先后。
+多团队共享训练集群时，必须在单 Pod 之上补出四道层级机制：
 
-成组绑定回答的是原子性。分布式训练要求全部 Pod 同时运行才能推进，半组先起来只会占着资源干等。Kubernetes 默认调度器仍按单 Pod 逐个绑定，集群生产中的成组调度（Gang Scheduling）与队列级配额抢占主要由 **Kueue**、**Volcano** 或 `scheduler-plugins`（Coscheduling `PodGroup`）承担，上游原生 workload/gang 能力仍在 KEP 演进中。例如 Volcano 的 PodGroup 用 `minMember` 表达最小人数，不足就一个都不绑定；Kueue 默认要求作业全部 pod sets 的配额能一次性预留，才解除挂起。这一处只管整组进退，不管卡落在哪。
+```text
+作业提交 → [1.配额] 团队额度够不够 / 能否向 cohort 借用
+         → [2.排队] 额度满时按 LocalQueue / Queue 排次序
+         → [3.成组绑定] 凑齐整组 Pod 才放行，防半组占卡死等
+         → [4.抢占] 资源紧时按优先级或超额借用收回资源
+```
 
-抢占回答的是资源紧时谁让路。默认调度器的抢占按 Pod 进行：找不到满足要求的节点时，移走该节点上优先级更低的若干 Pod，让它落上去；被移走的 Pod 有优雅终止期（默认 30 秒），PodDisruptionBudget 只是尽力遵守。Kueue 则在作业粒度上判断：同一队列内，优先级低的作业可被抢；同一 cohort 内，若某队列用量超过 nominalQuota，它可以被收回。被抢占的作业要重新排队，是否丢进度取决于它有没有存检查点。
+原生能力与训练外挂的分工清晰：Kubernetes 原生 `ResourceQuota` 仅限命名空间总量，超限直接 HTTP 403 拒收且不等待；生产级队列配额、成组调度（gang scheduling）与作业级抢占主要由 **Kueue**、**Volcano** 或 `scheduler-plugins`（Coscheduling `PodGroup`）承担，上游原生 workload/gang 能力仍在 KEP 演进中。
 
-**现象归类。**四处里，哪些不满足会表现为 Pod 一直 Pending？Kueue 下配额不足，表现为作业挂起、Pod 不存在；命名空间配额超限，表现为创建被拒；排队靠后，表现也是作业未准入。这三种都没有 Pod 进入调度。真正让 Pod 停在 Pending 的有两处：一是成组绑定，凑不够最小人数时整组都不绑定，每个 Pod 都停在 Pending；二是抢占，高优先级 Pod 找不到可让出的节点时同样停在 Pending。被抢占的已运行 Pod 则是被驱逐、终止，Kueue 下整个作业回队列重排。
+## 四处各解一类问题，缺哪一道失效形态不同
 
-**命令判读。**查证时，第一条命令列出停在 Pending 的 Pod；如果目标作业的 Pod 一个都不在列表里，问题在配额或排队，应去查作业本身。第二条命令看 Events 段：出现 FailedScheduling 且带有 `Insufficient` 加资源名，说明资源不够。但 `Insufficient` 分不清是整组凑不齐还是单纯缺卡，要结合作业的最小人数与同组已绑定 Pod 数来判断。命令如下：
+四道补丁不能互相替代，各自的机制、代价与线上失效信号如下：
+
+| 补齐处 | 核心机制与作用 | 代价与限制 | 线上失效信号 |
+| --- | --- | --- | --- |
+| **配额** | Kueue `ClusterQueue` 用 `nominalQuota` 定名义份额、`borrowingLimit` 管 `cohort` 借用 | 作业准入时判断；原生 `ResourceQuota` 超限直接 403 不排队 | Kueue 作业挂起且无 Pod；原生创建报 HTTP 403 |
+| **排队** | Kueue `LocalQueue` 指向集群队列；Volcano `Queue` 对 `PodGroup` 做 FIFO 排序 | 只定先后，不增加任何物理资源 | 作业停留未准入，Pod 尚未创建 |
+| **成组绑定** | Volcano `PodGroup` 用 `minMember` 定最小人数；Kueue 一次性预留全部 pod sets | 只管整组进退，不管具体落卡拓扑 | 凑不够人数，整组 Pod 全部停在 Pending |
+| **抢占** | 默认调度器逐 Pod 驱逐（默认 30s 优雅终止，PDB 尽力遵守）；Kueue 按作业优先级或超额借用收回 | 被抢作业回队列重排，无检查点则丢训练进度 | 高优 Pod 找不到让路节点停 Pending；低优被驱逐重排 |
+
+配额与排队都在作业准入前把关，没过关时连 Pod 都不会建；真正把 Pod 留在 Pending 状态的，是**成组绑定凑不齐人数**或**高优先级抢占找不到可让出节点**。
+
+## 先列 Pending Pod 再看 Events，区分准入卡顿与资源不足
+
+用两条只读命令现场定位作业究竟卡在四处中的哪一道：
 
 ```bash
 kubectl get pods -n <命名空间> --field-selector=status.phase=Pending
 kubectl describe pod <Pod名> -n <命名空间>
 ```
 
-**一句话复述。**配额定份额，队列定次序，成组定进退，抢占定让路；默认调度器只看见一个 Pod，这四件事都要在它外面补上。
+第一条列出命名空间内所有 Pending Pod，第二条查看目标 Pod 的 `Events` 段。按两条输出分流判读：
 
-**延伸阅读。**[Kueue 官方文档](https://kueue.sigs.k8s.io/docs/overview/)；[Volcano 官方文档](https://volcano.sh/en/docs/)。
+- **列表里一个目标作业的 Pod 都没有**：卡在**配额**或**排队**（作业被挂起或创建被 403 拒绝），转查作业对象与队列状态。
+- **Pod 在 Pending 且 `Events` 出现 `FailedScheduling` + `Insufficient` 资源名**：说明资源不足；但 `Insufficient` 无法单独区分「整组凑不齐」还是「单纯缺卡」，需结合 `minMember` 与同组已绑定 Pod 数一并判断。
+
+:::caution[三个最容易踩的调度误判]
+- **以为队列排满会自动把 Pod 放进 Pending 慢慢等** → Kueue 下配额不足或排队靠后表现为作业挂起、根本不建 Pod；原生 `ResourceQuota` 则是直接 HTTP 403 拒绝。
+- **看到 `Insufficient` 就断定集群一张空卡都没有** → 成组调度要求凑齐最小人数才绑定，集群有零散空卡但凑不够整组时，同样会报 `Insufficient`。
+- **以为抢占完低优任务就万事大吉** → 默认调度器按单 Pod 驱逐，Kueue 按整作业收回；被抢作业若未存检查点，回队列重排后会直接丢失训练进度。
+:::
+
+**一句话复述。** 配额定份额，队列定次序，成组定进退，抢占定让路；默认调度器只看见一个 Pod，这四件事都要在它外面补上。
+
+**自检：在启用 Kueue 的集群提交训练作业后，执行 `kubectl get pods --field-selector=status.phase=Pending` 看不到任何属于该作业的 Pod，最可能卡在四处中的哪两处？**
+
+<details>
+<summary>核对思路</summary>
+
+最可能卡在「配额」或「排队」。Kueue 在作业准入阶段判断 `ClusterQueue` 份额与队列次序，未获准入时作业保持挂起，不会创建 Pod；只有进入调度阶段的成组绑定或抢占才会产生 Pending Pod。
+
+</details>
+
+下一站：[存储路径：从块设备到容器里的一个文件](/explain/cluster/storage-path/)——算力调度就位后，看训练数据与检查点怎样经卷供给、挂载与共享语义进容器。
+
+**延伸阅读。**
+
+- [Kueue 官方文档](https://kueue.sigs.k8s.io/docs/overview/)
+- [Volcano 官方文档](https://volcano.sh/en/docs/)

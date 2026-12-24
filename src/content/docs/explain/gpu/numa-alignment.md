@@ -6,29 +6,72 @@ sidebar:
   order: 8
 ---
 
-**主线：CPU、内存与设备落在同一个非统一内存访问（Non-Uniform Memory Access，NUMA）节点，这件事在 kubelet 放行 Pod 的那一刻决定，放行之后没有第二次机会。**
-
-多 socket 的机器上，每颗 CPU 挂着自己的一块内存，设备则挂在某一侧的 PCIe（Peripheral Component Interconnect Express）总线上。CPU 访问本地内存最快，访问另一个 NUMA 节点的内存，数据要过一次片间互连，延迟多一截。三方落在三个节点，每次喂卡都要多跨一段，这就是不对齐的代价。PCIe 的带宽与路径层级见[第 4 站 互联](/explain/gpu/interconnect/)，这里只关心三方各自落在哪一侧。
-
-问题出在三方各挑各的。CPU Manager 挑 CPU，Memory Manager 挑内存，Device Manager 挑设备，三个决策原本互不知情。kubelet 里的 Topology Manager 是收口点：CPU Manager、Memory Manager 与 Device Manager 分别交出位掩码（每一位代表一个 NUMA 节点）形式的拓扑提示（TopologyHint）。Topology Manager 逐位比对三方提示，找出能满足全部提示的 NUMA 节点；找得到就按策略放行，找不到就拒绝，策略决定可偏离的程度。
+:::note[核心结论]
+CPU、内存与 GPU 落在同一个非统一内存访问（Non-Uniform Memory Access，NUMA）节点，由 kubelet Topology Manager 在 Pod 准入时收拢裁决一次；错过这一刻或资源请求写错，对齐即失效。
+:::
 
 <figure class="atlas-figure">
   <img src="/diagrams/gpu/numa-alignment.svg" alt="四个 NUMA 节点列中 CPU、内存、设备各自错位，由 CPU Manager、Memory Manager、Device Manager 提供 TopologyHint 给 Topology Manager 收拢裁决" />
   <figcaption>图 1　三方各挑各的，由各自 Manager 交出提示，收拢只发生一次。</figcaption>
 </figure>
 
-这个裁决只发生在 Pod 准入（admission）的时候。调度器不感知拓扑，Pod 可能先被调度到某台机器，再在那台机器上因对齐失败被拒。准入一旦通过，资源已经分配、容器已经启动，对齐的结果就定了，kubelet 不会回头把它们挪到同一个节点。所以放行之后没有补救的路径，错过这一刻，只能删掉 Pod 重来。
+## 三方各挑各的，Topology Manager 只在准入时收拢一次
 
-提示的内容取决于 Pod 怎么申请。只有整数个独占 CPU 的 Guaranteed Pod（请求与上限相等的 Pod），CPU 侧才拿到与独占 CPU 相关的提示；共享 CPU 的 Pod，或 BestEffort（没写任何请求与上限的 Pod），CPU 侧只拿到默认提示，对齐管不到它。CPU Manager 策略为 `none` 时，即便是 Guaranteed Pod，CPU 侧也只有默认提示。设备侧依赖插件：设备插件在注册时要回报拓扑，否则 kubelet 看不见设备在哪一侧。三方里只要有一方拿不到提示，对齐就只覆盖了一部分资源。
+多 socket 机器上，每颗 CPU 挂本地内存，设备挂在某一侧 PCIe（Peripheral Component Interconnect Express）总线上。跨 NUMA 访存要过片间互连、多一截延迟，三方落三个节点则每次喂卡多跨一段（PCIe 带宽与路径见[第 4 站 互联](/explain/gpu/interconnect/)）。
 
-放行的策略可以用只读命令看。节点的 kubelet 配置里有两个相关字段：
+原本 CPU Manager、Memory Manager 与 Device Manager 互不知情，各自挑选资源；收口发生在 kubelet 的 Pod 准入（admission）瞬间：
+
+```text
+CPU Manager     ─→ TopologyHint（位掩码，每位代表一个 NUMA 节点）┐
+Memory Manager  ─→ TopologyHint（位掩码）                        ├→ Topology Manager 逐位比对 → 放行或拒绝
+Device Manager  ─→ TopologyHint（位掩码）                        ┘
+```
+
+调度器不感知节点内拓扑，Pod 可能先落到节点，再在准入阶段因对齐失败被拒。一旦放行，资源已分配、容器已启动，kubelet 不会回头把它们挪到同节点，错位只能删掉 Pod 重来。
+
+## 任一 Manager 缺提示或策略为 none，对齐就会局部失效
+
+三方提示是否完整，取决于 Pod 的资源写法与节点组件配置：
+
+| 组件 / 配置 | 作用 | 代价 | 线上失效信号 |
+| --- | --- | --- | --- |
+| **CPU Manager** | 给独占 CPU 的 Guaranteed Pod 提供 NUMA 提示 | 要求整数个独占 CPU 且请求等于上限 | 共享 CPU、BestEffort 或策略为 `none` 时只给默认提示，CPU 不受对齐约束 |
+| **Memory Manager** | 约束容器内存与目标 NUMA 节点对齐 | 需提前划分节点内存与预留口径 | 未提供有效提示时内存跨 socket 分配，喂卡延迟升高 |
+| **Device Manager 与插件** | 设备插件注册时上报 GPU 所在 NUMA 拓扑 | 依赖设备插件正确实现拓扑上报 | 插件不报拓扑时 kubelet 看不见设备位置，对齐漏掉设备侧 |
+| **Topology Manager 作用域** | 按 `container` 或 `pod` 粒度收拢三方提示 | `pod` 粒度更严格，对齐失败拒绝率更高 | 设为 `container` 时同 Pod 内多容器各算一次，落在不同 NUMA 节点 |
+
+只要三方中任意一方拿不到有效提示，对齐就只覆盖其余部分，喂卡链路仍会跨节点。
+
+## 先查节点 kubelet 配置，确认策略与作用域都已开启
+
+核对节点当前放行策略，运行一条只读命令查看 kubelet 配置：
 
 ```bash
 kubectl get --raw "/api/v1/nodes/<节点名>/proxy/configz"
 ```
 
-输出是一大段 JSON，只看两个字段。`topologyManagerPolicy` 为 `none` 时，对齐根本没开；`topologyManagerScope` 为 `container` 时，每个容器各算一次，要把一个 Pod 的多个容器压到同一个节点，得改成 `pod`。
+输出为一大段 JSON，重点看两个字段：`topologyManagerPolicy` 为 `none` 说明对齐根本没开；`topologyManagerScope` 为 `container` 时每个容器各算一次，要把同 Pod 的多个容器压到同一 NUMA 节点，必须改为 `pod`。
 
-**一句话复述。** CPU、内存与设备各挑各的节点，Topology Manager 在放行那一刻收拢三方提示、裁决一次；资源请求写错，提示就不完整，对齐随之失效。
+:::caution[三个最容易踩的 NUMA 亲和误判]
+- **以为调度器已经保证了节点内 NUMA 对齐** → 调度器不感知拓扑，真正裁决在节点 kubelet 准入时发生，对齐失败会直接在节点被拒。
+- **把共享 CPU 或 BestEffort Pod 当成会被对齐的对象** → 只有整数个独占 CPU 的 Guaranteed Pod（且 CPU Manager 策略非 `none`）才能拿到独占 CPU 拓扑提示。
+- **Pod 跑起来后再想办法把资源挪到同一 NUMA** → 准入放行后分配已固定，kubelet 不会事后迁移，只能删掉 Pod 重新准入。
+:::
 
-**延伸阅读。** [Kubernetes Topology Manager 官方文档](https://kubernetes.io/docs/tasks/administer-cluster/topology-manager/)；[Kubernetes CPU Management Policies 官方文档](https://kubernetes.io/docs/tasks/administer-cluster/cpu-management-policies/)。
+**一句话复述。** CPU、内存与设备各挑各的节点，Topology Manager 在准入那一刻收拢三方提示、裁决一次；资源请求写错或策略未开，对齐随之失效。
+
+**自检：某节点 `topologyManagerPolicy` 已开启，但一个带 GPU 的 Pod 仍出现 CPU 与 GPU 跨 NUMA，且该 Pod 未写任何 CPU requests/limits，原因是什么？**
+
+<details>
+<summary>核对思路</summary>
+
+未写 requests/limits 的 Pod 属于 BestEffort，而非申请整数个独占 CPU 的 Guaranteed Pod，CPU Manager 只会给出默认提示，因此 CPU 侧未被纳入对齐约束。
+
+</details>
+
+下一站：[专题：GPU Operator 管了哪几层组件](/explain/gpu/operator-orchestration/)——单机拓扑对齐后，看集群如何把驱动、运行时与设备插件按依赖铺到每台 GPU 节点。
+
+**延伸阅读。**
+
+- [Kubernetes Topology Manager 官方文档](https://kubernetes.io/docs/tasks/administer-cluster/topology-manager/) —— 策略级别、`container`/`pod` 作用域与准入裁决机制。
+- [Kubernetes CPU Management Policies 官方文档](https://kubernetes.io/docs/tasks/administer-cluster/cpu-management-policies/) —— Guaranteed Pod 与整数个独占 CPU 提示的前提条件。

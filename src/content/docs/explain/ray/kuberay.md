@@ -6,42 +6,74 @@ sidebar:
   order: 5
 ---
 
-**你在哪。** 前四站讲的是一个 Ray 集群里面怎么运转：任务怎么调度、对象放在哪、故障怎么传播。这一站回答另一个问题：这套进程怎么装进 Kubernetes，装进去以后，三张自定义资源定义（Custom Resource Definition，CRD）该怎么选。一句话：三张 CRD 的区别只在被管对象的生命周期，operator 负责把三种声明翻译成 Pod。
+:::note[核心结论]
+KubeRay 把每个 Ray 节点变成一个 Pod，三张 CRD 只按被管对象的生命周期划分：`RayCluster` 管常驻集群、`RayJob` 管批作业、`RayService` 管在线服务升级；GCS FT 借外部 Redis 恢复状态，但 head 仍是单点。
+:::
 
 <figure class="atlas-figure">
   <img src="/diagrams/ray/kuberay.svg" alt="KubeRay 结构图：上方三张 CRD（RayCluster、RayJob、RayService）经 KubeRay operator 创建并维护 Kubernetes 集群内的 Pod；head Pod 含 GCS、autoscaler sidecar 与 driver，旁注 RayJob 默认 K8sJobMode 由独立 Submitter Job Pod 提交 driver；多副本 worker Pod 含 worker 进程与对象存储；外部高可用 Redis 经双向箭头连到 GCS，图底标注 head 仍是单点。" />
   <figcaption>图 1　看的是三张 CRD 如何经同一个 operator 落成 Pod：上层分生命周期，下层分 head 与 worker；Redis 与 GCS 双向同步，head 仍是那一个点。</figcaption>
 </figure>
 
-**三件必须记住的事。** 一是 operator 与三张 CRD 的边界。KubeRay 是 Ray 官方支持的 Kubernetes operator，它监听自定义资源，替你把每个 Ray 节点变成一个 Pod。三张 CRD 按"谁的生命周期"划分：RayCluster 管集群本身，即 head 与 worker 的创建、伸缩和容错；RayJob 替你建一个 RayCluster，等就绪后由默认 `K8sJobMode` 下的独立 Submitter Job Pod 提交作业，作业结束后按配置决定是否回收集群（默认不删，重试默认为 0 次，每次重试新建一个 RayCluster）；RayService 管一个 RayCluster 加上跑在它上面的 Serve 应用，配置变化时负责切换流量。
+## 三张 CRD 只按生命周期划分，底层都由 operator 落成 Pod
 
-二是 head 与 worker group 的结构与镜像约束。RayCluster 有一个 head 组和若干 worker 组，每组的 Pod 模板完全相同，各自有 replicas、minReplicas 与 maxReplicas，所以一个集群可以同时有 CPU 组和 GPU 组。KubeRay 要求 Ray 容器是 containers 列表中的第一个，镜像里的 Ray 版本必须与 spec.rayVersion 一致。head 的 Service 由 operator 自动生成，名字是 RayCluster 名加 head-svc。
+KubeRay 是 Ray 官方 Kubernetes operator，把三张自定义资源定义（CRD）翻译为集群内的 head 与 worker Pod，选型规则只有一句：
 
-三是 autoscaler sidecar。设置 enableInTreeAutoscaling 后，operator 给 head Pod 注入一个 autoscaler sidecar，每个集群一份。它依据的是任务和 actor 声明的逻辑需求，而不是 Pod 的实际 CPU 占用。缩容时，autoscaler 降低 replicas，并把要删的 Pod 写进 workersToDelete（autoscaler 写入、operator 据此删 Pod 的字段）。空闲超过 idleTimeoutSeconds（默认 60 秒）的 worker 才会进入这条路径。worker 的 restartPolicy 必须设为 Never，V1 与 V2（KubeRay 的两代 autoscaler 实现）都如此。
+```text
+RayCluster ──→ 常驻集群、多作业共用：管 head 与 worker 组（replicas / minReplicas / maxReplicas）
+RayJob     ──→ 跑完即停的批作业：自动建集群 + 默认 K8sJobMode 独立 Submitter Job Pod 提交（默认不删集群、重试 0 次、每次重试新建集群）
+RayService ──→ 长期在线且零停机升级：管 RayCluster + Serve 应用，改集群配置时蓝绿切流
+```
 
-选择规则只有一句：常驻集群、自己提交多个作业，选 RayCluster；跑完即停的批作业，选 RayJob；长期在线、要求升级不中断，选 RayService。
+一个 RayCluster 含 1 个 head 组和若干异构 worker 组（可同时配 CPU 组与 GPU 组），head Service 自动命名为 `<集群名>-head-svc`。容器有两条硬约束：Ray 容器必须在 `containers` 列表第一位，镜像内 Ray 版本须与 `spec.rayVersion` 一致。
 
-operator 装好后，只读地确认它已经就位：
+## 扩缩容看逻辑缺口，GCS FT 借外部 Redis 保状态但不消灭单点
+
+开启 `enableInTreeAutoscaling` 后，operator 向 head Pod 注入 autoscaler sidecar，按任务与 actor 的逻辑需求增减 worker；空闲超 `idleTimeoutSeconds`（默认 60 秒）的 Pod 会写入 `workersToDelete` 触发回收，V1 与 V2 均要求 worker `restartPolicy: Never`。
+
+| 机制 | 作用 | 代价 | 线上失效信号 |
+| --- | --- | --- | --- |
+| **RayJob 回收与重试** | 建集群跑作业，结束后按配置决定是否删集群 | 默认不删集群；重试默认 0 次且每次重试新建 RayCluster | 作业结束集群残留，或重试反复拉起新集群 |
+| **autoscaler sidecar** | 在 head 内按逻辑需求增减 worker 副本 | 忽略 Pod 实际 CPU 占用，依赖 K8s 底层节点供给 | 逻辑积压才扩，或 `workersToDelete` 堆积删不掉 |
+| **GCS FT（外部 Redis）** | 将 GCS 状态实时持久化到高可用 Redis，head 重启读回 | 须自备高可用 Redis；head 仍是单点，重启存在恢复窗口 | worker 等待重连（注入超时 600 秒，head 默认 60 秒） |
+| **Redis 清理 Job** | 删集群时尽力而为（best-effort）清理 Redis 键 | 清理不保证成功，可用 `ENABLE_GCS_FT_REDIS_CLEANUP` 关闭 | 删集群后 Redis 留脏键或清理 Job 失败 |
+
+## 现场只读核对 operator 就绪态与 RayJob 双状态字段
+
+operator 装好后，先只读确认它已就位：
 
 ```bash
 kubectl get pods -n ray-system
 ```
 
-健康的安装应显示一个 kuberay-operator Pod，READY 为 1/1、状态 Running。READY 不是 1/1 时，用 `kubectl describe pod` 看事件与容器状态。RayJob 跑完后，只读地查它的部署与执行状态：
+健康安装应显示 1 个 `kuberay-operator` Pod，READY 为 `1/1` 且状态为 `Running`；否则用 `kubectl describe pod` 查事件与容器状态。
+
+RayJob 运行后，只读查看它的部署与执行结果：
 
 ```bash
 kubectl get rayjobs.ray.io <名> -n <命名空间> -o jsonpath='{.status.jobDeploymentStatus} {.status.jobStatus}{"\n"}'
 ```
 
-判读时需结合两个字段：`jobDeploymentStatus` 反映 KubeRay 侧生命周期（如 `Initializing`、`Running`、`Complete`），`jobStatus` 反映 Ray Job 提交后的执行结果（如 `SUCCEEDED`、`FAILED`）；正常跑完应看到 `Complete SUCCEEDED`。
+判读需结合两列：`jobDeploymentStatus` 反映 KubeRay 侧生命周期（`Initializing`、`Running`、`Complete`），`jobStatus` 反映作业结果（`SUCCEEDED`、`FAILED`）；正常跑完应看到 `Complete SUCCEEDED`。
 
-**代价与征兆。** head 是整个集群的单点。它上面运行着全局控制存储（Global Control Store，GCS），节点注册与集群状态都在这里。GCS 默认只存在内存里，head 一挂，集群状态就丢。开启 GCS 容错（GCS fault tolerance，GCS FT）后，GCS 实时将状态持久化写入外部高可用 Redis，head 重启时再从 Redis 读回恢复。代价有两处：一是必须自己准备一套高可用 Redis，二是 head 本身没有变成多副本，挂掉之后仍要经历一次重启与恢复。删除集群时，KubeRay 还会跑一个 Job 去清理 Redis 里的键，这一步是尽力而为（best-effort），可以用环境变量 ENABLE_GCS_FT_REDIS_CLEANUP 关闭。征兆在 worker 一侧：head 挂掉后，worker 不随新 head 一起终止，而是等待重连，注入的超时是 600 秒，head 默认是 60 秒。
+:::caution[三个最容易踩的 KubeRay 误判]
+- **以为 GCS FT 连 actor 状态一起保** → 它只持久化 GCS 状态，官方明确不保留 actor 状态；actor 崩溃行为见[对象与故障](/explain/ray/object-store-and-faults/)。
+- **以为改了 RayService 配置就一定原地生效** → 改 `rayClusterConfig` 会新建 pending 集群、就绪后切 head Service selector 再删旧集群；只改 `serveConfigV2` 才原地生效。
+- **以为 RayCluster 所有字段都能动态热更** → 控制器动态调谐 `replicas`、`minReplicas`/`maxReplicas`、`suspend`、`workersToDelete`；镜像与资源规格等 Pod 模板变更通常需滚动重建或借 RayService 蓝绿切换。
+:::
 
-**容易走错的地方。** 一是以为 GCS FT 连 actor 状态一起保。它只保留 GCS 的状态，官方文档明确写明它不持久化 actor 的状态；actor 挂掉后的行为见[对象与故障](/explain/ray/object-store-and-faults/)。二是以为改了 CR 就会原地生效。RayService 改动 rayClusterConfig 时，KubeRay 会先新建一个 pending 状态的 RayCluster，就绪后把 head Service 的 selector 切过去，最后删掉旧集群；只改 serveConfigV2 则不触发集群升级，直接作用在现有集群上。对 RayCluster 而言，控制器支持动态调谐 `replicas`、`minReplicas`/`maxReplicas`、`suspend`、`workersToDelete` 等扩缩与生命周期字段，而镜像、资源规格等 Pod 模板变更通常需滚动重建或借 RayService 零停机蓝绿切换。
+**一句话复述。** KubeRay 把每个节点变成 Pod，CRD 决定生命周期，autoscaler 在 head 里按逻辑需求增减 worker，GCS FT 把 GCS 状态交给外部 Redis，head 仍是单点，只是重启后能恢复状态。
 
-**一句话检验：** 一个团队每天要提交十几个互不相关的训练作业，它们共用同一个 GPU 池，应该选 RayCluster、RayJob 还是 RayService，理由是什么？
+**自检：一个团队每天要提交十几个互不相关的训练作业，它们共用同一个 GPU 池，应该选 RayCluster、RayJob 还是 RayService？**
 
-**一句话复述：** KubeRay 把每个节点变成 Pod，CRD 决定生命周期，autoscaler 在 head 里按逻辑需求增减 worker，GCS FT 把 GCS 的状态交给外部 Redis，head 仍是单点，只是重启后能从 Redis 恢复状态。
+<details>
+<summary>核对思路</summary>
+
+选 `RayCluster`。这批作业共用同一个常驻 GPU 池且需反复提交多个独立作业，属于常驻集群模式；`RayJob` 适合单次批作业跑完即停（重试还会新建集群），`RayService` 则用于长期在线 Serve 服务的无中断升级。
+
+</details>
+
+下一站：[专题 调度与队列：Kueue 不是调度器](/explain/ray/scheduling-and-queueing/)——集群装进 Kubernetes 后，看多租户作业如何排队以及整组调度（gang scheduling）发生在哪一层。
 
 **延伸阅读。**
 
