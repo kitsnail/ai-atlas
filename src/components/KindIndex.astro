@@ -1,26 +1,106 @@
 ---
 import { getCollection } from 'astro:content';
+
 interface Props { kind: string }
 const { kind } = Astro.props;
-const docs = (await getCollection('docs'))
-  .filter((d) => d.id.startsWith(`${kind}/`) && !d.id.endsWith('/index'))
-  .sort((a, b) => a.data.title.localeCompare(b.data.title, 'zh-CN'));
+
+const domainLabels: Record<string, string> = {
+  cluster: '集群总览',
+  gpu: 'GPU 体系结构',
+  heterogeneous: '异构算力',
+  inference: '推理集群',
+  training: '训练集群',
+  network: 'AI 网络',
+  storage: 'AI 存储',
+  supernode: '超节点',
+  ray: 'Ray 分布式运行时',
+  infra: '基础设施',
+};
+const domainOrder = Object.keys(domainLabels);
+
+const docs = await getCollection('docs');
+type Doc = (typeof docs)[number];
+const isArticle = (d: Doc) =>
+  !/\/index\.mdx?$/i.test(d.filePath ?? '') && d.id.split('/').length >= 3;
+
+const grouped = new Map<string, Doc[]>();
+for (const d of docs) {
+  if (!d.id.startsWith(`${kind}/`) || !isArticle(d)) continue;
+  const domain = d.id.split('/')[1];
+  const list = grouped.get(domain) ?? [];
+  list.push(d);
+  grouped.set(domain, list);
+}
+
+const orderOf = (d: Doc) => d.data.sidebar?.order ?? Number.MAX_SAFE_INTEGER;
+const rankOf = (domain: string) => {
+  const idx = domainOrder.indexOf(domain);
+  return idx === -1 ? Number.MAX_SAFE_INTEGER : idx;
+};
+
+const groups = [...grouped.entries()]
+  .sort(([a], [b]) => rankOf(a) - rankOf(b) || a.localeCompare(b, 'zh-CN'))
+  .map(([domain, entries]) => ({
+    domain,
+    label: domainLabels[domain] ?? domain,
+    hasIndex: docs.some((x) => x.id === `${kind}/${domain}`),
+    entries: entries.sort(
+      (a, b) => orderOf(a) - orderOf(b) || a.data.title.localeCompare(b.data.title, 'zh-CN'),
+    ),
+  }));
 ---
-{docs.length === 0 ? (
+{groups.length === 0 ? (
   <p>还没有条目。</p>
 ) : (
-  <ul class="kind-list">
-    {docs.map((d) => (
-      <li>
-        <a href={`/${d.id}/`}>{d.data.title}</a>
-        {d.data.description && <span>{d.data.description}</span>}
-      </li>
+  <div class="kind-groups not-content">
+    {groups.map((g) => (
+      <section class="kind-group">
+        <div class="kind-group-head">
+          <h2>
+            {g.hasIndex ? (
+              <a href={`/${kind}/${g.domain}/`}>{g.label}</a>
+            ) : (
+              g.label
+            )}
+          </h2>
+          <em>{g.entries.length} 篇</em>
+        </div>
+        <ul class="kind-list">
+          {g.entries.map((d) => (
+            <li>
+              <a href={`/${d.id}/`}>{d.data.title}</a>
+              {d.data.description && <span>{d.data.description}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
     ))}
-  </ul>
+  </div>
 )}
 <style>
-  .kind-list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
-  .kind-list li { border: 1px solid var(--sl-color-gray-6); border-radius: 0.5rem; padding: 0.9rem 1rem; }
-  .kind-list a { font-weight: 600; text-decoration: none; }
+  .kind-groups { display: grid; gap: 1.75rem; margin-top: 1.5rem; }
+  .kind-group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  .kind-group-head h2 { margin: 0; font-size: 1.15rem; color: var(--sl-color-white); }
+  .kind-group-head h2 a { text-decoration: none; color: inherit; }
+  .kind-group-head h2 a:hover { color: var(--sl-color-text-accent); }
+  .kind-group-head em { font-style: normal; font-size: 0.85rem; color: var(--sl-color-gray-3); }
+  .kind-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+  .kind-list li {
+    border: 1px solid var(--sl-color-gray-6);
+    border-radius: 0.5rem;
+    padding: 0.9rem 1rem;
+    background: var(--sl-color-bg-nav);
+  }
+  .kind-list li:hover { border-color: var(--sl-color-accent); }
+  .kind-list a { font-weight: 600; text-decoration: none; color: var(--sl-color-text-accent); }
+  .kind-list a:hover { text-decoration: underline; }
   .kind-list span { display: block; color: var(--sl-color-gray-2); font-size: 0.9rem; margin-top: 0.2rem; }
 </style>

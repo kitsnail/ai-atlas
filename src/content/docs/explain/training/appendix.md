@@ -3,7 +3,7 @@ title: 附录 三条路线与术语速查
 description: 按问题而不是按顺序读——从零跑起、作业跑不满、中断与恢复三条路线各经过哪几站，以及会挡路的术语。
 stage: seedling
 sidebar:
-  order: 7
+  order: 99
 ---
 
 附录不按顺序读。带着问题来，走对应路线；三条都不像，回[地图](/explain/training/)从头读，30–40 分钟。

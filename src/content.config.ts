@@ -9,6 +9,7 @@ export const collections = {
       extend: z.object({
         stage: z.enum(['seedling', 'budding', 'evergreen']).default('seedling'),
         appliesTo: z.string().optional(),
+        verified: z.boolean().optional(),
         verifiedAt: z.coerce.date().optional(),
         risk: z.enum(['low', 'medium', 'high']).optional(),
         minutes: z.number().int().positive().optional(),

@@ -1,8 +1,92 @@
 ---
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import StaleNotice from './StaleNotice.astro';
+
 const { entry } = Astro.locals.starlightRoute;
-const verifiedAt = entry.data.verifiedAt;
+const data = entry.data;
+const isHidden = data.template === 'splash' || /\/index\.mdx?$/i.test(entry.filePath ?? '');
+
+const stageLabels = { seedling: '新芽', budding: '生长', evergreen: '常青' } as const;
+const riskLabels = { low: '低风险', medium: '中风险', high: '高风险' } as const;
+const statusLabels = { evaluating: '评估中', decided: '已拍板', superseded: '已替代' } as const;
+
+type Tone = 'neutral' | 'accent' | 'warn' | 'danger';
+const badges: { text: string; tone?: Tone }[] = [];
+
+if (!isHidden) {
+  if (data.stage && data.stage in stageLabels) {
+    badges.push({ text: stageLabels[data.stage], tone: 'accent' });
+  }
+  if (typeof data.verified === 'boolean') {
+    badges.push(
+      data.verified
+        ? { text: '已实机验证', tone: 'accent' }
+        : { text: '未实机验证', tone: 'warn' }
+    );
+  }
+  if (data.risk && data.risk in riskLabels) {
+    const tone: Tone = data.risk === 'high' ? 'danger' : data.risk === 'medium' ? 'warn' : 'neutral';
+    badges.push({ text: riskLabels[data.risk], tone });
+  }
+  if (typeof data.minutes === 'number') {
+    badges.push({ text: `预计 ${data.minutes} 分钟` });
+  }
+  if (data.appliesTo) {
+    badges.push({ text: `适用：${data.appliesTo}` });
+  }
+  if (data.status && data.status in statusLabels) {
+    const tone: Tone = data.status === 'decided' ? 'accent' : data.status === 'evaluating' ? 'warn' : 'neutral';
+    badges.push({ text: statusLabels[data.status], tone });
+  }
+  if (data.decidedAt) {
+    badges.push({ text: new Date(data.decidedAt).toISOString().slice(0, 10) });
+  }
+  if (data.verdict) {
+    badges.push({ text: `结论：${data.verdict}` });
+  }
+}
 ---
 <Default />
-{verifiedAt && <StaleNotice verifiedAt={verifiedAt} />}
+{badges.length > 0 && (
+  <div class="atlas-meta" aria-label="文档元数据">
+    {badges.map(({ text, tone = 'neutral' }) => (
+      <span class={`atlas-badge atlas-badge--${tone}`}>{text}</span>
+    ))}
+  </div>
+)}
+{data.verifiedAt && data.verified !== false && <StaleNotice verifiedAt={data.verifiedAt} />}
+<style>
+  .atlas-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin: 0.75rem 0 0;
+  }
+  .atlas-badge {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 0.4rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .atlas-badge--accent {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+  .atlas-badge--warn {
+    border-color: var(--sl-color-orange);
+    background: var(--sl-color-orange-low);
+    color: var(--sl-color-orange-high);
+  }
+  .atlas-badge--danger {
+    border-color: var(--sl-color-red);
+    background: var(--sl-color-red-low);
+    color: var(--sl-color-red-high);
+  }
+</style>

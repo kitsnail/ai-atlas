@@ -1,14 +1,24 @@
 ---
 interface Props { verifiedAt: Date | string; }
 const { verifiedAt } = Astro.props;
-const date = new Date(verifiedAt);
-const days = Math.floor((Date.now() - date.valueOf()) / 86_400_000);
+const isoDate = new Date(verifiedAt).toISOString().slice(0, 10);
 ---
-{days > 90 && (
-  <p class="stale-notice">
-    本文档最后验证于 {date.toISOString().slice(0, 10)}，已过去 {days} 天，内容可能已经过期。
-  </p>
-)}
+<p class="stale-notice" data-verified-at={isoDate} hidden></p>
+<script is:inline>
+  (() => {
+    for (const el of document.querySelectorAll('.stale-notice[data-verified-at]')) {
+      const isoDate = el.getAttribute('data-verified-at');
+      if (!isoDate) continue;
+      const ts = Date.parse(isoDate + 'T00:00:00Z');
+      if (Number.isNaN(ts)) continue;
+      const days = Math.floor((Date.now() - ts) / 86_400_000);
+      if (days > 90) {
+        el.textContent = `本文档最后验证于 ${isoDate}，已过去 ${days} 天，内容可能已经过期。`;
+        el.removeAttribute('hidden');
+      }
+    }
+  })();
+</script>
 <style>
   .stale-notice {
     margin: 0.75rem 0 0;
@@ -18,5 +28,8 @@ const days = Math.floor((Date.now() - date.valueOf()) / 86_400_000);
     color: var(--sl-color-orange-high);
     border-radius: 0.4rem;
     font-size: var(--sl-text-body-sm);
+  }
+  .stale-notice[hidden] {
+    display: none;
   }
 </style>

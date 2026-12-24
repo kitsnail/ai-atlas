@@ -16,9 +16,29 @@ export default defineConfig({
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/kitsnail/ai-atlas' }],
       expressiveCode: { themes: ['github-light', 'github-dark'] },
       sidebar: [
-        { label: '理解', items: [{ autogenerate: { directory: 'explain' } }] },
-        { label: '操作', items: [{ autogenerate: { directory: 'operate' } }] },
-        { label: '决策', items: [{ autogenerate: { directory: 'decide' } }] },
+        {
+          label: '理解',
+          items: [
+            { label: '集群总览', collapsed: true, items: [{ autogenerate: { directory: 'explain/cluster' } }] },
+            { label: 'GPU 体系结构', collapsed: true, items: [{ autogenerate: { directory: 'explain/gpu' } }] },
+            { label: '异构算力', collapsed: true, items: [{ autogenerate: { directory: 'explain/heterogeneous' } }] },
+            { label: '推理集群', collapsed: true, items: [{ autogenerate: { directory: 'explain/inference' } }] },
+            { label: '训练集群', collapsed: true, items: [{ autogenerate: { directory: 'explain/training' } }] },
+            { label: 'AI 网络', collapsed: true, items: [{ autogenerate: { directory: 'explain/network' } }] },
+            { label: 'AI 存储', collapsed: true, items: [{ autogenerate: { directory: 'explain/storage' } }] },
+            { label: '超节点', collapsed: true, items: [{ autogenerate: { directory: 'explain/supernode' } }] },
+            { label: 'Ray 分布式运行时', collapsed: true, items: [{ autogenerate: { directory: 'explain/ray' } }] },
+            { label: '基础设施', collapsed: true, items: [{ autogenerate: { directory: 'explain/infra' } }] },
+          ],
+        },
+        {
+          label: '操作',
+          items: [{ label: '基础设施', collapsed: false, items: [{ autogenerate: { directory: 'operate/infra' } }] }],
+        },
+        {
+          label: '决策',
+          items: [{ label: '基础设施', collapsed: false, items: [{ autogenerate: { directory: 'decide/infra' } }] }],
+        },
       ],
     }),
   ],

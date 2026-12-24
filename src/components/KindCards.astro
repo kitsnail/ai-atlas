@@ -7,10 +7,12 @@ const kinds = [
   { key: 'decide', label: '决策', desc: '选哪个，为什么' },
 ];
 const docs = await getCollection('docs');
+const isArticle = (d: (typeof docs)[number]) =>
+  !/\/index\.mdx?$/i.test(d.filePath ?? '') && d.id.split('/').length >= 3;
 const counts = Object.fromEntries(
   kinds.map((k) => [
     k.key,
-    docs.filter((d) => d.id.startsWith(`${k.key}/`) && !d.id.endsWith('/index')).length,
+    docs.filter((d) => d.id.startsWith(`${k.key}/`) && isArticle(d)).length,
   ]),
 );
 ---
