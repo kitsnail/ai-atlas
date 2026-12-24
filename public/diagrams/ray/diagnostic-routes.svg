@@ -17,8 +17,6 @@
   </defs>
 
   <text class="t" x="40" y="60" font-size="20">Ray 三条诊断路线与跳站</text>
-  <line x1="860" y1="56" x2="900" y2="56" stroke="#68777e" stroke-width="2.2"/>
-  <text class="d" x="910" y="60">实线 = 走</text>
 
   <rect class="box" x="40" y="300" width="170" height="90" rx="10"/>
   <circle cx="68" cy="300" r="16" fill="#2878b5"/>

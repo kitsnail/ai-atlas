@@ -2,6 +2,8 @@
 title: 存储路径：从块设备到容器里的一个文件，要过三道
 description: 容器里的文件要过卷供给、挂载、共享语义三道；每道各定一件事，决定它快不快、谁能同时读。
 stage: seedling
+sidebar:
+  order: 4
 ---
 
 训练进程打开的 `/data/train.bin`，从底下的块设备走到这个路径，要过三道：卷怎么交到 Pod，内核把哪份文件系统接进目录树，同一份数据允许几个节点以什么方式同时读写。三道各管一件事，也各决定一件事的快慢。记住这三道，比记住某个存储产品的名字有用。
@@ -17,7 +19,7 @@ stage: seedling
   <figcaption>图 1　三道各管一段：路径从上往下解析，访问模式决定最底层是本地的还是走网络的。</figcaption>
 </figure>
 
-**数据集与 checkpoint 为什么不能共用一套规划。** 这是本页的读法，官方文档没有把两者并列对比。数据集的读侧把 IO 摊给多个 worker 进程并行加载，关心的是读得多快、能否多个 Pod 同时读。checkpoint 的写侧关心的是存下的东西能否再读回来：分布式检查点每个 checkpoint 产出多个文件（每个进程各写自己的分片），载入时还允许重分片（载入时按新并行度重新切分）。两侧对存储的要求不一样，把它们放进同一个 RWX 卷，读的并发与写的文件布局就会互相牵制，所以规划时应当分卷，各自声明自己需要的访问模式。checkpoint 的存法见[checkpoint](/explain/storage/checkpoint/)，训练侧的读写见[容错与恢复](/explain/training/fault-tolerance/)。
+**数据集与 checkpoint 为什么不能共用一套规划。** 数据集的读侧把 IO 摊给多个 worker 进程并行加载，关心的是读得多快、能否多个 Pod 同时读。checkpoint 的写侧关心的是存下的东西能否再读回来：分布式检查点每个 checkpoint 产出多个文件（每个进程各写自己的分片），载入时还允许重分片（载入时按新并行度重新切分）。两侧对存储的要求不一样，把它们放进同一个 RWX 卷，读的并发与写的文件布局就会互相牵制，所以规划时应当分卷，各自声明自己需要的访问模式。checkpoint 的存法见[checkpoint](/explain/storage/checkpoint/)，训练侧的读写见[容错与恢复](/explain/training/fault-tolerance/)。
 
 可以用一条只读命令看第三道的声明：
 
@@ -25,8 +27,8 @@ stage: seedling
 kubectl get pv -o custom-columns=NAME:.metadata.name,MODES:.spec.accessModes,STATUS:.status.phase
 ```
 
-读的是每个 PV 声明的访问模式与绑定状态。输出里只有 RWX 的卷才声明了多节点读写；看到 RWO 就不要假设它能被别的节点并发挂载。
+读的是每个 PV 声明的访问模式与绑定状态。注意 `MODES` 列输出的是全称（如 `[ReadWriteMany]`、`[ReadWriteOnce]`），分别对应常说的缩写 `RWX`、`RWO`。输出里只有 `[ReadWriteMany]` 的卷才声明了多节点读写；看到 `[ReadWriteOnce]` 就不要假设它能被别的节点并发挂载。
 
-一句话复述：卷供给决定卷从哪来，挂载决定路径通向哪里，共享语义决定谁能同时读，三道各定一件事的快慢与并发。
+**一句话复述。**卷供给决定卷从哪来，挂载决定路径通向哪里，共享语义决定谁能同时读，三道各定一件事的快慢与并发。
 
-来源：chip-to-cluster 的对应页面与正文引用的官方文档。
+**延伸阅读。**[Kubernetes Persistent Volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/)；[Kubernetes CSI 卷机制](https://kubernetes.io/docs/concepts/storage/volumes/#csi)。

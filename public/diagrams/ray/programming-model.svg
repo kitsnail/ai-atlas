@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="ray-prog-title ray-prog-desc">
-  <title id="ray-prog-title">Ray 编程模型：一次 remote 调用变成 ObjectRef</title>
-  <desc id="ray-prog-desc">driver 调用 f.remote(x) 后立即得到 ObjectRef。从 ObjectRef 分出两支：task 是无状态的，由 worker 进程执行并产生结果对象；actor 是有状态的，状态留在 worker 进程里，默认不重启。右侧注记说明 ray.get 阻塞取结果，以及下游 task 可直接把 ObjectRef 当参数。右下虚线框表示 placement group 一组资源原子预留，框住 task、actor、task 三个方块。</desc>
+  <title id="ray-prog-title">Ray 编程模型：Task 返回 ObjectRef，Actor 返回 ActorHandle</title>
+  <desc id="ray-prog-desc">driver 分出两条远程调用：上支 f.remote(x) 调度无状态 Task 并立即返回 ObjectRef；下支 ActorClass.remote() 实例化有状态 Actor 并返回 ActorHandle，再通过 handle.method.remote() 返回 ObjectRef，actor 默认不重启。右侧注记 ray.get 阻塞取结果与 ObjectRef 直传下游；底部虚线框为 placement group 原子预留。</desc>
   <style>
     text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
     .title { fill: #263238; font-size: 22px; font-weight: 700; }
     .card-title { fill: #263238; font-size: 15px; font-weight: 700; }
     .card-detail { fill: #526069; font-size: 13px; }
-    .code { fill: #263238; font-size: 14px; font-family: "SF Mono", Menlo, Consolas, monospace; }
+    .code { fill: #263238; font-size: 13px; font-family: "SF Mono", Menlo, Consolas, monospace; }
     .note { fill: #526069; font-size: 13px; }
     .small { fill: #263238; font-size: 13px; font-weight: 600; text-anchor: middle; }
     .group-label { fill: #66727a; font-size: 13px; }
@@ -16,7 +16,6 @@
     .purple { stroke: #7b55a5; }
     .orange { stroke: #c47a16; }
     .gray { stroke: #607078; }
-    .red { stroke: #bd4b4b; }
     .flow { fill: none; stroke: #8b989f; stroke-width: 1.5; marker-end: url(#prog-arrow); }
     .flow-red { fill: none; stroke: #bd4b4b; stroke-width: 1.8; marker-end: url(#prog-arrow-red); }
     .group { fill: none; stroke: #c47a16; stroke-width: 1.5; stroke-dasharray: 6 5; }
@@ -27,7 +26,6 @@
       .card, .square { fill: #202526; stroke: #536168; }
       .flow { stroke: #91a0a7; }
       .warn { fill: #e08a8a; }
-      .red { stroke: #e08a8a; }
       .flow-red { stroke: #e08a8a; }
     }
   </style>
@@ -43,54 +41,52 @@
   <text x="600" y="40" class="title" text-anchor="middle">一次调用变成什么</text>
 
   <!-- driver -->
-  <rect x="30" y="365" width="180" height="70" rx="12" class="card gray"/>
-  <text x="120" y="392" class="card-title" text-anchor="middle">driver</text>
-  <text x="120" y="420" class="code" text-anchor="middle">f.remote(x)</text>
+  <rect x="30" y="245" width="150" height="80" rx="12" class="card gray"/>
+  <text x="105" y="280" class="card-title" text-anchor="middle">driver</text>
+  <text x="105" y="304" class="card-detail" text-anchor="middle">发起远程调用</text>
 
-  <!-- ObjectRef -->
-  <line class="flow" x1="210" y1="400" x2="270" y2="400"/>
-  <rect x="270" y="365" width="250" height="70" rx="12" class="card blue"/>
-  <text x="395" y="406" class="card-title" text-anchor="middle">ObjectRef（future）</text>
+  <!-- split arrows from driver -->
+  <path class="flow" d="M180 265 C220 265, 220 170, 290 170"/>
+  <text x="235" y="156" class="code" text-anchor="middle">f.remote(x)</text>
+  <path class="flow" d="M180 305 C220 305, 220 385, 290 385"/>
+  <text x="235" y="410" class="code" text-anchor="middle">Cls.remote()</text>
 
-  <!-- branches -->
-  <path class="flow" d="M520 400 C540 330, 540 200, 560 170"/>
-  <line class="flow" x1="520" y1="400" x2="560" y2="400"/>
+  <!-- upper branch: Task -> ObjectRef -->
+  <rect x="292" y="135" width="210" height="70" rx="12" class="card blue"/>
+  <text x="397" y="164" class="card-title" text-anchor="middle">Task（无状态）</text>
+  <text x="397" y="188" class="card-detail" text-anchor="middle">worker 进程执行，跑完即走</text>
+  <line class="flow" x1="502" y1="170" x2="578" y2="170"/>
+  <rect x="580" y="135" width="210" height="70" rx="12" class="card blue"/>
+  <text x="685" y="164" class="card-title" text-anchor="middle">返回 ObjectRef</text>
+  <text x="685" y="188" class="card-detail" text-anchor="middle">future，指向结果对象</text>
 
-  <!-- upper branch: task -->
-  <rect x="560" y="140" width="160" height="60" rx="12" class="card blue"/>
-  <text x="640" y="176" class="card-title" text-anchor="middle">task（无状态）</text>
-  <line class="flow" x1="720" y1="170" x2="760" y2="170"/>
-  <rect x="760" y="140" width="150" height="60" rx="12" class="card gray"/>
-  <text x="835" y="176" class="card-title" text-anchor="middle">worker 进程</text>
-  <line class="flow" x1="910" y1="170" x2="950" y2="170"/>
-  <rect x="950" y="140" width="130" height="60" rx="12" class="card gray"/>
-  <text x="1015" y="176" class="card-title" text-anchor="middle">结果对象</text>
-
-  <!-- lower branch: actor -->
-  <rect x="560" y="370" width="160" height="60" rx="12" class="card purple"/>
-  <text x="640" y="406" class="card-title" text-anchor="middle">actor（有状态）</text>
-  <line class="flow" x1="720" y1="400" x2="760" y2="400"/>
-  <rect x="760" y="370" width="150" height="60" rx="12" class="card gray"/>
-  <text x="835" y="394" class="card-title" text-anchor="middle">worker 进程</text>
-  <text x="835" y="415" class="card-detail" text-anchor="middle">状态留在进程里</text>
+  <!-- lower branch: Actor (ActorHandle) -> method.remote() -> ObjectRef -->
+  <rect x="292" y="350" width="230" height="70" rx="12" class="card purple"/>
+  <text x="407" y="378" class="card-title" text-anchor="middle">Actor（持 ActorHandle）</text>
+  <text x="407" y="402" class="card-detail" text-anchor="middle">独立 worker 进程保存状态</text>
+  <line class="flow" x1="522" y1="385" x2="668" y2="385"/>
+  <text x="595" y="372" class="code" text-anchor="middle">method.remote()</text>
+  <rect x="670" y="350" width="210" height="70" rx="12" class="card blue"/>
+  <text x="775" y="378" class="card-title" text-anchor="middle">返回 ObjectRef</text>
+  <text x="775" y="402" class="card-detail" text-anchor="middle">方法调用的异步结果</text>
 
   <!-- red restart note -->
-  <line class="flow-red" x1="590" y1="432" x2="590" y2="466"/>
-  <text x="560" y="488" class="warn">默认不重启</text>
+  <line class="flow-red" x1="350" y1="422" x2="350" y2="458"/>
+  <text x="315" y="480" class="warn">默认不重启</text>
 
   <!-- right-side notes -->
-  <rect x="930" y="250" width="250" height="34" rx="10" class="card orange"/>
-  <text x="1055" y="272" class="note" text-anchor="middle">ray.get() 阻塞取结果</text>
-  <rect x="930" y="296" width="250" height="34" rx="10" class="card orange"/>
-  <text x="1055" y="318" class="note" text-anchor="middle">下游 task 直接把 ObjectRef 当参数</text>
+  <rect x="915" y="210" width="255" height="42" rx="10" class="card orange"/>
+  <text x="1042" y="236" class="note" text-anchor="middle">ray.get(ref) 阻塞取结果</text>
+  <rect x="915" y="268" width="255" height="42" rx="10" class="card orange"/>
+  <text x="1042" y="294" class="note" text-anchor="middle">下游 task 直接把 ObjectRef 当参数</text>
 
   <!-- placement group -->
-  <rect x="560" y="520" width="600" height="150" rx="14" class="group"/>
-  <text x="580" y="548" class="group-label">placement group：一组资源原子预留</text>
-  <rect x="590" y="570" width="150" height="72" rx="10" class="square blue"/>
-  <text x="665" y="606" class="small" text-anchor="middle">task</text>
-  <rect x="770" y="570" width="150" height="72" rx="10" class="square purple"/>
-  <text x="845" y="606" class="small" text-anchor="middle">actor</text>
-  <rect x="950" y="570" width="150" height="72" rx="10" class="square blue"/>
-  <text x="1025" y="606" class="small" text-anchor="middle">task</text>
+  <rect x="292" y="525" width="878" height="150" rx="14" class="group"/>
+  <text x="316" y="555" class="group-label">placement group：一组资源原子预留</text>
+  <rect x="330" y="578" width="220" height="72" rx="10" class="square blue"/>
+  <text x="440" y="619" class="small">task</text>
+  <rect x="620" y="578" width="220" height="72" rx="10" class="square purple"/>
+  <text x="730" y="619" class="small">actor</text>
+  <rect x="910" y="578" width="220" height="72" rx="10" class="square blue"/>
+  <text x="1020" y="619" class="small">task</text>
 </svg>

@@ -21,7 +21,7 @@ Ray 的主线只有一条：调用，然后对象，然后调度，然后故障�
 | --- | --- | --- |
 | 1 | [编程模型](/explain/ray/programming-model/) | `.remote()` 立即返回 ObjectRef；task 无状态，actor 把状态留在进程里，故障后两者处理不同 |
 | 2 | [运行时与调度](/explain/ray/runtime-and-scheduling/) | 调度先筛可行节点再选一个；资源是记账的令牌，autoscaler 只按令牌缺口扩容 |
-| 3 | [对象存储与故障](/explain/ray/object-store-and-faults/) | 结果留在节点共享内存、按需拉取；owner 挂了对象找不回，GCS 挂了集群跟着失败 |
+| 3 | [对象与故障](/explain/ray/object-store-and-faults/) | 结果留在节点共享内存、按需拉取；owner 挂了对象找不回，GCS 挂了集群跟着失败 |
 | 4 | [四个库](/explain/ray/ecosystem/) | Train、Tune、Serve、Data 各是 Core 上的一层约定，共享 CPU 与对象存储内存，因此会互相争抢 |
 | 5 | [KubeRay](/explain/ray/kuberay/) | KubeRay 把每个节点变成 Pod；RayCluster、RayJob、RayService 分别管集群、一次作业与在线服务的生命周期 |
 

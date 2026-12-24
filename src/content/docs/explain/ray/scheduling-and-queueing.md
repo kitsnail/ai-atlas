@@ -6,11 +6,11 @@ sidebar:
   order: 6
 ---
 
-**你在哪。** 前五站讲的是 Ray 的编程模型、运行时与调度、对象与故障、四个库，以及 KubeRay 的落地；到了集群，问题变成多个 Ray 作业如何排队，以及整组 Pod 能否一起起来（gang scheduling，即整组同时调度）。这里有一个矛盾：KubeRay 的 `batchScheduler` 取值里没有 Kueue，但在本集群里，Kueue（Kubernetes 原生的配额与排队系统）的 webhook 却覆盖了 `ray.io` 的资源。下面先把层次拆开，再回到这个矛盾。
+**你在哪。** 前五站讲的是 Ray 的编程模型、运行时与调度、对象与故障、四个库，以及 KubeRay 的落地；到了多租户集群，问题变成多个 Ray 作业如何排队，以及整组 Pod 能否一起起来（gang scheduling，即整组同时调度）。这里常见一个困惑：KubeRay 的批调度器选项里没有 Kueue，但线上集群里 Kueue（Kubernetes 原生的配额与排队系统）的 webhook 却常覆盖 `ray.io` 资源。下面先把层次拆开，再给通用排查方法。
 
 <figure class="atlas-figure">
-  <img src="/diagrams/ray/scheduling-layers.svg" alt="四层调度示意：自上而下为 Kueue 准入、KubeRay operator、Pod 调度器、Ray 调度器，层间标注创建 CR、创建 Pod 与放置 task 的衔接动作。" />
-  <figcaption>图 1　自上而下回答四个问题：能不能开始，起哪些 Pod，Pod 落哪，task 落哪。Kueue 只占第一层，不负责 Pod 落点。</figcaption>
+  <img src="/diagrams/ray/scheduling-layers.svg" alt="四层调度示意：用户先提交带队列标签且 suspend 为 true 的 Ray CR，经 Kueue 评估配额准入并将 suspend 置为 false 后，KubeRay operator 才创建 Head 与 Worker Pods，再交由 Pod 调度器绑定节点与 Ray 调度器放置 task。" />
+  <figcaption>图 1　自上而下回答四个问题：能不能开始，起哪些 Pod，Pod 落哪，task 落哪。用户先交挂起的 CR，Kueue 放行后 operator 才建 Pod。</figcaption>
 </figure>
 
 **四层，各管一件事。**
@@ -38,13 +38,11 @@ sidebar:
 - 版本：RayJob、RayCluster 需 Kueue ≥0.6.0、KubeRay ≥1.1.0；RayService 需 Kueue ≥0.17.0、KubeRay ≥1.3.0。
 - 限制：不能复用已有 RayCluster；单 Workload 最多 18 个 PodSet，即 worker 组最多 17 个；RayJob 需 `shutdownAfterJobFinishes=true`；RayCluster 存在期间一直占配额；Kueue 不选节点。
 
-**本集群的实际状态。**
+**线上怎么判断当前集群接了哪一层。** 别只看 webhook，按三步只读核对：
 
-1. Kueue 为 v0.20.2，integrations 只有 batch/job、jobset、trainjob、mpijob，没有 ray.io。
-2. webhook 中有 validate 与 mutate 的 raycluster、rayjob、rayservice，failurePolicy=Fail。
-3. operator 没有 batch scheduler 参数，Ray Pod 的 schedulerName 全是 default-scheduler。
-4. 实测创建三种 Ray 资源，均未被拦截或挂起。
-5. 结论：**有 webhook ≠ 已启用 Ray 集成。**
+1. 查 CRD 与 Kueue 配置：`kubectl get crd | grep -E 'kueue|volcano'` 看装了哪套组件，再查 Kueue 的 `integrations.frameworks` 是否含 `ray.io/rayjob`、`ray.io/raycluster`（有 webhook 不等于启用了 Ray 集成）。
+2. 查 KubeRay operator 参数：看 Deployment args 是否带 `--enable-batch-scheduler` 或 `--batch-scheduler=<名>`；未配时 Pod 默认走 `default-scheduler`。
+3. 查资源状态：交带 `kueue.x-k8s.io/queue-name` 标签的测试 CR，看是否生成 `Workload` 且初始 `spec.suspend: true`，或看 Pod 的 `schedulerName` 与 `PodGroup`。
 
 **怎么选。** 下表按层推导，非官方推荐；官方无 Kueue + Volcano 组合方案。先问哪一层缺能力：缺配额与排队补 Kueue，缺整组调度补 Pod 调度器，两者都缺再叠加并在测试集群验证交互。
 

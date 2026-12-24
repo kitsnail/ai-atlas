@@ -2,6 +2,8 @@
 title: 加速器怎样从节点走到 Pod：四步接入
 description: 设备要经过发现、报数、分配、放进容器四步才能被 Pod 申请到；前两步决定集群看得见几块，后两步决定容器用得上哪一块。
 stage: seedling
+sidebar:
+  order: 2
 ---
 
 **先认清四步。**一块 GPU 或网卡插在服务器上，到 Pod 能按名字申请到它，中间要过四步：节点认出设备，设备插件（device plugin）把它报成扩展资源（extended resource），分配时挑出具体的一块，最后由容器运行时把它放进容器。前两步决定集群「看得见有几块」，后两步决定容器「摸得着哪一块」。读完你应该能回答三个问题：节点怎么认出设备，资源名从哪来，分配之后还差哪一步。
@@ -12,7 +14,7 @@ stage: seedling
 
 第三步是分配。调度器按 allocatable 选定节点之后，kubelet 在创建容器前调用插件的分配接口，插件从自己管理的设备里挑出具体的一块，交出一组描述，例如设备节点、环境变量。这一步只回答「这个容器用哪一块」，设备还没有真正出现在容器里。分配失败时，表现是容器创建阶段出错，而不是 Pod 停在 Pending。
 
-第四步是放进容器，问题③的答案在这里：分配到运行时之间缺的，正是把描述变成容器里真实设备的那一步。插件交出的描述要由运行时落实，而各家运行时的接入方式不同，如果每家厂商为每种运行时各写一套插件，维护成本很高。容器设备接口（Container Device Interface，CDI）给出统一规范：设备用 JSON 或 YAML 文件描述，放在约定目录里，运行时按设备名找到文件，再据此更新容器配置。NVIDIA GPU Operator 自 v25.10.0 起默认用 CDI 为容器启用 GPU。这一步缺失时，分配已经成功，容器却起不来，或起来后看不到设备。
+第四步是放进容器，第三个问题的答案在这里：分配到运行时之间缺的，正是把描述变成容器里真实设备的那一步。插件交出的描述要由运行时落实，而各家运行时的接入方式不同，如果每家厂商为每种运行时各写一套插件，维护成本很高。容器设备接口（Container Device Interface，CDI）给出统一规范：设备用 JSON 或 YAML 文件描述，放在约定目录里，运行时按设备名找到文件，再据此更新容器配置。NVIDIA GPU Operator 自 v25.10.0 起默认用 CDI 为容器启用 GPU。这一步缺失时，分配已经成功，容器却起不来，或起来后看不到设备。
 
 核心论断「资源名由插件报出，调度器只看它」可以当场验证。第一条命令看 allocatable：输出是一段 JSON 对象，键里有资源名，说明第二步已经完成；没有这个键，问题停在第一、二步，应去查驱动与插件，而不是去改 Pod。第二条看节点标签：如果装了 NFD 或 GFD，这里能看到它们写下的硬件标签，它们用于选节点，与 allocatable 的数量无关。命令如下：
 
@@ -25,4 +27,4 @@ kubectl get node <节点名> --show-labels
 
 **一句话复述。**节点认出设备，插件报出名字，分配挑出具体一块，运行时把它放进容器。
 
-来源：chip-to-cluster 的对应页面与正文引用的官方文档。
+**延伸阅读。**[Kubernetes Device Plugins](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/)；[NVIDIA GPU Operator CDI 支持](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/cdi.html)。

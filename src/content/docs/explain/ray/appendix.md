@@ -20,8 +20,10 @@ sidebar:
 自检问题：owner 挂掉之后，手里的 ObjectRef 还能 `ray.get` 吗？能说出原因，两站的对象就接上了。
 
 ```bash
-ray memory --stats-only
+ray status && ray summary tasks
 ```
+
+再结合 driver 或 worker 日志检索 `OwnerDiedError`，即可核对任务与对象 owner 是否存活；看对象存储占用可辅以 `ray memory --stats-only`。
 
 不看站 2、站 4、站 5。这条路线只关心对象的生命周期，与调度和生态库无关。
 
@@ -44,7 +46,7 @@ kubectl describe pod <pod名> -n <命名空间>
 自检问题：训练任务中断后要从 checkpoint 续跑，还是在线入口要持续接收请求？前者倾向 RayJob，后者倾向 RayService。能说出理由，选型就对上了。
 
 ```bash
-kubectl get rayjobs.ray.io <名> -o jsonpath='{.status.jobStatus}'
+kubectl get rayjobs.ray.io <名> -n <命名空间> -o jsonpath='{.status.jobDeploymentStatus} {.status.jobStatus}{"\n"}'
 ```
 
 不看站 1 与站 3。选哪种 CRD 只取决于外层生命周期，对象语义不影响这一步。
@@ -64,4 +66,4 @@ kubectl get rayjobs.ray.io <名> -o jsonpath='{.status.jobStatus}'
 | autoscaler | 自动扩缩容组件，只按任务与 actor 声明的逻辑需求增减节点 |
 | CRD | 自定义资源定义；KubeRay 用三种 CRD 分别管集群、一次性作业与长期服务 |
 | GCS FT | GCS 容错，把 GCS 状态写入外部 Redis，重启后恢复，但不保留 actor 状态 |
-| lineage | 血缘，记下生成对象的 task；driver 拥有的对象丢失时可据此重建 |
+| lineage | 血缘，记下生成对象的 task；owner 进程存活但对象副本丢失时可据此重新执行上游 task 重建（owner 自身挂掉则抛 `OwnerDiedError`） |

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 760" role="img" aria-labelledby="ray-sched-title ray-sched-desc">
   <title id="ray-sched-title">Ray 在 Kubernetes 上的四层调度</title>
-  <desc id="ray-sched-desc">自上而下四层：Kueue 决定 Workload 能否开始；KubeRay operator 把 CRD 转成 Pod；Pod 调度器决定 Pod 落在哪个节点并负责 gang；Ray 调度器在已有节点上放置 task 与 actor。层间箭头标注衔接动作。</desc>
+  <desc id="ray-sched-desc">用户先提交带队列标签的 RayJob/RayCluster CR（初始 suspend=true，不建 Pod）；Kueue 评估配额充足后准入并将 suspend 改为 false；KubeRay operator 一次性创建 Head 与 Worker Pods；Pod 调度器负责节点绑定与 gang；Ray 调度器放置 task 与 actor。</desc>
   <style>
     text { font-family: "Geist", "PingFang SC", "Microsoft YaHei", sans-serif; }
     .title { fill: #263238; font-size: 22px; font-weight: 700; }
@@ -28,23 +28,23 @@
   </defs>
 
   <text x="550" y="36" class="title" text-anchor="middle">Ray 在 Kubernetes 上的四层调度</text>
-  <text x="550" y="60" class="subtitle" text-anchor="middle">每层只回答一个问题，层间由 CR、Pod 与 task 衔接</text>
+  <text x="550" y="60" class="subtitle" text-anchor="middle">用户先提交挂起的 Ray CR（kueue.x-k8s.io/queue-name + suspend: true），再自上而下流转</text>
 
   <!-- layer 1: Kueue -->
   <rect class="box" x="120" y="90" width="860" height="100" rx="10"/>
   <circle class="n0" cx="152" cy="120" r="18"/>
   <text class="n" x="152" y="120">准入</text>
   <text class="t" x="186" y="128">Kueue（队列 / 配额 / 准入）</text>
-  <text class="d" x="186" y="154">决定 Workload 能不能开始；</text>
-  <text class="d" x="186" y="174">不改 schedulerName，不选节点</text>
+  <text class="d" x="186" y="154">监听带队列标签的 Ray CR（初始 suspend: true，不建 Pod）；</text>
+  <text class="d" x="186" y="174">配额充足后准入（Admit），不改 schedulerName，不选节点</text>
 
   <!-- layer 2: KubeRay operator -->
   <rect class="box" x="120" y="230" width="860" height="100" rx="10"/>
   <circle class="n1" cx="152" cy="260" r="18"/>
   <text class="n" x="152" y="260">1</text>
   <text class="t" x="186" y="268">KubeRay operator</text>
-  <text class="d" x="186" y="294">CRD → Pod；batchScheduler.name</text>
-  <text class="d" x="186" y="314">选择 Pod 调度器</text>
+  <text class="d" x="186" y="294">检测到 suspend: false 后按 headGroupSpec / workerGroupSpecs 创建 Pod；</text>
+  <text class="d" x="186" y="314">经 ray.io/scheduler-name 与批调度插件对接 Pod 调度器</text>
 
   <!-- layer 3: Pod scheduler -->
   <rect class="box" x="120" y="370" width="860" height="100" rx="10"/>
@@ -64,9 +64,9 @@
 
   <!-- connectors -->
   <line class="l" x1="550" y1="190" x2="550" y2="230"/>
-  <text class="lbl" x="566" y="216">放行后创建 CR</text>
+  <text class="lbl" x="566" y="216">准入后将 spec.suspend 置为 false</text>
   <line class="l" x1="550" y1="330" x2="550" y2="370"/>
-  <text class="lbl" x="566" y="356">创建 Pod，指定 schedulerName</text>
+  <text class="lbl" x="566" y="356">一次性创建 Head 与 Worker Pods</text>
   <line class="l" x1="550" y1="470" x2="550" y2="510"/>
   <text class="lbl" x="566" y="496">绑定节点后放置 task</text>
 
