@@ -36,6 +36,7 @@ const errors = [];
 const usedDiagrams = new Set();
 let checkedDocs = 0;
 let checkedAssets = 0;
+let checkedSvgs = 0;
 
 for (const file of files) {
   const rel = relative(ROOT, file);
@@ -97,14 +98,30 @@ if (existsSync(DIAGRAMS_DIR)) {
   const svgs = walk(DIAGRAMS_DIR)
     .filter((f) => f.endsWith('.svg'))
     .map((f) => `/${relative(PUBLIC, f).replace(/\\/g, '/')}`);
+  const svgRules = [
+    [/\bviewBox\s*=\s*["'][^"']+["']/, '缺少 viewBox 属性'],
+    [/\brole\s*=\s*["']img["']/, '缺少 role="img"（无障碍）'],
+    [/<title\b/, '缺少 <title> 元素（无障碍）'],
+    [/<desc\b/, '缺少 <desc> 元素（无障碍）'],
+    [/prefers-color-scheme\s*:\s*dark/, '缺少暗色主题样式（prefers-color-scheme: dark）'],
+  ];
+  const draftMarkers = ['[待核实', 'chip-to-cluster', '（✓）', '（△）'];
   for (const svg of svgs) {
     if (!usedDiagrams.has(svg)) errors.push(`孤儿图表未被引用 -> ${svg}`);
+    checkedSvgs += 1;
+    const text = readFileSync(join(PUBLIC, svg.slice(1)), 'utf8');
+    for (const [re, msg] of svgRules) {
+      if (!re.test(text)) errors.push(`${svg}: ${msg}`);
+    }
+    for (const marker of draftMarkers) {
+      if (text.includes(marker)) errors.push(`${svg}: 残留审稿/草稿记号 -> ${marker}`);
+    }
   }
 }
 
 if (errors.length) {
-  console.error(`链接与资源校验失败：${errors.length} 项错误（文档链接 ${checkedDocs} 条，图片 ${checkedAssets} 条）`);
+  console.error(`链接与资源校验失败：${errors.length} 项错误（文档链接 ${checkedDocs} 条，图片 ${checkedAssets} 条，SVG ${checkedSvgs} 张）`);
   for (const e of errors.sort()) console.error(' -', e);
   process.exit(1);
 }
-console.log(`链接与资源校验通过：文档链接 ${checkedDocs} 条，图片 ${checkedAssets} 条`);
+console.log(`链接与资源校验通过：文档链接 ${checkedDocs} 条，图片 ${checkedAssets} 条，SVG ${checkedSvgs} 张`);

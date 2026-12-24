@@ -12,6 +12,10 @@ const DECIDE_FIELDS = ['status', 'verdict', 'decidedAt'];
 const OPERATE_H2 = ['前置条件', '步骤', '验证', '回滚', '常见问题'];
 const DECIDE_H2 = ['需求', '候选', '评估维度', '结论', '何时应当重新评估'];
 const errors = [];
+const TODAY = new Date().toISOString().slice(0, 10);
+const BANNED_PHRASES = ['chip-to-cluster', '这份素材', '所取素材', '本页不推断', '本页不下判断', '未取得真实样例'];
+const BANNED_LATEX = /\$[^$\n]*\\(?:text|frac|times|approx|le|ge)\b/;
+const BANNED_REVIEW_MARK = /[（(][✓△][）)]/;
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -33,7 +37,9 @@ function isValidDate(val, rawFm, field) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
   const [y, mo, d] = str.split('-').map(Number);
   const dt = new Date(Date.UTC(y, mo - 1, d));
-  return dt.getUTCFullYear() === y && dt.getUTCMonth() + 1 === mo && dt.getUTCDate() === d;
+  const legal = dt.getUTCFullYear() === y && dt.getUTCMonth() + 1 === mo && dt.getUTCDate() === d;
+  // YYYY-MM-DD 字符串可直接按字典序比较；未来日期视为不合法
+  return legal && str <= TODAY;
 }
 
 function checkH2(rel, kind, actual, expected) {
@@ -101,7 +107,7 @@ for (const file of files) {
       errors.push(`${rel}: operate 缺少布尔类型的 verified（true / false）`);
     }
     if (!isValidDate(data.verifiedAt, m[1], 'verifiedAt')) {
-      errors.push(`${rel}: operate 缺少合法的 verifiedAt（YYYY-MM-DD）`);
+      errors.push(`${rel}: operate 缺少合法的 verifiedAt（YYYY-MM-DD，且不能晚于当天日期）`);
     }
     if (!RISKS.includes(data.risk)) {
       errors.push(`${rel}: risk 必须是 ${RISKS.join(' / ')}`);
@@ -119,7 +125,7 @@ for (const file of files) {
       errors.push(`${rel}: status 必须是 ${STATUSES.join(' / ')}`);
     }
     if (!isValidDate(data.decidedAt, m[1], 'decidedAt')) {
-      errors.push(`${rel}: decide 缺少合法的 decidedAt（YYYY-MM-DD）`);
+      errors.push(`${rel}: decide 缺少合法的 decidedAt（YYYY-MM-DD，且不能晚于当天日期）`);
     }
   }
 
@@ -132,6 +138,15 @@ for (const file of files) {
     errors.push(`${rel}: 禁止使用文本代码块充当图，请改用 /diagrams/ 下的 SVG 或 Markdown 表格`);
   }
   const body = rawBody.replace(/```[\s\S]*?```/g, '');
+  for (const phrase of BANNED_PHRASES) {
+    if (body.includes(phrase)) errors.push(`${rel}: 正文禁止出现二手/审稿元话语「${phrase}」`);
+  }
+  if (BANNED_LATEX.test(body)) {
+    errors.push(`${rel}: 正文禁止残留裸 LaTeX 源码，请改写为可读的 Markdown 或 SVG`);
+  }
+  if (kind !== 'decide' && BANNED_REVIEW_MARK.test(body)) {
+    errors.push(`${rel}: ${kind} 正文禁止出现审稿等级记号（✓ / △）`);
+  }
   const h2s = [...body.matchAll(/^##\s+(.+)$/gm)].map((x) => x[1].trim());
   if (kind === 'explain' && basename(file) !== 'appendix.md') {
     if (/^#{2,6}\s+/m.test(body)) {
